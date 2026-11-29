@@ -3,6 +3,7 @@
 import { MoreHorizontal, Paperclip, Pencil, Trash2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, IconButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import type { ReactNode } from "react";
 import type { RowContent } from "./types";
 
 export interface ResourceRowProps {
@@ -14,6 +15,8 @@ export interface ResourceRowProps {
   onDelete?: () => void;
   /** Opens the files attached to the row; undefined when the resource has no attachments or no permission. */
   onAttachments?: () => void;
+  /** One more action of the resource, before edit and delete. */
+  extra?: { label: string; icon: ReactNode; onSelect: () => void };
   /** In a grid of cards the status and the figure go to the foot of the card, leaving the width to the text. */
   stacked?: boolean;
   /** Makes the whole card the way to open the record; the menu of actions is then not shown. */
@@ -24,9 +27,9 @@ export interface ResourceRowProps {
  * One entry of a resource list: who or what it is, its detail lines and its status. The actions are not spread
  * over the card: they sit behind one quiet menu in the corner, so a card is read before it is operated.
  */
-export function ResourceRow({ content, name, onEdit, onDelete, onAttachments, stacked = false, onOpen }: ResourceRowProps) {
+export function ResourceRow({ content, name, onEdit, onDelete, onAttachments, extra, stacked = false, onOpen }: ResourceRowProps) {
   const lines = content.lines.filter((line): line is string => Boolean(line));
-  const hasActions = Boolean(onEdit || onDelete || onAttachments);
+  const hasActions = Boolean(onEdit || onDelete || onAttachments || extra);
   const summary = content.figure || content.status ? (
     <>
       {content.status}
@@ -70,6 +73,11 @@ export function ResourceRow({ content, name, onEdit, onDelete, onAttachments, st
                 {onAttachments ? (
                   <DropdownMenuItem icon={<Paperclip />} aria-label={`Allegati di ${name}`} onSelect={onAttachments}>
                     Allegati
+                  </DropdownMenuItem>
+                ) : null}
+                {extra ? (
+                  <DropdownMenuItem icon={extra.icon} aria-label={`${extra.label} di ${name}`} onSelect={extra.onSelect}>
+                    {extra.label}
                   </DropdownMenuItem>
                 ) : null}
                 {onEdit ? (

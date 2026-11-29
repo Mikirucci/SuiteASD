@@ -119,6 +119,8 @@ export interface StaffMember {
   qualifications: string | null;
   notes: string | null;
   userId: string | null;
+  /** The teams this person follows: a coach or a member of the staff sees only their players. */
+  teams: { id: string; name: string }[];
   createdAt: string;
   updatedAt: string;
 }

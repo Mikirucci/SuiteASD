@@ -313,6 +313,15 @@ describe("MembersPage", () => {
     expect(screen.getByText(/i tuoi dati e quelli dei tuoi figli/)).toBeInTheDocument();
   });
 
+  it("tells a coach without players that they see only the teams they follow", async () => {
+    mocks.permissions = ["members:read", "teams:read", "documents:read"];
+    mockApi({ "GET /members": () => page([]), "GET /members/summary": () => ({ body: SUMMARY }), "GET /teams": () => page(TEAMS) });
+    renderScreen(<MembersPage />);
+    expect(await screen.findByText("Nessun giocatore nelle tue squadre")).toBeInTheDocument();
+    expect(screen.getByText(/Chiedi all'amministratore della società di assegnartele/)).toBeInTheDocument();
+    expect(screen.getByText(/I giocatori delle squadre che segui/)).toBeInTheDocument();
+  });
+
   it("has no detectable accessibility violations", async () => {
     standardApi();
     const { container } = renderScreen(<MembersPage />);

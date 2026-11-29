@@ -180,6 +180,44 @@ describe("staff", () => {
     expect(text).toContain("Marco Villa");
     expect(text).toContain("Allenatore 2° grado FIPAV");
     expect(text).toContain("Allenatore");
+    expect(text).toContain("Segue Under 14");
+    expect(rowText(staffConfig, { ...ALLENATORE, teams: [] })).toContain("Nessuna squadra: non vede i tesserati");
+  });
+  it("chooses the teams a member follows from the menu of the card", async () => {
+    const teams = [
+      { id: "t-u14", name: "Under 14" },
+      { id: "t-u16", name: "Under 16" },
+    ];
+    const api = stubApi({
+      "GET /staff": () => json(200, page([ALLENATORE])),
+      "GET /teams": () => json(200, page(teams)),
+      "PUT /staff/st-villa/teams": () => json(200, { ...ALLENATORE, teams }),
+    });
+    renderWithProviders(<ResourceView config={staffConfig} layout="grid" />);
+    await screen.findByText("Marco Villa");
+
+    await pickFromMenu(/^Altre azioni di Marco Villa/, /^Squadre seguite di Marco Villa/);
+    const dialog = await screen.findByRole("dialog", { name: "Squadre seguite" });
+    expect(await within(dialog).findByRole("checkbox", { name: "Under 14" })).toBeChecked();
+    await userEvent.click(within(dialog).getByRole("checkbox", { name: "Under 16" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Salva le squadre" }));
+
+    await waitFor(() => expect(api.count("PUT /staff/st-villa/teams")).toBe(1));
+    expect(api.calls.find((call) => call.method === "PUT")?.body).toEqual({ teamIds: ["t-u14", "t-u16"] });
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Squadre seguite" })).not.toBeInTheDocument());
+  });
+  it("warns that a member without teams sees nobody", async () => {
+    stubApi({
+      "GET /staff": () => json(200, page([{ ...ALLENATORE, teams: [] }])),
+      "GET /teams": () => json(200, page([{ id: "t-u14", name: "Under 14" }])),
+    });
+    renderWithProviders(<ResourceView config={staffConfig} layout="grid" />);
+    await screen.findByText("Marco Villa");
+
+    await pickFromMenu(/^Altre azioni di Marco Villa/, /^Squadre seguite di Marco Villa/);
+    const dialog = await screen.findByRole("dialog", { name: "Squadre seguite" });
+    expect(await within(dialog).findByRole("checkbox", { name: "Under 14" })).not.toBeChecked();
+    expect(within(dialog).getByText("Senza squadre non vede nessun tesserato.")).toBeInTheDocument();
   });
   it("puts search, role menu and the new-member button on one row, with the actions of a card in one menu", async () => {
     const api = stubApi({ "GET /staff": () => json(200, page([ALLENATORE])) });
