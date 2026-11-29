@@ -208,7 +208,7 @@ function DocumentForm({ memberId, types, document, presetTypeId, onClose, onBusy
       <Textarea
         label="Note interne"
         rows={3}
-        hint="Visibili solo alla segreteria. Non scrivere dati sanitari."
+        hint="Le vede la segreteria, e la persona se chiede i suoi dati. Non scrivere dati sanitari."
         error={errors.notes?.message}
         {...register("notes")}
       />

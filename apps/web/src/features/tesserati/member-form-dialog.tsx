@@ -232,7 +232,7 @@ function MemberForm({ teams, member, onClose, onBusyChange }: MemberFormProps) {
         <Textarea
           label="Note interne"
           rows={3}
-          hint="Non inserire dati sanitari: i certificati vanno caricati tra i documenti."
+          hint="La persona può leggerla se chiede i suoi dati. Non inserire dati sanitari: i certificati vanno caricati tra i documenti."
           error={errors.notes?.message}
           {...register("notes")}
         />
