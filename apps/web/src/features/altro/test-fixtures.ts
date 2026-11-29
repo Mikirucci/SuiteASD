@@ -105,6 +105,7 @@ export const ALLENATORE: StaffMember = {
   qualifications: "Allenatore 2° grado FIPAV",
   notes: null,
   userId: null,
+  teams: [{ id: "t-u14", name: "Under 14" }],
   ...STAMPS,
 };
 

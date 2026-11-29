@@ -49,6 +49,8 @@ export function MembersPage() {
   const { toast } = useToast();
   const canWrite = usePermission("members:write");
   const canReadAll = usePermission("members:read");
+  // A coach or a member of the staff reads the players of the teams they follow, not the whole society
+  const seesAllTeams = usePermission("teams:all");
   const [search, setSearch] = useState("");
   const [teamChoice, setTeamChoice] = useState(ALL_TEAMS);
   const [documentStatus, setDocumentStatus] = useState<OverallDocumentStatus | "">("");
@@ -136,6 +138,12 @@ export function MembersPage() {
         </div>
       }
     />
+  ) : canReadAll && !seesAllTeams ? (
+    <EmptyState
+      icon={Users}
+      title="Nessun giocatore nelle tue squadre"
+      description="Vedi solo i giocatori delle squadre che segui. Chiedi all'amministratore della società di assegnartele."
+    />
   ) : (
     <EmptyState
       icon={Users}
@@ -153,7 +161,9 @@ export function MembersPage() {
         title="Tutti i tesserati, in ordine."
         highlight="in ordine."
         description={
-          canReadAll
+          canReadAll && !seesAllTeams
+            ? "I giocatori delle squadre che segui, con lo stato dei documenti."
+            : canReadAll
             ? "Anagrafiche, documenti e squadre in un'unica scheda."
             : "Qui trovi i tuoi dati e quelli dei tuoi figli, con lo stato dei documenti."
         }
