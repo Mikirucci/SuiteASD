@@ -13,9 +13,13 @@ import {
   TRAINING_EVENT,
   attendanceSheet,
 } from "../../src/features/calendario/test-fixtures";
-import type { CalendarEvent, Convocation, ConvocationSummary } from "../../src/features/calendario/types";
+import { DECLINE_REASON_LABELS, type CalendarEvent, type Convocation, type ConvocationSummary, type DeclineReason } from "../../src/features/calendario/types";
 import type { ApiAnswer, ApiHandler } from "./route-api";
 import { pageOf } from "./route-api";
+
+function isDeclineReason(value: unknown): value is DeclineReason {
+  return typeof value === "string" && value in DECLINE_REASON_LABELS;
+}
 
 /** Network-level backend of the calendar module for the e2e spec: events, squad, own convocations and attendance. */
 
@@ -152,7 +156,7 @@ export function calendarBackend({ eventsFailures = 0, viewer = "coach" }: Calend
       const target = state.squad.find((row) => row.id === response[1]);
       if (!target) return NOT_FOUND;
       const status = input.status === "DECLINED" ? "DECLINED" : "CONFIRMED";
-      const updated: Convocation = { ...target, status, declineReason: typeof input.reason === "string" ? input.reason : null };
+      const updated: Convocation = { ...target, status, declineReason: isDeclineReason(input.reason) ? input.reason : null };
       state.squad = state.squad.map((row) => (row.id === updated.id ? updated : row));
       return { body: updated };
     }

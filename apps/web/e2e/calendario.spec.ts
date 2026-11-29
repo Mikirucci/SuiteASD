@@ -80,7 +80,7 @@ test.describe("calendario, allenatore", () => {
     await expect(dialog.getByRole("progressbar", { name: /Presenze confermate/ })).toHaveAttribute("aria-valuenow", "5");
     await expect(dialog.getByRole("list", { name: "Confermati" }).getByRole("listitem").filter({ hasText: "Giulia Rossi" })).toBeVisible();
     await expect(dialog.getByRole("list", { name: "Senza risposta" }).getByRole("listitem").filter({ hasText: "Anna Ferri" })).toBeVisible();
-    await expect(dialog.getByRole("list", { name: "Rifiutati" }).getByRole("listitem").filter({ hasText: "Chiara Neri" })).toContainText("Esame all'università");
+    await expect(dialog.getByRole("list", { name: "Rifiutati" }).getByRole("listitem").filter({ hasText: "Chiara Neri" })).toContainText("Scuola o lavoro");
     await expect(dialog.getByText(/^Avviso inviato il /)).toBeVisible();
     await settle(page);
     expect(await auditAccessibility(page)).toEqual([]);
@@ -189,11 +189,11 @@ test.describe("calendario, genitore", () => {
     expect(await auditAccessibility(page)).toEqual([]);
 
     await section.getByRole("button", { name: /Non ci sono: Giulia Rossi/ }).click();
-    await section.getByLabel("Motivo (facoltativo)").fill("Ha l'esame di maturità");
+    await section.getByLabel("Motivo (facoltativo)").selectOption({ label: "Scuola o lavoro" });
     await section.getByRole("button", { name: "Conferma che non ci sono" }).click();
 
     await expect(page.getByText("Risposta registrata")).toBeVisible();
-    expect(api.bodies.get("PUT /convocations/cv-m-giulia/response")).toEqual({ status: "DECLINED", reason: "Ha l'esame di maturità" });
+    expect(api.bodies.get("PUT /convocations/cv-m-giulia/response")).toEqual({ status: "DECLINED", reason: "STUDY_OR_WORK" });
     await expect(section.getByText(/Nessuna convocazione da confermare/)).toBeVisible();
   });
 

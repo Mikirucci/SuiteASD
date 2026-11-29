@@ -74,6 +74,19 @@ export interface MemberRef {
   fieldRole: string | null;
 }
 
+/**
+ * Why an athlete is not coming, as a choice: no free text, so nobody writes health data in it (GDPR). Who is ill picks
+ * "Altro impegno".
+ */
+export type DeclineReason = "STUDY_OR_WORK" | "FAMILY" | "TRAVEL" | "OTHER";
+
+export const DECLINE_REASON_LABELS: Record<DeclineReason, string> = {
+  STUDY_OR_WORK: "Scuola o lavoro",
+  FAMILY: "Famiglia",
+  TRAVEL: "Viaggio",
+  OTHER: "Altro impegno",
+};
+
 export interface Convocation {
   id: string;
   event: { id: string; type: EventType; title: string; startsAt: string; status: EventStatus };
@@ -81,7 +94,7 @@ export interface Convocation {
   status: ConvocationStatus;
   sentAt: string | null;
   respondedAt: string | null;
-  declineReason: string | null;
+  declineReason: DeclineReason | null;
   /** Set when an administrator convocated an ineligible athlete; staff only. */
   overrideReason: string | null;
   createdAt: string;
@@ -106,7 +119,7 @@ export interface RemindConvocationsResult {
 
 export interface RespondBody {
   status: "CONFIRMED" | "DECLINED";
-  reason?: string;
+  reason?: DeclineReason;
 }
 
 export interface AttendanceEntry {

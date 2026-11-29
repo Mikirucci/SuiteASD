@@ -76,7 +76,7 @@ describe("event detail and squad", () => {
     const declined = within(within(dialog).getByRole("list", { name: "Rifiutati" })).getAllByRole("listitem");
     expect(declined).toHaveLength(1);
     expect(within(declined[0]!).getByText("Chiara Neri")).toBeInTheDocument();
-    expect(within(declined[0]!).getByText("Motivo: Esame all'università")).toBeInTheDocument();
+    expect(within(declined[0]!).getByText("Motivo: Scuola o lavoro")).toBeInTheDocument();
     const waiting = within(within(dialog).getByRole("list", { name: "Senza risposta" })).getAllByRole("listitem");
     expect(waiting.map((item) => item.querySelector("p")?.textContent).sort()).toEqual(["Anna Ferri", "Marta Bianchi"]);
     await expectNoA11yViolations(dialog);

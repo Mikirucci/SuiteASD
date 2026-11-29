@@ -11,7 +11,7 @@ import {
   makeEvent,
   member as memberRef,
 } from "@/features/calendario/test-fixtures";
-import type { CalendarEvent, Convocation, ConvocationStatus, MemberRef } from "@/features/calendario/types";
+import type { CalendarEvent, Convocation, ConvocationStatus, DeclineReason, MemberRef } from "@/features/calendario/types";
 import type { MeResponse } from "@/lib/api";
 import { expectNoA11yViolations } from "@/test/a11y";
 import {
@@ -413,7 +413,7 @@ describe("PersonalHome: answering from an appointment", () => {
       "GET /events": () => page([trainingEvent]),
       "GET /convocations": () => page([stored]),
       [`PUT /convocations/${initial.id}/response`]: (request) => {
-        const body = request.body as { status: "CONFIRMED" | "DECLINED"; reason?: string };
+        const body = request.body as { status: "CONFIRMED" | "DECLINED"; reason?: DeclineReason };
         stored = { ...stored, status: body.status, declineReason: body.reason ?? null };
         return { body: stored };
       },
@@ -463,13 +463,13 @@ describe("PersonalHome: answering from an appointment", () => {
     renderScreen(<PersonalHome />);
     const { week, dialog } = await openTraining();
     await userEvent.click(within(dialog).getByRole("button", { name: "Non ci sono: Sara Conti" }));
-    await userEvent.type(within(dialog).getByLabelText("Motivo (facoltativo)"), "Ho l'esame");
+    await userEvent.selectOptions(within(dialog).getByLabelText("Motivo (facoltativo)"), "Famiglia");
     await userEvent.click(within(dialog).getByRole("button", { name: "Conferma che non ci sono" }));
 
     expect(await screen.findByText("Risposta registrata")).toBeInTheDocument();
-    expect(calls.find((call) => call.method === "PUT")?.body).toEqual({ status: "DECLINED", reason: "Ho l'esame" });
+    expect(calls.find((call) => call.method === "PUT")?.body).toEqual({ status: "DECLINED", reason: "FAMILY" });
     await waitFor(() => expect(within(rowOf(week, "Allenamento U16")).getByText("Rifiutato")).toBeInTheDocument());
-    expect(await within(dialog).findByText("Motivo: Ho l'esame")).toBeInTheDocument();
+    expect(await within(dialog).findByText("Motivo: Famiglia")).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Confermo la presenza di Sara Conti" })).toBeInTheDocument();
   });
 

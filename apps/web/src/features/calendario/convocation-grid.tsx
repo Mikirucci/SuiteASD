@@ -2,7 +2,7 @@ import { Check, Clock, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Avatar, Button } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import type { Convocation, ConvocationStatus } from "./types";
+import { DECLINE_REASON_LABELS, type Convocation, type ConvocationStatus } from "./types";
 
 const STATUS_VIEW: Record<ConvocationStatus, { label: string; icon: ReactNode; className: string }> = {
   CONFIRMED: { label: "Confermata", icon: <Check strokeWidth={3} />, className: "text-success" },
@@ -77,7 +77,7 @@ export function ConvocationGrid({ convocations, onRemove, removingId, idPrefix }
                       <div className="min-w-0 flex-1">
                         <p className="break-words text-sm font-bold text-fg">{name}</p>
                         {convocation.status === "DECLINED" && convocation.declineReason ? (
-                          <p className="break-words text-xs text-fg-muted">Motivo: {convocation.declineReason}</p>
+                          <p className="break-words text-xs text-fg-muted">Motivo: {DECLINE_REASON_LABELS[convocation.declineReason]}</p>
                         ) : null}
                         {convocation.overrideReason ? (
                           <p className="break-words text-xs text-fg-muted">Deroga: {convocation.overrideReason}</p>
