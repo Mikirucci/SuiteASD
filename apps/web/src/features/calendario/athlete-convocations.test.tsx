@@ -79,18 +79,18 @@ describe("convocations of an athlete or a guardian", () => {
       calendarRoutes({
         "GET /convocations": () => json(200, page([GIULIA_PENDING])),
         "PUT /convocations/cv-m-giulia/response": () =>
-          json(200, makeConvocation(GIULIA, "DECLINED", { declineReason: "Ho l'esame" })),
+          json(200, makeConvocation(GIULIA, "DECLINED", { declineReason: "STUDY_OR_WORK" })),
       }),
     );
     renderWithProviders(<CalendarioPage />);
     const section = await screen.findByRole("region", { name: "Da confermare" });
     await userEvent.click(await within(section).findByRole("button", { name: /Non ci sono: Giulia Rossi/ }));
     expect(within(section).queryByRole("button", { name: /Confermo la presenza/ })).not.toBeInTheDocument();
-    await userEvent.type(within(section).getByLabelText("Motivo (facoltativo)"), "Ho l'esame");
+    await userEvent.selectOptions(within(section).getByLabelText("Motivo (facoltativo)"), "Scuola o lavoro");
     await userEvent.click(within(section).getByRole("button", { name: "Conferma che non ci sono" }));
 
     expect(await screen.findByText("Risposta registrata")).toBeInTheDocument();
-    expect(api.calls.find((call) => call.method === "PUT")?.body).toEqual({ status: "DECLINED", reason: "Ho l'esame" });
+    expect(api.calls.find((call) => call.method === "PUT")?.body).toEqual({ status: "DECLINED", reason: "STUDY_OR_WORK" });
   });
 
   it("declines without a reason and can go back", async () => {
