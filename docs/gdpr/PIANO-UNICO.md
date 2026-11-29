@@ -73,18 +73,36 @@ Ogni decisione dice **chi** decide (U = titolare del progetto, L = legale o DPO,
 | D9 | **Marketing e notifiche push**: il gestore farà newsletter o promozioni? | U | No per il lancio: solo email di servizio | P-6 (consensi), A8 |
 | D10 | **Tempi di risposta** alle richieste: il gestore risponde alla società entro quanti giorni | U | 5 giorni lavorativi; la società risponde all'interessato entro 30 | P-2, procedura diritti |
 
+### 2.1 Decisioni prese (29/11/2026)
+
+Prese dal titolare del progetto; quelle segnate L restano da confermare con il legale prima di pubblicare le pagine. Le bozze P-1…P-6 (versione `1.0/1.1-bozza` del 29/11) le applicano già; P-7 non serve (D8), P-8 si scrive con l'iscrizione dei minori.
+
+| # | Decisione | Note |
+| --- | --- | --- |
+| D1 | Gestore: **Michele Rucci, persona fisica**; partita IVA (ditta individuale) da aprire quando servirà. Contatto: **una sola casella dedicata** a privacy e sicurezza, sul dominio del prodotto (indirizzo da definire) | Verificare con il commercialista se un abbonamento ricorrente può essere fatturato come prestazione occasionale (serve occasionalità, non solo la soglia di 5.000 €). Pagine scritte in modo che cambiare i dati del gestore sia una sola modifica. La casella va letta spesso: la società ha 72 ore per notificare una violazione |
+| D2 (L) | Accordo art. 28 accettato con **clic alla registrazione**: versione, data, utente, IP salvati; nuova accettazione quando cambia il testo | Motore A8 + pagina P-2 |
+| D3 (L) | **Tutti i minori** (0-17) li iscrive e li gestisce il genitore, con autodichiarazione registrata; dai 14 anni accesso proprio solo se il genitore lo permette | P-3 sezione minori, iscrizione |
+| D4 (L) | Certificato: si salvano sempre **tipo, rilascio, scadenza**; il **file è facoltativo** per società, visibile solo a chi gestisce i documenti e alla famiglia, **cancellato una stagione dopo la scadenza** | Lavoro B4: impostazione per società e pulizia notturna dei file |
+| D5 | Conservazione: **ex tesserati** 2 anni dopo l'ultima stagione, poi solo nome, cognome e stagioni; **presenze e pagelle** stagione in corso + 1 (restano gli aggregati senza nomi); **pagamenti e ricevute** 10 anni con solo l'essenziale del pagatore (ricevuta, importo, data, nome, codice fiscale); **backup 30 giorni**; il resto come §1.4 | Lavoro B5 (pulizie notturne); backup a 30 giorni nello script |
+| D6 (L) | **Nessun DPO**: motivazione nel registro dei trattamenti (gestore piccolo, dati di salute minimizzati, trattamento per conto delle società) | Se il legale non è d'accordo: DPO esterno, nessun cambio nel prodotto |
+| D7 | Email: **Resend, regione UE**, con DPA e trasferimento USA (DPF) dichiarato. Server **e backup su Aruba**, copie cifrate in un data center diverso da quello del server | Lo script di backup passa da B2 all'object storage Aruba (stesso protocollo S3); P-4 elenca Aruba e Resend |
+| D8 | **Niente foto né video**, nemmeno la foto profilo | P-7 non serve |
+| D9 | Solo **newsletter delle novità del prodotto agli amministratori delle società clienti**, senza consenso separato (art. 130 c.4 Codice privacy, "soft spam"): avviso alla registrazione e link per disiscriversi in ogni email. Niente marketing a famiglie e atleti | P-6 senza consensi marketing; nel prodotto solo "Non voglio ricevere novità" |
+| D10 | Il gestore aiuta la società nelle richieste degli interessati **entro 5 giorni lavorativi** | P-2 |
+| Export | Le **note interne** della società sulla persona sono **incluse** in "Scarica i miei dati" (art. 15) | Sotto i campi note: "La persona può leggere questa nota se chiede i suoi dati" |
+
 ## 3. Pagine e testi che derivano dalle decisioni
 
 Ogni pagina è **pubblica**, ha una **versione** e una **data**, e ogni versione resta consultabile. Le accettazioni salvano la versione accettata (A9). Si scrivono in italiano semplice, partendo dalle bozze in `docs/gdpr/`.
 
 | # | Pagina | Indirizzo | Dipende da | Dove compare nell'app | Si accetta? |
 | --- | --- | --- | --- | --- | --- |
-| P-1 | **Termini di servizio** (contratto tra gestore e società) | `/termini` | D1, D2, D10 | Registrazione della società, piè di pagina | Sì, alla registrazione |
+| P-1 | **Termini di servizio** (contratto tra gestore e società). Bozza: `termini-di-servizio.md` | `/termini` | D1, D2, D10 | Registrazione della società, piè di pagina | Sì, alla registrazione |
 | P-2 | **Accordo di trattamento art. 28** (bozza: `nomina-responsabile-dpa.md`) | `/accordo-trattamento` | D1, D2, D5, D7, D10 | Registrazione della società, impostazioni della società | Sì, alla registrazione e a ogni nuova versione |
 | P-3 | **Informativa privacy** della società verso i suoi interessati, a moduli per categoria (genitori, atleti maggiorenni, atleti minori in versione breve, staff e allenatori, arbitri e collaboratori, sponsor e partner). Bozza: `informativa-privacy.md` | `/privacy` (con sezioni) | D1, D3, D4, D5, D6, D7 | Iscrizione con codice, accettazione dell'invito, area personale, piè di pagina | Presa visione registrata (non un consenso) |
-| P-4 | **Sub-responsabili** (elenco pubblico e come si viene avvisati dei cambi) | `/sub-responsabili` | D1, D7 | Piè di pagina, accordo art. 28 | No |
-| P-5 | **Privacy policy del gestore** (visitatori del sito, account amministratore, fatturazione, sicurezza) | `/privacy-gestore` | D1, D5, D6 | Piè di pagina, registrazione | Presa visione |
-| P-6 | **Cookie e archiviazione nel browser**: oggi solo il token di sessione in `localStorage` (finalità, durata 30 giorni, come cancellarlo con l'uscita) | `/cookie` | D1 | Piè di pagina | No (strumento tecnico) |
+| P-4 | **Sub-responsabili** (elenco pubblico e come si viene avvisati dei cambi). Bozza: `sub-responsabili.md` | `/sub-responsabili` | D1, D7 | Piè di pagina, accordo art. 28 | No |
+| P-5 | **Privacy policy del gestore** (visitatori del sito, account amministratore, fatturazione, sicurezza). Bozza: `privacy-gestore.md` | `/privacy-gestore` | D1, D5, D6 | Piè di pagina, registrazione | Presa visione |
+| P-6 | **Cookie e archiviazione nel browser** (bozza: `cookie.md`): oggi solo il token di sessione in `localStorage` (finalità, durata 30 giorni, come cancellarlo con l'uscita) | `/cookie` | D1 | Piè di pagina | No (strumento tecnico) |
 | P-7 | Modello di **autorizzazione foto e video** | modulo nell'area personale | D3, D8 | Solo quando si introducono le foto | Sì, consenso granulare e revocabile |
 | P-8 | Modello di **autorizzazione per trasferte e attività dei minori** | modulo nell'area personale | D3 | Iscrizione o prima trasferta | Sì, dal genitore |
 
