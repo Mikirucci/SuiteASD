@@ -2,14 +2,21 @@
 
 import { Check, X } from "lucide-react";
 import { useState } from "react";
-import { Alert, Avatar, Button, Textarea, useToast } from "@/components/ui";
+import { Alert, Avatar, Button, Select, useToast } from "@/components/ui";
 import { useApiMutation } from "@/lib/api";
 import { useInvalidateCalendar } from "./api";
 import { ConvocationStatusLabel, fullNameOf } from "./convocation-grid";
 import { describeCalendarError, formatShortDateTime, type ClosedReason } from "./format";
-import type { Convocation, RespondBody } from "./types";
+import { DECLINE_REASON_LABELS, type Convocation, type DeclineReason, type RespondBody } from "./types";
 
-const MAX_REASON = 300;
+const REASON_OPTIONS = (Object.keys(DECLINE_REASON_LABELS) as DeclineReason[]).map((value) => ({
+  value,
+  label: DECLINE_REASON_LABELS[value],
+}));
+
+function isDeclineReason(value: string): value is DeclineReason {
+  return value in DECLINE_REASON_LABELS;
+}
 
 export interface ConvocationAnswerProps {
   convocation: Convocation;
@@ -26,12 +33,12 @@ function closedMessage(closed: ClosedReason, status: Convocation["status"]): str
     : "L'evento è già iniziato: non si può più cambiare la risposta.";
 }
 
-/** An athlete or a guardian confirms or declines (with an optional reason) a convocation, and can change the answer until the event starts. */
+/** An athlete or a guardian confirms or declines (with an optional reason, chosen from a list) a convocation, and can change the answer until the event starts. */
 export function ConvocationAnswer({ convocation, showEvent, closed }: ConvocationAnswerProps) {
   const { toast } = useToast();
   const invalidate = useInvalidateCalendar();
   const [declining, setDeclining] = useState(false);
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState<DeclineReason | "">("");
   const name = fullNameOf(convocation.member);
 
   const respond = useApiMutation(
@@ -54,7 +61,7 @@ export function ConvocationAnswer({ convocation, showEvent, closed }: Convocatio
   );
 
   const confirm = () => respond.mutate({ status: "CONFIRMED" });
-  const decline = () => respond.mutate(reason.trim() ? { status: "DECLINED", reason: reason.trim() } : { status: "DECLINED" });
+  const decline = () => respond.mutate(reason ? { status: "DECLINED", reason } : { status: "DECLINED" });
 
   return (
     <div className="flex flex-col gap-3">
@@ -69,7 +76,7 @@ export function ConvocationAnswer({ convocation, showEvent, closed }: Convocatio
           ) : null}
           <ConvocationStatusLabel status={convocation.status} />
           {convocation.status === "DECLINED" && convocation.declineReason ? (
-            <p className="break-words text-xs text-fg-muted">Motivo: {convocation.declineReason}</p>
+            <p className="break-words text-xs text-fg-muted">Motivo: {DECLINE_REASON_LABELS[convocation.declineReason]}</p>
           ) : null}
         </div>
       </div>
@@ -78,13 +85,13 @@ export function ConvocationAnswer({ convocation, showEvent, closed }: Convocatio
         <Alert tone="info">{closedMessage(closed, convocation.status)}</Alert>
       ) : declining ? (
         <div className="flex flex-col gap-3">
-          <Textarea
+          <Select
             label="Motivo (facoltativo)"
-            rows={2}
-            maxLength={MAX_REASON}
-            hint="Lo vede l'allenatore."
+            placeholder="Preferisco non dirlo"
+            options={REASON_OPTIONS}
+            hint="Lo vede l'allenatore. Per la salute scegli Altro impegno: non serve dire di più."
             value={reason}
-            onChange={(event) => setReason(event.target.value)}
+            onChange={(event) => setReason(isDeclineReason(event.target.value) ? event.target.value : "")}
           />
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setDeclining(false)}>

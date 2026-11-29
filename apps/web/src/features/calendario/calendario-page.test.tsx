@@ -122,6 +122,15 @@ describe("CalendarioPage week view", () => {
     await userEvent.selectOptions(screen.getByLabelText("Squadra"), "t-u16");
     await waitFor(() => expect(api.calls.some((call) => call.path === "/events" && call.query.get("teamId") === "t-u16")).toBe(true));
   });
+
+  it("opens on the team it is given, as the team page links to it", async () => {
+    const api = stubApi(calendarRoutes());
+    renderWithProviders(<CalendarioPage initialTeamId="t-u16" />);
+    await waitFor(() => expect(screen.getByLabelText("Squadra")).toHaveValue("t-u16"));
+    const weekRequests = api.calls.filter((call) => call.path === "/events");
+    expect(weekRequests.length).toBeGreaterThan(0);
+    expect(weekRequests.every((call) => call.query.get("teamId") === "t-u16")).toBe(true);
+  });
 });
 
 describe("CalendarioPage iCal export", () => {

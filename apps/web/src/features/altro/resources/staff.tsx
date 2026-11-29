@@ -1,9 +1,10 @@
-import { UserCog } from "lucide-react";
+import { Shirt, UserCog } from "lucide-react";
 import { z } from "zod";
 import { Avatar, Badge } from "@/components/ui";
 import type { ResourceConfig } from "../crud/types";
 import { bodyReader, optionalEmail, optionalPhone, optionalText, requiredText } from "../crud/values";
 import { joinParts } from "../format";
+import { StaffTeamsDialog } from "../staff-teams-dialog";
 import type { StaffMember, StaffRole } from "../types";
 
 const ROLE_LABELS: Record<StaffRole, string> = { COACH: "Allenatore", MANAGER: "Dirigente", OTHER: "Altro ruolo" };
@@ -20,6 +21,11 @@ const schema = z.object({
 
 function fullName(member: StaffMember): string {
   return `${member.firstName} ${member.lastName}`;
+}
+
+function teamsLine(member: StaffMember): string {
+  if (member.teams.length === 0) return "Nessuna squadra: non vede i tesserati";
+  return `Segue ${member.teams.map((team) => team.name).join(", ")}`;
 }
 
 export const staffConfig: ResourceConfig<StaffMember> = {
@@ -94,10 +100,15 @@ export const staffConfig: ResourceConfig<StaffMember> = {
     };
   },
   nameOf: fullName,
+  extraAction: {
+    label: "Squadre seguite",
+    icon: Shirt,
+    dialog: (member, onClose) => <StaffTeamsDialog member={member} onClose={onClose} />,
+  },
   row: (member) => ({
     title: fullName(member),
     leading: <Avatar name={fullName(member)} decorative />,
-    lines: [member.qualifications, joinParts([member.email, member.phone]), member.notes],
+    lines: [teamsLine(member), member.qualifications, joinParts([member.email, member.phone]), member.notes],
     status: <Badge variant="team">{ROLE_LABELS[member.role]}</Badge>,
   }),
 };

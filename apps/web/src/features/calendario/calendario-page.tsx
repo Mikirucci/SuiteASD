@@ -35,12 +35,17 @@ type Panel =
   | { name: "form"; form: EventFormState }
   | null;
 
+export interface CalendarioPageProps {
+  /** The team the week opens on (from the team page); empty for every team. */
+  initialTeamId?: string;
+}
+
 /** Module 04: week strip with the events of the day, event management and the squad of every match. */
-export function CalendarioPage() {
+export function CalendarioPage({ initialTeamId = "" }: CalendarioPageProps) {
   const access = useCalendarAccess();
   const { toast } = useToast();
   const [day, setDay] = useState(() => startOfDay(new Date()));
-  const [teamId, setTeamId] = useState("");
+  const [teamId, setTeamId] = useState(initialTeamId);
   const [panel, setPanel] = useState<Panel>(null);
   const [importing, setImporting] = useState(false);
 

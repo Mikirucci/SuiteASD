@@ -279,7 +279,7 @@ describe("TeamDetailPage", () => {
     await waitFor(() => expect(block).toHaveTextContent("Allenamento del martedì"));
     expect(block).toHaveTextContent("Allenamento del giovedì");
     expect(block).toHaveTextContent("Palestra comunale");
-    expect(within(block).getByRole("link", { name: "Vedi tutti gli appuntamenti" })).toHaveAttribute("href", "/calendario");
+    expect(within(block).getByRole("link", { name: "Vedi tutti gli appuntamenti" })).toHaveAttribute("href", "/calendario?squadra=t16");
     expect(within(block).queryByRole("button")).not.toBeInTheDocument();
     const request = api.calls.find((call) => call.path === "/events");
     expect(request?.query.get("teamId")).toBe("t16");

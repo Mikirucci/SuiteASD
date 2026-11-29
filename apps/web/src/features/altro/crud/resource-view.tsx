@@ -60,6 +60,7 @@ export function ResourceView<T extends { id: string }>({
   const [form, setForm] = useState<ResourceDialogState<T> | null>(null);
   const [deleting, setDeleting] = useState<T | null>(null);
   const [attachments, setAttachments] = useState<AttachmentsTarget | null>(null);
+  const [extraFor, setExtraFor] = useState<T | null>(null);
   const q = useDebouncedValue(search.trim());
 
   const query: QueryParams = { ...extraQuery, q: q || undefined, ...(filter && filterValue ? { [filter.param]: filterValue } : {}), limit: pageSize };
@@ -149,6 +150,11 @@ export function ResourceView<T extends { id: string }>({
               onOpen={config.openOnClick ? () => setForm({ mode: "edit", item, readOnly: !editable }) : undefined}
               onEdit={editable && !config.openOnClick ? () => setForm({ mode: "edit", item }) : undefined}
               onDelete={editable && !config.openOnClick ? () => askToDelete(item) : undefined}
+              extra={
+                canWrite && config.extraAction && !config.openOnClick
+                  ? { label: config.extraAction.label, icon: <config.extraAction.icon />, onSelect: () => setExtraFor(item) }
+                  : undefined
+              }
               onAttachments={
                 canWrite && config.attachmentType && !config.openOnClick
                   ? () => setAttachments({ entityType: config.attachmentType as AttachmentEntityType, entityId: item.id, recordName: config.nameOf(item) })
@@ -190,6 +196,7 @@ export function ResourceView<T extends { id: string }>({
         }}
       />
       <AttachmentsDialog target={attachments} onClose={() => setAttachments(null)} />
+      {extraFor && config.extraAction ? config.extraAction.dialog(extraFor, () => setExtraFor(null)) : null}
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}

@@ -9,6 +9,7 @@ export const ADMIN_PERMISSIONS = [
   "members:read",
   "teams:read",
   "teams:write",
+  "teams:all",
   "documents:read",
   "payments:read",
   "events:read",
