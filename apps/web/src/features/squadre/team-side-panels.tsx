@@ -64,7 +64,7 @@ export function TeamAppointments({ teamId }: { teamId: string }) {
   return (
     <Panel
       title="Prossimi appuntamenti"
-      footer={<PanelLink href="/calendario">Vedi tutti gli appuntamenti</PanelLink>}
+      footer={<PanelLink href={`/calendario?squadra=${encodeURIComponent(teamId)}`}>Vedi tutti gli appuntamenti</PanelLink>}
     >
       {query.isPending ? (
         <PanelSkeleton label="Caricamento degli appuntamenti" />
