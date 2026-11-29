@@ -61,6 +61,8 @@ function DocumentRow({ document, canWrite, canSeeAccesses, onEdit, onDelete, onS
   }
 
   const pickFile = () => inputRef.current?.click();
+  // The society keeps no copy of this type (GDPR decision D4): the dates are enough
+  const takesFile = canWrite && document.documentType.keepsFiles;
 
   // Without a file the one thing to do is to upload it; once it is there, "Apri" leads and the rest sits in the menu
   return (
@@ -73,7 +75,7 @@ function DocumentRow({ document, canWrite, canSeeAccesses, onEdit, onDelete, onS
       note={noExpiryNote(document)}
       document={document}
       actions={
-        canWrite && !document.hasFile ? (
+        takesFile && !document.hasFile ? (
           <Button variant="secondary" size="sm" leftIcon={<FileUp />} loading={upload.isPending} aria-label={`Carica file di ${name}`} onClick={pickFile}>
             Carica file
           </Button>
@@ -87,7 +89,7 @@ function DocumentRow({ document, canWrite, canSeeAccesses, onEdit, onDelete, onS
                 Chi l&apos;ha aperto
               </DropdownMenuItem>
             ) : null}
-            {canWrite && document.hasFile ? (
+            {takesFile && document.hasFile ? (
               <DropdownMenuItem icon={<FileUp />} aria-label={`Sostituisci file di ${name}`} onSelect={pickFile}>
                 Sostituisci file
               </DropdownMenuItem>
@@ -106,7 +108,7 @@ function DocumentRow({ document, canWrite, canSeeAccesses, onEdit, onDelete, onS
         ) : null
       }
       aside={
-        canWrite ? (
+        takesFile ? (
           <input
             ref={inputRef}
             type="file"

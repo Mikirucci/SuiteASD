@@ -11,6 +11,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { ApiError, describeError } from "@/lib/api";
 import { pluralWord } from "@/lib/format";
 import { PEOPLE_PAGE_SIZE, useTypePeople } from "./api";
+import { KeepsFilesSetting } from "./keeps-files-setting";
 import { TypePersonCard } from "./type-person-card";
 import type { TypePeopleFilters, TypeStats } from "./types";
 
@@ -215,6 +216,7 @@ export function TypeDetailPage({ id }: { id: string }) {
       {types.error ? <ErrorState title="Documento non disponibile" message={describeError(types.error)} onRetry={() => void types.refetch()} /> : null}
       {types.data && !type ? <ErrorState title="Documento non trovato" message="Potrebbe essere stato eliminato." /> : null}
       {type ? <TypePeopleSection type={type} /> : null}
+      {type ? <KeepsFilesSetting type={type} /> : null}
     </div>
   );
 }

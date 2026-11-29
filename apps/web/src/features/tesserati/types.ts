@@ -167,6 +167,8 @@ export interface DocumentType {
   requiresExpiry: boolean;
   isRequired: boolean;
   validityDays: number | null;
+  /** The society keeps a copy of the file; when false the dates are enough and no file is uploaded. */
+  keepsFiles: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -184,7 +186,7 @@ export interface DocumentFileAccess {
 export interface MemberDocument {
   id: string;
   memberId: string;
-  documentType: { id: string; key: string; name: string; requiresExpiry: boolean };
+  documentType: { id: string; key: string; name: string; requiresExpiry: boolean; keepsFiles: boolean };
   title: string | null;
   issuedAt: string | null;
   expiresAt: string | null;

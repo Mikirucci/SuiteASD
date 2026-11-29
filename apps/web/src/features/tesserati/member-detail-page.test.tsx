@@ -237,6 +237,17 @@ describe("MemberDetailPage", () => {
     expect(screen.queryByRole("menuitem", { name: "Chi ha aperto Certificato medico" })).not.toBeInTheDocument();
   });
 
+  it("offers no upload for a type whose file the society does not keep", async () => {
+    const dates = documentOf({
+      hasFile: false,
+      documentType: { id: "type-MEDICAL_CERTIFICATE", key: "MEDICAL_CERTIFICATE", name: "Certificato medico", requiresExpiry: true, keepsFiles: false },
+    });
+    baseApi({ "GET /members/m-sara/documents": () => page([dates]) });
+    renderScreen(<MemberDetailPage id="m-sara" />);
+    await screen.findByRole("list", { name: "Documenti del tesserato" });
+    expect(screen.queryByRole("button", { name: "Carica file di Certificato medico" })).not.toBeInTheDocument();
+  });
+
   it("deletes the member after confirmation and goes back to the list", async () => {
     const { calls } = baseApi({ "DELETE /members/m-sara": () => ({ status: 204 }) });
     renderScreen(<MemberDetailPage id="m-sara" />);
