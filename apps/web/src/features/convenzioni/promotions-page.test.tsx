@@ -83,18 +83,34 @@ describe("PromotionsPage", () => {
   });
 
   it("asks before publishing, telling that the recipients are notified, then publishes", async () => {
-    const api = stubApi(routes({ "POST /promotions/p-bozza/publish": () => json(200, { ...DRAFT, status: "PUBLISHED" }) }));
+    const api = stubApi(
+      routes({
+        "GET /promotions/p-bozza/recipients": () => json(200, { accounts: 12 }),
+        "POST /promotions/p-bozza/publish": () => json(200, { ...DRAFT, status: "PUBLISHED" }),
+      }),
+    );
     renderWithProviders(<PromotionsPage />);
     const draft = within(await screen.findByRole("list", { name: "Convenzioni" })).getAllByRole("listitem")[1]!;
 
     await userEvent.click(within(draft).getByRole("button", { name: "Pubblica" }));
     const dialog = await screen.findByRole("dialog", { name: "Pubblicare la convenzione?" });
     expect(dialog).toHaveTextContent("ne viene avvisato con una notifica e un'email");
+    await waitFor(() => expect(dialog).toHaveTextContent("La riceveranno 12 persone."));
     await userEvent.click(within(dialog).getByRole("button", { name: "Pubblica" }));
 
     await waitFor(() => expect(api.count("POST /promotions/p-bozza/publish")).toBe(1));
     expect(await screen.findByText("Convenzione pubblicata")).toBeInTheDocument();
     await waitFor(() => expect(api.count("GET /promotions")).toBeGreaterThan(1));
+  });
+
+  it("says when nobody among the recipients has an account yet", async () => {
+    stubApi(routes({ "GET /promotions/p-bozza/recipients": () => json(200, { accounts: 0 }) }));
+    renderWithProviders(<PromotionsPage />);
+    const draft = within(await screen.findByRole("list", { name: "Convenzioni" })).getAllByRole("listitem")[1]!;
+
+    await userEvent.click(within(draft).getByRole("button", { name: "Pubblica" }));
+    const dialog = await screen.findByRole("dialog", { name: "Pubblicare la convenzione?" });
+    await waitFor(() => expect(dialog).toHaveTextContent("Per ora nessuno dei destinatari ha un account"));
   });
 
   it("explains a refusal inside the dialog and keeps it open", async () => {

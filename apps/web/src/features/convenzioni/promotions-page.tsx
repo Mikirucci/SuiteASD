@@ -8,7 +8,7 @@ import { useAllTeams } from "@/features/squadre/api";
 import { usePermission } from "@/hooks/use-permission";
 import { describeError } from "@/lib/api";
 import { formatDay } from "@/lib/format";
-import { useArchivePromotion, useDeletePromotion, usePromotions, usePublishPromotion, useSocietyLogoUrl } from "./api";
+import { useArchivePromotion, useDeletePromotion, usePromotionRecipients, usePromotions, usePublishPromotion, useSocietyLogoUrl } from "./api";
 import { PromotionCard } from "./promotion-card";
 import { PromotionFormDialog } from "./promotion-form-dialog";
 import { describeAudience } from "./promotion-schema";
@@ -42,6 +42,14 @@ const CONFIRMATIONS: Record<Pending["action"], { title: string; confirmLabel: st
     describe: (promotion) => `«${promotion.title}» viene cancellata. Non si può annullare.`,
   },
 };
+
+/** The line of the publish confirmation that says how many people receive the card. */
+function recipientsLine(recipients: { accounts: number } | undefined, isLoading: boolean): string {
+  if (isLoading) return "Sto contando chi la riceve…";
+  if (!recipients) return "";
+  if (recipients.accounts === 0) return "Per ora nessuno dei destinatari ha un account: la vedranno quando entreranno nell'app.";
+  return recipients.accounts === 1 ? "La riceverà 1 persona." : `La riceveranno ${recipients.accounts} persone.`;
+}
 
 function PromotionItem({
   promotion,
@@ -169,6 +177,8 @@ export function PromotionsPage() {
     </Button>
   ) : undefined;
   const copy = pending ? CONFIRMATIONS[pending.action] : null;
+  const recipients = usePromotionRecipients(pending?.action === "publish" ? pending.promotion.id : null);
+  const publishLine = pending?.action === "publish" ? recipientsLine(recipients.data, recipients.isLoading) : "";
 
   return (
     <div className="flex flex-col gap-6">
@@ -222,7 +232,7 @@ export function PromotionsPage() {
           open
           onOpenChange={(open) => !open && setPending(null)}
           title={copy.title}
-          description={copy.describe(pending.promotion)}
+          description={[copy.describe(pending.promotion), publishLine].filter(Boolean).join(" ")}
           confirmLabel={copy.confirmLabel}
           tone={copy.tone}
           loading={publish.isPending || archive.isPending || remove.isPending}
