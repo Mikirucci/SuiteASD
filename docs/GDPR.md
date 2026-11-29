@@ -12,6 +12,10 @@ Allegati (cartella `docs/gdpr/`):
 | --- | --- |
 | [informativa-privacy.md](gdpr/informativa-privacy.md) | Bozza di informativa (società → interessati) + versione per minori |
 | [nomina-responsabile-dpa.md](gdpr/nomina-responsabile-dpa.md) | Bozza di nomina a responsabile del trattamento (art. 28) tra società e gestore |
+| [termini-di-servizio.md](gdpr/termini-di-servizio.md) | Bozza dei termini di servizio (P-1) |
+| [privacy-gestore.md](gdpr/privacy-gestore.md) | Bozza della privacy del gestore (P-5) |
+| [sub-responsabili.md](gdpr/sub-responsabili.md) | Bozza dell'elenco dei sub-responsabili (P-4) |
+| [cookie.md](gdpr/cookie.md) | Bozza della pagina cookie (P-6) |
 | [registro-trattamenti.md](gdpr/registro-trattamenti.md) | Registro art. 30 precompilato (titolare e responsabile) |
 | [procedura-data-breach.md](gdpr/procedura-data-breach.md) | Procedura di violazione dei dati (1 pagina) |
 | [decisioni-aperte.md](gdpr/decisioni-aperte.md) | Decisioni che richiedono il titolare del progetto o un legale |

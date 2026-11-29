@@ -75,7 +75,7 @@ Ogni decisione dice **chi** decide (U = titolare del progetto, L = legale o DPO,
 
 ### 2.1 Decisioni prese (29/11/2026)
 
-Prese dal titolare del progetto; quelle segnate L restano da confermare con il legale prima di pubblicare le pagine.
+Prese dal titolare del progetto; quelle segnate L restano da confermare con il legale prima di pubblicare le pagine. Le bozze P-1…P-6 (versione `1.0/1.1-bozza` del 29/11) le applicano già; P-7 non serve (D8), P-8 si scrive con l'iscrizione dei minori.
 
 | # | Decisione | Note |
 | --- | --- | --- |
@@ -97,12 +97,12 @@ Ogni pagina è **pubblica**, ha una **versione** e una **data**, e ogni versione
 
 | # | Pagina | Indirizzo | Dipende da | Dove compare nell'app | Si accetta? |
 | --- | --- | --- | --- | --- | --- |
-| P-1 | **Termini di servizio** (contratto tra gestore e società) | `/termini` | D1, D2, D10 | Registrazione della società, piè di pagina | Sì, alla registrazione |
+| P-1 | **Termini di servizio** (contratto tra gestore e società). Bozza: `termini-di-servizio.md` | `/termini` | D1, D2, D10 | Registrazione della società, piè di pagina | Sì, alla registrazione |
 | P-2 | **Accordo di trattamento art. 28** (bozza: `nomina-responsabile-dpa.md`) | `/accordo-trattamento` | D1, D2, D5, D7, D10 | Registrazione della società, impostazioni della società | Sì, alla registrazione e a ogni nuova versione |
 | P-3 | **Informativa privacy** della società verso i suoi interessati, a moduli per categoria (genitori, atleti maggiorenni, atleti minori in versione breve, staff e allenatori, arbitri e collaboratori, sponsor e partner). Bozza: `informativa-privacy.md` | `/privacy` (con sezioni) | D1, D3, D4, D5, D6, D7 | Iscrizione con codice, accettazione dell'invito, area personale, piè di pagina | Presa visione registrata (non un consenso) |
-| P-4 | **Sub-responsabili** (elenco pubblico e come si viene avvisati dei cambi) | `/sub-responsabili` | D1, D7 | Piè di pagina, accordo art. 28 | No |
-| P-5 | **Privacy policy del gestore** (visitatori del sito, account amministratore, fatturazione, sicurezza) | `/privacy-gestore` | D1, D5, D6 | Piè di pagina, registrazione | Presa visione |
-| P-6 | **Cookie e archiviazione nel browser**: oggi solo il token di sessione in `localStorage` (finalità, durata 30 giorni, come cancellarlo con l'uscita) | `/cookie` | D1 | Piè di pagina | No (strumento tecnico) |
+| P-4 | **Sub-responsabili** (elenco pubblico e come si viene avvisati dei cambi). Bozza: `sub-responsabili.md` | `/sub-responsabili` | D1, D7 | Piè di pagina, accordo art. 28 | No |
+| P-5 | **Privacy policy del gestore** (visitatori del sito, account amministratore, fatturazione, sicurezza). Bozza: `privacy-gestore.md` | `/privacy-gestore` | D1, D5, D6 | Piè di pagina, registrazione | Presa visione |
+| P-6 | **Cookie e archiviazione nel browser** (bozza: `cookie.md`): oggi solo il token di sessione in `localStorage` (finalità, durata 30 giorni, come cancellarlo con l'uscita) | `/cookie` | D1 | Piè di pagina | No (strumento tecnico) |
 | P-7 | Modello di **autorizzazione foto e video** | modulo nell'area personale | D3, D8 | Solo quando si introducono le foto | Sì, consenso granulare e revocabile |
 | P-8 | Modello di **autorizzazione per trasferte e attività dei minori** | modulo nell'area personale | D3 | Iscrizione o prima trasferta | Sì, dal genitore |
 

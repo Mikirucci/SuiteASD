@@ -1,100 +1,142 @@
-# Bozza di nomina a responsabile del trattamento (art. 28 GDPR)
+# Accordo di trattamento dei dati — art. 28 GDPR (P-2)
 
-> **BOZZA DA FAR VALIDARE da un legale.** Non è un parere legale. I campi `[...]` vanno compilati. Versione del testo: `1.0-bozza` (22/11/2026). Fonte dei contenuti minimi: art. 28(3) del Regolamento (UE) 2016/679. Il testo va accettato online alla registrazione della società (vedi `docs/GDPR.md`, P0-2) e deve essere scaricabile in PDF.
+> **BOZZA DA FAR VALIDARE da un legale.** Non è un parere legale. Versione `1.1-bozza`, 29/11/2026 (la `1.0` del 22/11 non
+> conteneva le decisioni). Decisioni applicate: D1, D2, D4, D5, D6, D7, D10 di `PIANO-UNICO.md` §2.1. Pagina pubblica
+> `/accordo-trattamento`, accettata con un clic alla registrazione della società e di nuovo a ogni versione sostanziale;
+> scaricabile in PDF dalle impostazioni della società.
 
 **Tra**
 
-**[Società sportiva]**, [forma giuridica], [sede], C.F./P. IVA [..], rappresentata da [nome del legale rappresentante] (di seguito **«Titolare»**)
+**[Società sportiva]**, [forma giuridica], [sede], C.F./P. IVA [..], rappresentata da [nome del legale rappresentante]
+(di seguito **«Titolare»**)
 
 **e**
 
-**[Gestore di SuiteASD — ragione sociale o persona fisica]**, [sede], C.F./P. IVA [..], email privacy [..] (di seguito **«Responsabile»**).
+**Michele Rucci**, [indirizzo], C.F. [..]`[partita IVA quando aperta]`, email **[casella dedicata]** (di seguito
+**«Responsabile»**).
 
 ## 1. Oggetto e ruoli
 
-1.1 Il Titolare utilizza la piattaforma SuiteASD (di seguito «Servizio») per gestire tesserati, squadre, calendari, documenti, quote e comunicazioni. Nell'erogare il Servizio il Responsabile tratta dati personali **per conto del Titolare**.
+1.1 Il Titolare usa la piattaforma SuiteASD («Servizio») per gestire tesserati, squadre, calendari, documenti, quote e
+comunicazioni. Nell'erogare il Servizio il Responsabile tratta dati personali **per conto del Titolare**.
 
-1.2 Con il presente atto il Titolare **nomina** il Responsabile ai sensi dell'art. 28 GDPR. Il Responsabile accetta.
+1.2 Con questo accordo il Titolare **nomina** il Responsabile ai sensi dell'art. 28 GDPR, e il Responsabile accetta.
 
-1.3 I trattamenti per finalità proprie del Responsabile (es. fatturazione del Servizio, sicurezza dell'infrastruttura, obblighi di legge) sono svolti dal Responsabile come titolare autonomo ai sensi della sua informativa; il Responsabile **non usa i dati del Titolare per finalità proprie**, per profilazione, marketing o addestramento di modelli.
+1.3 Per fatturazione, sicurezza dell'infrastruttura e newsletter agli amministratori il Responsabile è titolare autonomo
+(`/privacy-gestore`). Il Responsabile **non usa i dati del Titolare per scopi propri**, per profilazione, marketing o
+addestramento di modelli.
 
 ## 2. Durata
 
-Dalla registrazione della società fino alla cessazione del Servizio, più il periodo di restituzione/cancellazione del §10.
+Dalla registrazione della società fino alla cessazione del Servizio, più il periodo di restituzione e cancellazione del §10.
 
-## 3. Natura e finalità del trattamento
+## 3. Natura e finalità
 
-Hosting, conservazione, consultazione, aggiornamento, invio di notifiche ed email, produzione di copie di sicurezza e cancellazione dei dati, **al solo scopo di erogare il Servizio** secondo le funzioni del prodotto e le istruzioni del Titolare.
+Conservazione, consultazione, aggiornamento, invio di notifiche ed email, copie di sicurezza e cancellazione dei dati,
+**solo per erogare il Servizio** secondo le sue funzioni e le istruzioni del Titolare.
 
-## 4. Tipi di dati e interessati
+## 4. Interessati e dati
 
-**Interessati:** atleti (anche minorenni), genitori/tutori, allenatori e collaboratori, staff e segreteria, arbitri, referenti di sponsor e partner, pagatori delle quote.
+**Interessati:** atleti (anche minorenni), genitori e tutori, allenatori e collaboratori, staff e segreteria, arbitri,
+referenti di sponsor e partner, pagatori delle quote.
 
-**Dati:** anagrafica e contatti, codice fiscale, dati dell'attività sportiva (squadre, presenze, convocazioni, valutazioni, statistiche), dati economici (quote, ricevute), dati di accesso (email, hash della password, sessioni, token dei dispositivi, IP e user-agent in registri tecnici), **dati relativi alla salute** (certificati medico-sportivi e scadenze, ed eventuali informazioni di salute inserite dal Titolare in campi liberi). Elenco di dettaglio nel registro dei trattamenti (allegato B).
+**Dati:** anagrafica e contatti, codice fiscale, contatti di emergenza, dati sportivi (squadre, presenze, convocazioni,
+valutazioni, statistiche), dati economici (quote, ricevute), dati di accesso (email, password in forma non leggibile,
+verifica in due passaggi, sessioni, dispositivi, IP e browser nei registri), **dati di salute**: tipo, rilascio e scadenza
+del certificato medico sportivo e, **se il Titolare sceglie di conservarla**, la copia del certificato. Nessuna foto o video.
+Dettaglio nel registro dei trattamenti (allegato B).
 
 ## 5. Obblighi del Responsabile (art. 28(3))
 
 Il Responsabile si obbliga a:
 
-a) trattare i dati **solo su istruzioni documentate del Titolare**, comprese quelle date con le funzioni del Servizio e con il presente atto; se ritiene che un'istruzione violi la normativa, ne informa subito il Titolare (art. 28(3), ultimo periodo);
+a) trattare i dati **solo su istruzioni documentate del Titolare**, comprese quelle date con le funzioni del Servizio; se
+un'istruzione gli sembra contraria alla legge, avvisa subito il Titolare;
 
-b) garantire che le persone autorizzate al trattamento siano **vincolate alla riservatezza** per impegno scritto o obbligo legale;
+b) far trattare i dati solo a persone **vincolate alla riservatezza**;
 
-c) adottare le **misure di sicurezza** dell'art. 32 (allegato A), tra cui: cifratura in transito (HTTPS) e delle copie di sicurezza, isolamento logico per società, controllo degli accessi per ruolo, ruotazione e revoca delle sessioni, protezione dai tentativi ripetuti di accesso, aggiornamenti, backup e ripristino, `[cifratura a riposo dei documenti — misura da attuare entro [data]]`, `[registro degli accessi ai dati sanitari — da attuare]`;
+c) adottare le **misure di sicurezza** dell'art. 32 (allegato A), tra cui: HTTPS; separazione dei dati per società;
+accesso per ruolo, con i file dei certificati visibili solo a chi gestisce i documenti e alla famiglia; **verifica in due
+passaggi obbligatoria** per amministratori e segreteria; protezione dai tentativi ripetuti di accesso; chiusura e revoca
+delle sessioni; **registro di ogni accesso ai file dei certificati** (6 mesi); copie di sicurezza cifrate;
+`[cifratura a riposo dei file dei documenti — da attuare entro [data]]`;
 
-d) rispettare le condizioni sui **sub-responsabili** (§6);
+d) rispettare le regole sui **sub-responsabili** (§6);
 
-e) **assistere il Titolare**, con misure tecniche e organizzative adeguate, nel rispondere alle richieste degli interessati (accesso, rettifica, cancellazione, limitazione, portabilità, opposizione): fornisce le funzioni del Servizio per l'esercizio dei diritti e inoltra al Titolare **entro 3 giorni lavorativi** le richieste ricevute direttamente;
+e) **assistere il Titolare** nelle richieste degli interessati: il Servizio offre a ciascuno lo scarico dei propri dati e
+la correzione dei contatti; per il resto il Responsabile fornisce quanto serve **entro 5 giorni lavorativi** dalla
+richiesta del Titolare, e gli inoltra **entro 3 giorni lavorativi** le richieste ricevute direttamente;
 
-f) assistere il Titolare nel garantire il rispetto degli artt. 32–36 (sicurezza, **violazioni**, valutazione d'impatto, consultazione preventiva);
+f) assistere il Titolare per gli artt. 32-36 (sicurezza, **violazioni**, valutazione d'impatto, consultazione preventiva);
 
-g) a scelta del Titolare, **cancellare o restituire** tutti i dati al termine del Servizio e cancellare le copie esistenti, salvo obblighi di legge (§10);
+g) a scelta del Titolare, **restituire o cancellare** i dati alla fine del Servizio (§10);
 
-h) mettere a disposizione le informazioni necessarie a dimostrare il rispetto degli obblighi e consentire **audit** (anche ispezioni) del Titolare o di un suo incaricato, con preavviso ragionevole di [30] giorni, non più di una volta l'anno salvo violazioni, durante l'orario di lavoro e con riservatezza;
+h) mettere a disposizione le informazioni per dimostrare il rispetto degli obblighi e consentire **verifiche** del Titolare
+o di un suo incaricato, con [30] giorni di preavviso, al massimo una volta l'anno salvo violazioni;
 
 i) tenere il **registro dei trattamenti** del Responsabile (art. 30(2));
 
-j) valutare e, se necessario, designare un **DPO** (art. 37) `[decisione del Responsabile]`.
+j) il Responsabile **non ha nominato un DPO**, per le ragioni scritte nel suo registro dei trattamenti `[da confermare con
+il legale]`; il contatto per ogni questione privacy e di sicurezza è **[casella dedicata]**.
 
 ## 6. Sub-responsabili
 
-6.1 Il Titolare dà **autorizzazione generale** a ricorrere ai sub-responsabili elencati nella pagina pubblica **[link /sub-responsabili]**, che alla data del presente atto sono:
+6.1 Il Titolare autorizza in generale i sub-responsabili elencati in **`/sub-responsabili`**, che alla data di questo
+accordo sono:
 
-| Sub-responsabile | Servizio | Paese | Garanzia per i trasferimenti |
+| Sub-responsabile | Servizio | Dove | Garanzie |
 | --- | --- | --- | --- |
-| [Aruba S.p.A.] | Hosting dei server (VPS) | Italia | — |
-| [Resend, Inc.] | Invio di email di servizio | USA (`[regione da verificare]`) | EU-US Data Privacy Framework + DPA |
-| [Backblaze, Inc.] | Copie di sicurezza cifrate | UE (Amsterdam) `[da configurare]` / USA (società) | DPA con clausole contrattuali standard; dati cifrati prima dell'invio |
+| Aruba S.p.A. | Server e copie di sicurezza cifrate (data center diversi) | Italia | Accordo art. 28 di Aruba |
+| Resend, Inc. | Invio delle email di servizio | Regione UE; società USA | DPA di Resend, EU-US Data Privacy Framework, clausole contrattuali standard |
 
-6.2 Il Responsabile informa il Titolare di ogni **aggiunta o sostituzione** con almeno **[30] giorni** di preavviso (avviso nell'app e per email all'amministratore). Il Titolare può **opporsi per motivi legittimi** entro tale termine; se non si trova un'alternativa il Titolare può recedere dal Servizio senza penali.
+6.2 Ogni aggiunta o sostituzione è comunicata con almeno **30 giorni** di preavviso (nell'app e per email
+all'amministratore). Il Titolare può **opporsi per motivi legittimi** entro quel termine; senza alternativa può recedere
+senza penali.
 
-6.3 Il Responsabile impone a ciascun sub-responsabile, per contratto, **gli stessi obblighi** di protezione e risponde verso il Titolare dell'inadempimento del sub-responsabile (art. 28(4)).
+6.3 Il Responsabile impone a ogni sub-responsabile **gli stessi obblighi** e risponde verso il Titolare del loro
+inadempimento (art. 28(4)).
 
-## 7. Trasferimenti extra-UE
+## 7. Trasferimenti fuori dall'UE
 
-I dati sono trattati nello Spazio economico europeo. Un trasferimento verso Paesi terzi avviene solo con le garanzie del capo V GDPR (decisione di adeguatezza, incluso il Data Privacy Framework per i soggetti certificati, o clausole contrattuali standard) e secondo il §6.
+I dati sono conservati in Italia. L'unico trasferimento possibile è verso Resend, Inc. (USA), con le garanzie del §6. Ogni
+altro trasferimento avviene solo con le garanzie del capo V GDPR e con il preavviso del §6.
 
 ## 8. Violazioni dei dati
 
-Il Responsabile informa il Titolare **senza ingiustificato ritardo e, di norma, entro 24 ore** da quando ne è venuto a conoscenza, all'indirizzo di contatto dell'amministratore, indicando: natura della violazione, categorie e numero approssimativo di interessati e di registrazioni, probabili conseguenze, misure adottate e proposte. Il Titolare valuta e notifica al Garante entro **72 ore** dalla propria conoscenza (art. 33) e agli interessati se necessario (art. 34); il Responsabile collabora. (`docs/gdpr/procedura-data-breach.md`)
+Il Responsabile avvisa il Titolare **senza ingiustificato ritardo e di norma entro 24 ore** da quando ne viene a
+conoscenza, all'email dell'amministratore, indicando: cosa è successo, categorie e numero approssimativo di interessati e
+di dati, probabili conseguenze, misure prese e proposte. Il Titolare notifica al Garante entro **72 ore** (art. 33) e
+avvisa gli interessati se necessario (art. 34); il Responsabile collabora (`procedura-data-breach.md`).
 
 ## 9. Obblighi del Titolare
 
-Il Titolare garantisce di avere **base giuridica** per i dati inseriti, di aver fornito l'**informativa** agli interessati (il Servizio ne mette a disposizione il testo), di raccogliere i **consensi** dove necessari e di verificare la responsabilità genitoriale per i minori; di assegnare ruoli e permessi ai propri collaboratori in modo adeguato e di non inserire nei campi liberi informazioni non necessarie (in particolare sulla salute).
+Il Titolare garantisce di avere una **base giuridica** per i dati che inserisce, di dare l'**informativa** agli interessati
+(il Servizio ne fornisce il modello), di raccogliere la **dichiarazione di responsabilità genitoriale** per i minori, di
+assegnare ruoli adeguati ai collaboratori e di non scrivere nei campi liberi informazioni non necessarie, in particolare
+sulla salute. Decide se conservare la copia dei certificati medici.
 
-## 10. Restituzione e cancellazione
+## 10. Tempi di conservazione, restituzione e cancellazione
 
-Alla cessazione, entro **30 giorni** il Responsabile mette a disposizione l'**esportazione completa** dei dati (formati CSV e file) e poi li **cancella** dal sistema entro ulteriori **[30]** giorni; le copie di sicurezza si rinnovano per scadenza entro **6 mesi**. Su richiesta scritta il Responsabile rilascia attestazione.
+10.1 Durante il Servizio i dati si cancellano o si riducono automaticamente con i tempi dell'informativa P-3 §6: ex
+tesserati 2 anni, presenze e valutazioni stagione + 1, file dei certificati una stagione dopo la scadenza, quote e
+ricevute 10 anni con i dati del pagatore ridotti, notifiche 90 giorni, inviti chiusi 30 giorni.
+
+10.2 Alla cessazione il Titolare può scaricare tutti i dati per **30 giorni**; poi il Responsabile li cancella entro
+altri **30 giorni**. Le copie di sicurezza scadono entro **30 giorni**. Su richiesta scritta il Responsabile attesta la
+cancellazione.
 
 ## 11. Responsabilità e legge applicabile
 
-Ciascuna parte risponde ai sensi dell'art. 82 GDPR. `[Clausole su limiti di responsabilità, foro e legge: da definire con un legale.]` Legge italiana; foro di `[..]`.
+Ciascuna parte risponde ai sensi dell'art. 82 GDPR. `[Limiti di responsabilità e foro: da definire con il legale.]`
+Legge italiana.
 
-## 12. Modalità di accettazione
+## 12. Accettazione
 
-L'accettazione avviene online al momento della registrazione del Titolare nella piattaforma, con registrazione di **versione del testo, data e ora e utente** che accetta, ed equivale a sottoscrizione. Una nuova versione sostanziale richiede una nuova accettazione.
+L'accordo si accetta online alla registrazione della società: la piattaforma salva **versione del testo, data e ora,
+utente che accetta e indirizzo IP**, e questo vale come sottoscrizione. Ogni nuova versione sostanziale va accettata di
+nuovo dall'amministratore.
 
 ---
 
-**Allegato A** — Misure di sicurezza (elenco in `docs/GDPR.md` §6).
-**Allegato B** — Registro dei trattamenti ([registro-trattamenti.md](registro-trattamenti.md)).
+**Allegato A** — Misure di sicurezza (`docs/GDPR.md` §6, aggiornato con verifica in due passaggi e registro degli accessi).
+**Allegato B** — Registro dei trattamenti (`registro-trattamenti.md`).
