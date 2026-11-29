@@ -68,6 +68,13 @@ export function useUpdatePromotion(id: string) {
   });
 }
 
+/** How many accounts would receive the promotion now: asked only while the publish confirmation is open. */
+export function usePromotionRecipients(id: string | null) {
+  return useApiQuery<{ accounts: number }>(["promotions", "recipients", id], `/promotions/${id}/recipients`, {
+    enabled: id !== null,
+  });
+}
+
 export function usePublishPromotion() {
   const refresh = useRefreshPromotions();
   return useApiMutation((id: string, client) => client.post<Promotion>(`/promotions/${id}/publish`), { onSuccess: refresh });
