@@ -263,6 +263,7 @@ export const CERTIFICATE_TYPE = {
   requiresExpiry: true,
   isRequired: true,
   validityDays: 365,
+  keepsFiles: true,
   createdAt: NOW,
   updatedAt: NOW,
 };
@@ -285,6 +286,7 @@ export function certificateOf(memberId: string) {
       key: "MEDICAL_CERTIFICATE",
       name: "Certificato medico",
       requiresExpiry: true,
+      keepsFiles: true,
     },
     title: null,
     issuedAt: "2026-02-10",

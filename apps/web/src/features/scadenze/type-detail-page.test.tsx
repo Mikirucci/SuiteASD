@@ -113,6 +113,20 @@ afterEach(() => {
 });
 
 describe("TypeDetailPage", () => {
+  it("lets who manages documents stop keeping a copy of the file", async () => {
+    const { calls } = api({
+      "PATCH /document-types/type-MEDICAL_CERTIFICATE": () => ({ body: { ...CERTIFICATE_TYPE, keepsFiles: false } }),
+    });
+    renderScreen(<TypeDetailPage id="type-MEDICAL_CERTIFICATE" />);
+    const toggle = await screen.findByRole("switch", { name: /Conserva una copia del file/ });
+    expect(toggle).toBeChecked();
+
+    await userEvent.click(toggle);
+
+    await waitFor(() => expect(calls.find((call) => call.method === "PATCH")?.body).toEqual({ keepsFiles: false }));
+    expect(await screen.findByText("Bastano le date")).toBeInTheDocument();
+  });
+
   it("shows the report of the document type and every person with the state of their document", async () => {
     api();
     const { container } = renderScreen(<TypeDetailPage id="type-MEDICAL_CERTIFICATE" />);

@@ -213,6 +213,7 @@ export const CERTIFICATE_TYPE: DocumentType = {
   requiresExpiry: true,
   isRequired: true,
   validityDays: 365,
+  keepsFiles: true,
   createdAt: "2026-09-01T08:00:00.000Z",
   updatedAt: "2026-09-01T08:00:00.000Z",
 };
@@ -235,6 +236,7 @@ export function documentOf(overrides: Partial<MemberDocument> = {}): MemberDocum
       key: "MEDICAL_CERTIFICATE",
       name: "Certificato medico",
       requiresExpiry: true,
+      keepsFiles: true,
     },
     title: null,
     issuedAt: "2025-11-27",

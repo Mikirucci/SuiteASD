@@ -183,6 +183,9 @@ function DocumentForm({ memberId, types, document, presetTypeId, onClose, onBusy
           />
         ) : null}
       </div>
+      {selectedType && !selectedType.keepsFiles ? (
+        <p className="text-sm text-fg-muted">La società non conserva il file di questo tipo: bastano le date.</p>
+      ) : (
       <div className="flex flex-col gap-2">
         <label htmlFor="document-file" className="text-sm font-semibold text-fg">
           {editing && document?.hasFile ? "Sostituisci il file" : "File"}
@@ -205,6 +208,7 @@ function DocumentForm({ memberId, types, document, presetTypeId, onClose, onBusy
           </p>
         ) : null}
       </div>
+      )}
       <Textarea
         label="Note interne"
         rows={3}
