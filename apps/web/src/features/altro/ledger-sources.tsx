@@ -49,7 +49,7 @@ export function SourceAlert({ source }: { source: LedgerSource }) {
     <Alert tone="info" title={`Registrata da ${info.section}`} className="mb-4">
       <p>
         {info.note}{" "}
-        <Link href={info.href} className="font-semibold underline underline-offset-2">
+        <Link href={info.href} className="font-medium underline underline-offset-2">
           Vai a {info.section}
         </Link>
       </p>

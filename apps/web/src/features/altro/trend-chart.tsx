@@ -70,19 +70,19 @@ function Readout({ trend, index, max, unit }: ReadoutProps) {
     <div aria-live="polite" className="min-h-28 rounded-md bg-ink-50 p-4">
       {bucket ? (
         <div key={bucket.key} className="flex animate-fade-in flex-col gap-3">
-          <p className="text-sm font-bold capitalize text-fg">{longLabel(bucket.key)}</p>
+          <p className="text-sm font-semibold capitalize text-fg">{longLabel(bucket.key)}</p>
           <dl className="grid grid-cols-3 gap-3">
             <div>
-              <dt className="text-xs font-bold uppercase tracking-label text-fg-muted">Entrate</dt>
-              <dd className="text-base font-extrabold tabular-nums text-success">{formatEuro(bucket.incomeCents)}</dd>
+              <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">Entrate</dt>
+              <dd className="text-base font-semibold tabular-nums text-success">{formatEuro(bucket.incomeCents)}</dd>
             </div>
             <div>
-              <dt className="text-xs font-bold uppercase tracking-label text-fg-muted">Uscite</dt>
-              <dd className="text-base font-extrabold tabular-nums text-fg">{formatEuro(bucket.expenseCents)}</dd>
+              <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">Uscite</dt>
+              <dd className="text-base font-semibold tabular-nums text-fg">{formatEuro(bucket.expenseCents)}</dd>
             </div>
             <div>
-              <dt className="text-xs font-bold uppercase tracking-label text-fg-muted">Saldo</dt>
-              <dd className={cn("text-base font-extrabold tabular-nums", bucket.balanceCents < 0 ? "text-danger" : "text-fg")}>{signed(bucket.balanceCents)}</dd>
+              <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">Saldo</dt>
+              <dd className={cn("text-base font-semibold tabular-nums", bucket.balanceCents < 0 ? "text-danger" : "text-fg")}>{signed(bucket.balanceCents)}</dd>
             </div>
           </dl>
           <p className="text-sm text-fg-muted">
@@ -150,7 +150,7 @@ export function TrendChart({ trend }: { trend: LedgerTrend }) {
             <thead>
               <tr className="border-b border-line">
                 {["Periodo", "Entrate", "Uscite", "Saldo"].map((heading, index) => (
-                  <th key={heading} scope="col" className={cn("py-2 text-xs font-bold uppercase tracking-label text-fg-muted", index > 0 && "text-right")}>
+                  <th key={heading} scope="col" className={cn("py-2 text-xs font-semibold uppercase tracking-label text-fg-muted", index > 0 && "text-right")}>
                     {heading}
                   </th>
                 ))}
@@ -159,12 +159,12 @@ export function TrendChart({ trend }: { trend: LedgerTrend }) {
             <tbody>
               {buckets.map((bucket) => (
                 <tr key={bucket.key} className="border-b border-line last:border-b-0">
-                  <th scope="row" className="py-2 font-semibold capitalize text-fg">
+                  <th scope="row" className="py-2 font-medium capitalize text-fg">
                     {longLabel(bucket.key)}
                   </th>
                   <td className="py-2 text-right tabular-nums text-fg">{formatEuro(bucket.incomeCents)}</td>
                   <td className="py-2 text-right tabular-nums text-fg">{formatEuro(bucket.expenseCents)}</td>
-                  <td className="py-2 text-right font-bold tabular-nums text-fg">{signed(bucket.balanceCents)}</td>
+                  <td className="py-2 text-right font-semibold tabular-nums text-fg">{signed(bucket.balanceCents)}</td>
                 </tr>
               ))}
             </tbody>
@@ -205,7 +205,7 @@ export function TrendChart({ trend }: { trend: LedgerTrend }) {
               </div>
               <div aria-hidden="true" className="mt-1 flex gap-1">
                 {buckets.map((bucket, index) => (
-                  <span key={bucket.key} className={cn("min-w-0 flex-1 truncate text-center text-xs capitalize text-fg-muted", shown === index && "font-bold text-fg")}>
+                  <span key={bucket.key} className={cn("min-w-0 flex-1 truncate text-center text-xs capitalize text-fg-muted", shown === index && "font-semibold text-fg")}>
                     {index % every === 0 || shown === index ? shortLabel(bucket.key) : ""}
                   </span>
                 ))}

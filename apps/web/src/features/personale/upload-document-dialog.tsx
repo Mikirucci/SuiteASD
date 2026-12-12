@@ -149,7 +149,7 @@ function UploadForm({ memberId, memberName, types, presetTypeId, onClose }: Form
           />
         ) : null}
         <div className="flex flex-col gap-2">
-          <label htmlFor="upload-document-file" className="text-sm font-semibold text-fg">
+          <label htmlFor="upload-document-file" className="text-sm font-medium text-fg">
             File <span className="text-danger">*</span>
           </label>
           <input
@@ -159,9 +159,9 @@ function UploadForm({ memberId, memberName, types, presetTypeId, onClose }: Form
             onChange={onFileChange}
             aria-describedby="upload-document-file-hint"
             aria-invalid={fileError ? true : undefined}
-            className="block w-full text-sm text-fg file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary-soft file:px-4 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-primary-soft/70"
+            className="block w-full text-sm text-fg file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary-soft file:px-4 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-primary-soft/70"
           />
-          <p id="upload-document-file-hint" className={fileError ? "text-sm font-semibold text-danger" : "text-xs text-fg-muted"}>
+          <p id="upload-document-file-hint" className={fileError ? "text-sm font-medium text-danger" : "text-xs text-fg-muted"}>
             {fileError ?? "PDF, JPG o PNG, fino a 5 MB. Una foto fatta con il telefono va bene."}
           </p>
         </div>

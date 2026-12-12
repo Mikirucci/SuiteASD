@@ -19,7 +19,7 @@ function KindChoice({ icon: Icon, title, description, ...props }: KindChoiceProp
         <Icon className="size-5" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span id={titleId} className="text-base font-bold text-fg">
+        <span id={titleId} className="text-base font-semibold text-fg">
           {title}
         </span>
         <span id={descriptionId} className="text-sm text-fg-muted">

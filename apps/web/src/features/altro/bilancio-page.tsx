@@ -55,7 +55,7 @@ function Breakdown({ kind, summary, range }: BreakdownProps) {
   return (
     <Card as="section" aria-labelledby={headingId} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id={headingId} className="text-lg font-bold tracking-title text-fg">
+        <h2 id={headingId} className="text-lg font-semibold tracking-title text-fg">
           {column.title}
         </h2>
         <ButtonLink href={periodHref(column.path, range)} variant="ghost" size="sm">
@@ -72,11 +72,11 @@ function Breakdown({ kind, summary, range }: BreakdownProps) {
               <div className="flex items-baseline justify-between gap-3">
                 <Link
                   href={periodHref(`${column.path}/${encodeURIComponent(group.category)}`, range)}
-                  className="min-w-0 break-words text-sm font-semibold text-fg underline-offset-2 hover:underline"
+                  className="min-w-0 break-words text-sm font-medium text-fg underline-offset-2 hover:underline"
                 >
                   {group.category}
                 </Link>
-                <span className="shrink-0 text-sm font-extrabold tabular-nums text-fg">
+                <span className="shrink-0 text-sm font-semibold tabular-nums text-fg">
                   {kind === "INCOME" ? "+" : "−"} {formatEuro(group.totalCents)}
                 </span>
               </div>
@@ -163,7 +163,7 @@ export function BilancioPage() {
 
             <section aria-labelledby="trend-heading" className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="trend-heading" className="text-lg font-bold tracking-title text-fg">
+                <h2 id="trend-heading" className="text-lg font-semibold tracking-title text-fg">
                   Andamento
                 </h2>
                 <Button variant="secondary" leftIcon={<FileText />} onClick={() => setReportOpen(true)}>

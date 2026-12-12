@@ -30,7 +30,7 @@ export function Tooltip({ label, children, side = "top", className }: TooltipPro
             collisionPadding={8}
             // z-modal: icons inside a dialog also get their name tag
             className={cn(
-              "z-modal max-w-60 rounded-md bg-surface px-2 py-1 text-xs font-semibold text-fg shadow-soft ring-1 ring-line",
+              "z-modal max-w-60 rounded-md bg-surface px-2 py-1 text-xs font-medium text-fg shadow-soft ring-1 ring-line",
               className,
             )}
           >

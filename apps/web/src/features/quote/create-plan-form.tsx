@@ -129,7 +129,7 @@ export function CreatePlanForm({ teams, onDone }: { teams: readonly TeamOption[]
         </div>
 
         <fieldset className="flex flex-col gap-1">
-          <legend className="mb-1 text-sm font-bold text-fg">Squadre</legend>
+          <legend className="mb-1 text-sm font-semibold text-fg">Squadre</legend>
           <p className="text-sm text-fg-muted">Scegline quante vuoi: il piano vale per i tesserati attivi delle squadre scelte.</p>
           <Checkbox label="Tutte le squadre" checked={allTeams} onChange={(event) => toggleAllTeams(event.target.checked)} />
           {teams.length > 0 ? (
@@ -142,7 +142,7 @@ export function CreatePlanForm({ teams, onDone }: { teams: readonly TeamOption[]
             </ul>
           ) : null}
           {errors.teamIds?.message ? (
-            <p role="alert" className="text-sm font-semibold text-danger">
+            <p role="alert" className="text-sm font-medium text-danger">
               {errors.teamIds.message}
             </p>
           ) : null}
@@ -163,7 +163,7 @@ export function CreatePlanForm({ teams, onDone }: { teams: readonly TeamOption[]
         />
 
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 text-sm font-bold text-fg">{dueDates.length === 1 ? "Scadenza" : "Scadenze"}</legend>
+          <legend className="mb-1 text-sm font-semibold text-fg">{dueDates.length === 1 ? "Scadenza" : "Scadenze"}</legend>
           {dueDates.length > 1 ? (
             <p className="text-sm text-fg-muted">Seguono mese per mese dalla prima; puoi cambiarle una per una.</p>
           ) : null}

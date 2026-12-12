@@ -13,7 +13,7 @@ const toneClasses: Record<CardTone, string> = {
 const paddingClasses: Record<CardPadding, string> = {
   none: "",
   sm: "p-3",
-  md: "p-4 sm:p-6",
+  md: "p-5 sm:p-6",
   lg: "p-6 sm:p-8",
 };
 
@@ -25,7 +25,7 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   interactive?: boolean;
 }
 
-/** White rounded surface with a soft tinted shadow. Never nest a Card inside a Card. */
+/** Light rounded surface with a hairline edge and a soft shadow. Never nest a Card inside a Card. */
 export function Card({ as: Tag = "div", tone = "default", padding = "md", interactive, className, ...props }: CardProps) {
   return (
     <Tag
@@ -34,7 +34,7 @@ export function Card({ as: Tag = "div", tone = "default", padding = "md", intera
         tone === "default" && "shadow-soft",
         toneClasses[tone],
         paddingClasses[padding],
-        interactive && "transition-[box-shadow,transform] duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-raised",
+        interactive && "transition-[box-shadow,transform] duration-200 ease-soft hover:shadow-raised",
         className,
       )}
       {...props}
@@ -54,7 +54,7 @@ export function CardHeader({ title, description, action, as: Heading = "h3", cla
   return (
     <div className={cn("mb-4 flex items-start justify-between gap-4", className)}>
       <div className="min-w-0">
-        <Heading className="text-base font-bold tracking-title">{title}</Heading>
+        <Heading className="text-base font-semibold tracking-title">{title}</Heading>
         {description ? <p className="mt-0.5 text-sm text-fg-muted">{description}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

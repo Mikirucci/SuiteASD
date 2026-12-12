@@ -21,12 +21,12 @@ const SHOWN = 3;
 
 function QuietBlock({ title, href, linkLabel, children }: { title: string; href: string; linkLabel: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-3 border-t border-line pt-6">
-      <h3 className="text-base font-bold tracking-title text-fg">{title}</h3>
+    <div className="flex min-w-0 flex-col gap-3 rounded-lg bg-surface p-5 shadow-soft">
+      <h3 className="text-base font-semibold tracking-title text-fg">{title}</h3>
       <div className="flex flex-1 flex-col gap-3">{children}</div>
       <Link
         href={href}
-        className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md text-sm font-semibold text-primary-fg hover:underline"
+        className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md text-sm font-medium text-primary-fg hover:underline"
       >
         {linkLabel}
         <ChevronRight aria-hidden="true" className="size-4" />
@@ -71,9 +71,9 @@ function StandingsBlock() {
                 key={row.groupTeamId}
                 className={`grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-2 py-1.5 ${row.isOurTeam ? "bg-primary-soft" : ""}`}
               >
-                <span className="text-sm font-bold tabular-nums text-fg-muted">{row.position}°</span>
-                <span className="truncate text-sm font-semibold text-fg">{row.name}</span>
-                <span className="text-sm font-extrabold tabular-nums text-fg">
+                <span className="text-sm font-semibold tabular-nums text-fg-muted">{row.position}°</span>
+                <span className="truncate text-sm font-medium text-fg">{row.name}</span>
+                <span className="text-sm font-semibold tabular-nums text-fg">
                   {row.points}
                   <span className="sr-only"> punti</span>
                   <span aria-hidden="true"> pt</span>
@@ -112,7 +112,7 @@ function NotificationsBlock() {
                 <li key={notification.id} className="flex items-start gap-3">
                   <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-fg-muted" />
                   <div className="min-w-0">
-                    <p className={`break-words text-sm text-fg ${notification.readAt === null ? "font-extrabold" : "font-semibold"}`}>{notification.title}</p>
+                    <p className={`break-words text-sm text-fg ${notification.readAt === null ? "font-semibold" : "font-medium"}`}>{notification.title}</p>
                     <p className="break-words text-sm text-fg-muted">{notification.body}</p>
                   </div>
                 </li>
@@ -154,18 +154,18 @@ function AutomationsBlock() {
 
 function OtherSections({ sections }: { sections: readonly OtherSection[] }) {
   return (
-    <nav aria-label="Altre sezioni" className="flex flex-col gap-3 border-t border-line pt-6">
-      <h3 className="text-base font-bold tracking-title text-fg">Altre sezioni</h3>
+    <nav aria-label="Altre sezioni" className="flex flex-col gap-3 rounded-lg bg-surface p-5 shadow-soft">
+      <h3 className="text-base font-semibold tracking-title text-fg">Altre sezioni</h3>
       <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         {sections.map((section) => (
           <li key={section.id} className="flex flex-col gap-1">
-            <p className="text-sm font-semibold text-fg-muted">{section.label}</p>
+            <p className="text-sm font-medium text-fg-muted">{section.label}</p>
             <ul className="flex flex-wrap gap-x-1">
               {section.items.map((item) => (
                 <li key={item.id}>
                   <Link
                     href={item.href}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-semibold text-primary-fg hover:bg-primary-soft"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-medium text-primary-fg hover:bg-primary-soft"
                   >
                     <item.icon aria-hidden="true" className="size-4 shrink-0" />
                     {item.label}
@@ -189,11 +189,11 @@ export function RestSection() {
   if (blocks === 0 && sections.length === 0) return null;
   return (
     <section aria-labelledby="home-rest" className="flex flex-col gap-6">
-      <h2 id="home-rest" className="text-lg font-extrabold tracking-title text-fg">
+      <h2 id="home-rest" className="text-lg font-semibold tracking-title text-fg">
         Il resto
       </h2>
       {blocks > 0 ? (
-        <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {access.competitions ? <StandingsBlock /> : null}
           {access.notifications ? <NotificationsBlock /> : null}
           {access.automations ? <AutomationsBlock /> : null}

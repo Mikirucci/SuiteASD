@@ -16,7 +16,7 @@ export interface PillFilterProps {
   className?: string;
 }
 
-/** Single-choice filter: the active pill is solid blue, the others are white. */
+/** Single-choice filter: the active pill is solid blue, the others a quiet fill. */
 export function PillFilter({ options, value, onChange, label, className }: PillFilterProps) {
   return (
     <div role="group" aria-label={label} className={cn("-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0", className)}>
@@ -29,10 +29,10 @@ export function PillFilter({ options, value, onChange, label, className }: PillF
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "touch-target h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors duration-150 ease-soft",
+              "touch-target h-10 shrink-0 rounded-full px-4 text-sm font-medium transition-colors duration-150 ease-soft",
               active
-                ? "bg-primary text-white shadow-brand hover:bg-primary-hover"
-                : "bg-surface text-fg-muted shadow-soft ring-1 ring-inset ring-line hover:bg-ink-50 hover:text-fg",
+                ? "bg-primary text-white hover:bg-primary-hover"
+                : "bg-surface-muted text-fg-muted hover:bg-ink-200 hover:text-fg",
             )}
           >
             {option.label}

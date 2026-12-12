@@ -52,15 +52,15 @@ export function EventCard({ event, matchContext, onOpen }: EventCardProps) {
   const isMatch = event.type === "MATCH";
   const cancelled = event.status === "CANCELLED";
   return (
-    <Card as="article" interactive className="relative flex flex-col gap-3 p-4 sm:p-5">
+    <Card as="article" interactive className="relative flex flex-col gap-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase tracking-label text-primary-fg">
+        <p className="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-label text-primary-fg">
           <EventTypeIcon type={event.type} />
           <span className="min-w-0 break-words">{eyebrowOf(event, matchContext)}</span>
         </p>
         <EventStatusChip status={event.status} />
       </div>
-      <h3 className={cn("break-words tracking-title text-fg", isMatch ? "text-xl font-extrabold" : "text-base font-bold", cancelled && "line-through")}>
+      <h3 className={cn("break-words tracking-title text-fg", isMatch ? "text-xl font-semibold" : "text-base font-semibold", cancelled && "line-through")}>
         <button
           type="button"
           onClick={() => onOpen(event)}

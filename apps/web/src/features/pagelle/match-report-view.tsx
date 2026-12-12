@@ -89,7 +89,7 @@ export function MatchReportView({ matchId }: { matchId: string }) {
     <div className="flex flex-col gap-6">
       <Link
         href="/pagelle"
-        className="inline-flex min-h-11 items-center gap-2 self-start rounded-md text-sm font-semibold text-primary-fg hover:underline"
+        className="inline-flex min-h-11 items-center gap-2 self-start rounded-md text-sm font-medium text-primary-fg hover:underline"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
         Tutte le pagelle

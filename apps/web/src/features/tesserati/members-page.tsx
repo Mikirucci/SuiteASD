@@ -174,7 +174,7 @@ export function MembersPage() {
       <div className="flex flex-col gap-4">
         {canReadAll ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-bold tracking-title text-fg">Persone</h2>
+            <h2 className="text-lg font-semibold tracking-title text-fg">Persone</h2>
             {canWrite ? (
               <div className="flex flex-wrap items-center gap-2">
                 <DropdownMenu>

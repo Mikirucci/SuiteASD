@@ -48,10 +48,10 @@ export function MembersByTeam({ teams, className }: { teams: readonly TeamCount[
           <table aria-label="Tesserati per squadra" className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line">
-                <th scope="col" className="py-2 text-xs font-bold uppercase tracking-label text-fg-muted">
+                <th scope="col" className="py-2 text-xs font-semibold uppercase tracking-label text-fg-muted">
                   Squadra
                 </th>
-                <th scope="col" className="py-2 text-right text-xs font-bold uppercase tracking-label text-fg-muted">
+                <th scope="col" className="py-2 text-right text-xs font-semibold uppercase tracking-label text-fg-muted">
                   Tesserati
                 </th>
               </tr>
@@ -59,10 +59,10 @@ export function MembersByTeam({ teams, className }: { teams: readonly TeamCount[
             <tbody>
               {sorted.map((team) => (
                 <tr key={team.teamId} className="border-b border-line last:border-b-0">
-                  <th scope="row" className="py-3 font-semibold text-fg">
+                  <th scope="row" className="py-3 font-medium text-fg">
                     {team.teamName}
                   </th>
-                  <td className="py-3 text-right font-bold tabular-nums text-fg">{team.count}</td>
+                  <td className="py-3 text-right font-semibold tabular-nums text-fg">{team.count}</td>
                 </tr>
               ))}
             </tbody>
@@ -73,8 +73,8 @@ export function MembersByTeam({ teams, className }: { teams: readonly TeamCount[
               <li key={team.teamId} className="flex flex-col gap-2">
                 {/* The progressbar announces name and value: the visible row is not read twice */}
                 <div aria-hidden="true" className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 truncate text-sm font-semibold text-fg">{team.teamName}</span>
-                  <span className="text-lg font-extrabold tabular-nums text-fg">{team.count}</span>
+                  <span className="min-w-0 truncate text-sm font-medium text-fg">{team.teamName}</span>
+                  <span className="text-lg font-semibold tabular-nums text-fg">{team.count}</span>
                 </div>
                 <ProgressBar label={team.teamName} value={team.count} max={max} valueText={pluralize(team.count, "tesserato", "tesserati")} />
               </li>

@@ -49,7 +49,7 @@ export function LedgerCategoryPage({ kind, category: segment }: LedgerCategoryPa
     <div className="flex flex-col gap-6">
       <Link
         href={periodHref(copy.path, period.range)}
-        className="touch-target -ml-2 inline-flex w-fit items-center gap-2 rounded-md px-2 text-sm font-semibold text-fg-muted transition-colors hover:text-fg"
+        className="touch-target -ml-2 inline-flex w-fit items-center gap-2 rounded-md px-2 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
         {copy.back}

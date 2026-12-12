@@ -54,7 +54,7 @@ function Unusable({ message = DEFAULT_UNUSABLE_MESSAGE }: { message?: string }) 
       action={
         <Link
           href="/login"
-          className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-primary-fg hover:bg-primary-soft"
+          className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-primary-fg hover:bg-primary-soft"
         >
           Vai all&apos;accesso
         </Link>
@@ -177,7 +177,7 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
           />
         ) : null}
         <fieldset className="flex flex-col gap-4">
-          <legend className="mb-3 text-xs font-bold uppercase tracking-label text-fg-muted">Chi sei</legend>
+          <legend className="mb-3 text-xs font-semibold uppercase tracking-label text-fg-muted">Chi sei</legend>
           <p className="-mt-1 text-sm text-fg-muted">Solo se non hai ancora un account.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Input label="Nome" autoComplete="given-name" error={errors.firstName?.message} {...register("firstName")} />

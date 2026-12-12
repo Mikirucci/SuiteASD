@@ -42,7 +42,7 @@ function InvalidLink() {
       action={
         <Link
           href="/password/dimenticata"
-          className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-primary-fg hover:bg-primary-soft"
+          className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-primary-fg hover:bg-primary-soft"
         >
           Richiedi un nuovo link
         </Link>

@@ -110,7 +110,7 @@ export function EmergencyContactsSection({ memberId, ownerName }: { memberId: st
     <Card as="section" aria-label={`Contatti di emergenza di ${ownerName}`} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold tracking-title text-fg">Contatti di emergenza{ownerName ? `: ${ownerName}` : ""}</h2>
+          <h2 className="text-lg font-semibold tracking-title text-fg">Contatti di emergenza{ownerName ? `: ${ownerName}` : ""}</h2>
           <p className="text-sm text-fg-muted">Al massimo {MAX_CONTACTS}. Li vedono la segreteria e l&apos;amministrazione.</p>
         </div>
         <Button variant="secondary" size="sm" leftIcon={<Plus />} disabled={full} onClick={() => setEditing("new")}>
@@ -130,7 +130,7 @@ export function EmergencyContactsSection({ memberId, ownerName }: { memberId: st
           {items.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0">
-                <p className="text-sm font-bold text-fg">
+                <p className="text-sm font-semibold text-fg">
                   {item.name}
                   {item.relation ? <span className="font-normal text-fg-muted"> · {item.relation}</span> : null}
                 </p>

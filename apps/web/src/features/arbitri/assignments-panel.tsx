@@ -69,17 +69,17 @@ function AssignmentRow({ assignment, canWrite, onFee, onDelete, onReimburse, bus
   return (
     <div className="flex flex-col gap-3 p-3 sm:p-4">
       <div className="flex flex-col gap-1">
-        <p className="break-words text-sm font-bold text-fg">{title}</p>
+        <p className="break-words text-sm font-semibold text-fg">{title}</p>
         <p className="break-words text-xs text-fg-muted">
           {where}
           {match.date ? ` · ${formatMatchDate(match.date)}` : ""}
         </p>
         <p className="text-sm text-fg">
-          Arbitro: <span className="font-semibold">{assignment.refereeName}</span>
+          Arbitro: <span className="font-medium">{assignment.refereeName}</span>
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {assignment.feeCents !== null ? <span className="text-base font-extrabold tabular-nums text-fg">{formatEuro(assignment.feeCents)}</span> : null}
+        {assignment.feeCents !== null ? <span className="text-base font-semibold tabular-nums text-fg">{formatEuro(assignment.feeCents)}</span> : null}
         {refundChip(assignment)}
       </div>
       {canWrite ? (

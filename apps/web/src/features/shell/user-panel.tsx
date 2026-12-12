@@ -21,7 +21,7 @@ export function UserPanel() {
       <div className="flex items-center gap-3">
         <Avatar name={fullName} decorative />
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-fg">{fullName}</p>
+          <p className="truncate text-sm font-semibold text-fg">{fullName}</p>
           <p className="truncate text-xs text-fg-muted">
             {me.society.name}, {describeRoles(me.roles)}
           </p>
@@ -29,7 +29,7 @@ export function UserPanel() {
       </div>
       <Link
         href={inPersonalArea ? `${PERSONAL_HOME_HREF}/profilo` : "/account"}
-        className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-fg hover:bg-ink-100"
+        className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-fg hover:bg-ink-100"
       >
         <UserRound aria-hidden="true" className="size-4" />
         Il mio profilo

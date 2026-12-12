@@ -91,7 +91,7 @@ function ToastItem({ item, onDismiss }: { item: ToastItemData; onDismiss: (id: n
     >
       <Icon aria-hidden="true" className={cn("mt-0.5 size-5 shrink-0", iconClass)} />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold text-fg">{item.title}</p>
+        <p className="text-sm font-semibold text-fg">{item.title}</p>
         {item.description ? <p className="mt-0.5 text-sm text-fg-muted">{item.description}</p> : null}
       </div>
       <button

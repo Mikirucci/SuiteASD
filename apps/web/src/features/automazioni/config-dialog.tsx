@@ -81,13 +81,13 @@ function ConfigForm({ automation, onDone }: ConfigFormProps) {
             />
           ) : field.type === "channels" ? (
             <fieldset key={field.name} className="flex flex-col gap-2">
-              <legend className="text-sm font-semibold text-fg">{field.label}</legend>
+              <legend className="text-sm font-medium text-fg">{field.label}</legend>
               <p className="text-sm text-fg-muted">{field.hint}</p>
               {CHANNEL_OPTIONS.map((option) => (
                 <Switch key={option.value} label={option.label} {...register(channelFieldName(field.name, option.value))} />
               ))}
               {errors[field.name]?.message ? (
-                <p role="alert" className="text-sm font-semibold text-danger">
+                <p role="alert" className="text-sm font-medium text-danger">
                   {errors[field.name]?.message}
                 </p>
               ) : null}

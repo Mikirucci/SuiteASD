@@ -109,7 +109,7 @@ export function InviteResult({ invitation }: { invitation: CreatedInvitation }) 
         {invitation.label ? `${invitation.label}: ` : ""}entrerà come {ROLE_LABEL[invitation.role].toLowerCase()}.
       </Alert>
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-bold text-fg">Il link da mandare</p>
+        <p className="text-sm font-semibold text-fg">Il link da mandare</p>
         <p className="break-all rounded-md bg-surface-muted px-3 py-2 text-xs text-fg-muted">{link}</p>
         <div>
           <Button variant="secondary" size="sm" leftIcon={<Copy />} onClick={() => void copy()}>

@@ -45,7 +45,7 @@ export function ResourceRow({ content, name, onEdit, onDelete, onAttachments, ex
     >
       {content.leading}
       <div className="flex h-full min-w-0 flex-1 flex-col">
-        <p className="break-words text-sm font-bold text-fg">
+        <p className="break-words text-sm font-semibold text-fg">
           {onOpen ? (
             // The button stretches over the whole card: one real control, no nested ones
             <button type="button" aria-haspopup="dialog" onClick={onOpen} className="text-left after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none">

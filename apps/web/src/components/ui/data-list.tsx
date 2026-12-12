@@ -12,13 +12,13 @@ export interface DataListProps<T> extends Pick<DataBoundaryProps, "isLoading" | 
   className?: string;
 }
 
-/** Stack of white row cards (the video's list style) with loading, error and empty states built in. */
+/** Inset grouped list (iOS style): one rounded surface, hairline dividers between rows, with loading, error and empty states built in. */
 export function DataList<T>({ items, getKey, renderItem, label, empty, className, ...state }: DataListProps<T>) {
   return (
     <DataBoundary {...state} isEmpty={!items || items.length === 0} empty={empty}>
-      <ul aria-label={label} className={cn("flex flex-col gap-2", className)}>
+      <ul aria-label={label} className={cn("divide-y divide-line overflow-hidden rounded-lg bg-surface shadow-soft", className)}>
         {items?.map((item) => (
-          <li key={getKey(item)} className="rounded-lg bg-surface shadow-soft">
+          <li key={getKey(item)}>
             {renderItem(item)}
           </li>
         ))}
@@ -38,10 +38,10 @@ export interface DataListRowProps {
 /** Standard row layout: leading visual, two text lines, trailing status. Truncates long names. */
 export function DataListRow({ leading, title, subtitle, trailing, className }: DataListRowProps) {
   return (
-    <div className={cn("flex min-h-14 items-center gap-3 px-3 py-2 sm:px-4", className)}>
+    <div className={cn("flex min-h-14 items-center gap-3 px-4 py-3", className)}>
       {leading}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-bold text-fg">{title}</div>
+        <div className="truncate text-sm font-semibold text-fg">{title}</div>
         {subtitle ? <div className="truncate text-xs text-fg-muted">{subtitle}</div> : null}
       </div>
       {trailing ? <div className="flex shrink-0 items-center gap-2">{trailing}</div> : null}

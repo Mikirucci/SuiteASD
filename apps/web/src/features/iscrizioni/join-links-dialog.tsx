@@ -121,7 +121,7 @@ function LinkRow({ link, onRevoke }: { link: JoinLink; onRevoke: (link: JoinLink
     <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0">
-          <p className="break-words text-sm font-bold text-fg">{name}</p>
+          <p className="break-words text-sm font-semibold text-fg">{name}</p>
           <p className="break-words text-sm text-fg-muted">
             {link.team ? teamLabel(link.team) : "Senza squadra"} · {usesLine(link)}
             {link.expiresAt ? ` · fino al ${formatDay(link.expiresAt.slice(0, 10))}` : ""}
@@ -172,7 +172,7 @@ export function JoinLinksDialog({ open, onOpenChange, teams }: JoinLinksDialogPr
         <div className="flex flex-col gap-6">
           <CreateForm teams={teams} />
           <section aria-labelledby="join-links-title" className="flex flex-col gap-3 border-t border-line pt-6">
-            <h3 id="join-links-title" className="text-sm font-bold text-fg">
+            <h3 id="join-links-title" className="text-sm font-semibold text-fg">
               I tuoi link
             </h3>
             <DataBoundary

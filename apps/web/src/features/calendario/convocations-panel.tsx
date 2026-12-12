@@ -58,7 +58,7 @@ export function ConvocationsPanel({ event, access, onConvocate }: ConvocationsPa
 
   return (
     <section aria-labelledby={`convocations-${event.id}`} className="flex flex-col gap-4">
-      <h3 id={`convocations-${event.id}`} className="text-base font-bold tracking-title text-fg">
+      <h3 id={`convocations-${event.id}`} className="text-base font-semibold tracking-title text-fg">
         Convocazioni
       </h3>
       <DataBoundary

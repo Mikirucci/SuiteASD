@@ -26,7 +26,7 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col">
       <dt className="text-xs text-fg-muted">{label}</dt>
-      <dd className="text-xl font-extrabold tracking-title tabular-nums text-fg">{children}</dd>
+      <dd className="text-xl font-semibold tracking-title tabular-nums text-fg">{children}</dd>
     </div>
   );
 }
@@ -78,7 +78,7 @@ export function PlayerReport({ memberId, headingLevel: Heading, showBackLink }: 
       {showBackLink ? (
         <Link
           href="/pagelle"
-          className="inline-flex min-h-11 items-center gap-2 self-start rounded-md text-sm font-semibold text-primary-fg hover:underline"
+          className="inline-flex min-h-11 items-center gap-2 self-start rounded-md text-sm font-medium text-primary-fg hover:underline"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           Tutte le pagelle
@@ -88,7 +88,7 @@ export function PlayerReport({ memberId, headingLevel: Heading, showBackLink }: 
       <div className="flex flex-wrap items-center gap-4">
         <Avatar name={name} size="xl" decorative />
         <div className="min-w-0 flex-1">
-          <Heading className="text-xl font-extrabold tracking-title text-fg sm:text-2xl">{name}</Heading>
+          <Heading className="text-xl font-semibold tracking-title text-fg sm:text-2xl">{name}</Heading>
           {member.fieldRole ? <Badge className="mt-1">{member.fieldRole}</Badge> : null}
         </div>
         <Select
@@ -122,13 +122,13 @@ export function PlayerReport({ memberId, headingLevel: Heading, showBackLink }: 
             </dl>
           </section>
           <section aria-labelledby="trend-title" className="flex flex-col gap-3">
-            <h2 id="trend-title" className="text-lg font-bold tracking-title text-fg">
+            <h2 id="trend-title" className="text-lg font-semibold tracking-title text-fg">
               Andamento
             </h2>
             <TrendBars points={trend} />
           </section>
           <section aria-labelledby="totals-title" className="flex flex-col gap-3">
-            <h2 id="totals-title" className="text-lg font-bold tracking-title text-fg">
+            <h2 id="totals-title" className="text-lg font-semibold tracking-title text-fg">
               Statistiche in totale
             </h2>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-5">
@@ -143,7 +143,7 @@ export function PlayerReport({ memberId, headingLevel: Heading, showBackLink }: 
       )}
 
       <section aria-labelledby="history-title" className="flex flex-col gap-3">
-        <h2 id="history-title" className="text-lg font-bold tracking-title text-fg">
+        <h2 id="history-title" className="text-lg font-semibold tracking-title text-fg">
           Partita per partita
         </h2>
         {drafts > 0 ? (

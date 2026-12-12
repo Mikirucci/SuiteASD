@@ -115,7 +115,7 @@ export function Timeline({ start, months = 6, items, selectedId, onSelect, label
             return (
               <span
                 key={month.getTime()}
-                className="absolute -translate-x-1/2 text-xs font-semibold uppercase tracking-label text-fg-muted"
+                className="absolute -translate-x-1/2 text-xs font-medium uppercase tracking-label text-fg-muted"
                 style={{ left: `${((index + 0.5) / months) * 100}%` }}
               >
                 {monthFormat.format(month).replace(".", "")}

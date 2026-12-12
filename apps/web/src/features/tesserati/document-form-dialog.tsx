@@ -187,7 +187,7 @@ function DocumentForm({ memberId, types, document, presetTypeId, onClose, onBusy
         <p className="text-sm text-fg-muted">La società non conserva il file di questo tipo: bastano le date.</p>
       ) : (
       <div className="flex flex-col gap-2">
-        <label htmlFor="document-file" className="text-sm font-semibold text-fg">
+        <label htmlFor="document-file" className="text-sm font-medium text-fg">
           {editing && document?.hasFile ? "Sostituisci il file" : "File"}
         </label>
         <input
@@ -197,7 +197,7 @@ function DocumentForm({ memberId, types, document, presetTypeId, onClose, onBusy
           onChange={onFileChange}
           aria-describedby="document-file-hint"
           aria-invalid={fileError ? true : undefined}
-          className="w-full min-w-0 rounded-md border border-line-control bg-surface text-sm text-fg shadow-soft file:mr-4 file:h-11 file:cursor-pointer file:border-0 file:bg-primary-soft file:px-4 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
+          className="w-full min-w-0 rounded-md border border-line-control bg-surface text-sm text-fg shadow-soft file:mr-4 file:h-11 file:cursor-pointer file:border-0 file:bg-primary-soft file:px-4 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-brand-100"
         />
         <p id="document-file-hint" className="text-xs text-fg-muted">
           PDF, foto JPG o PNG, fino a 5 MB.

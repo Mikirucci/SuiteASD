@@ -49,8 +49,8 @@ export function FileAccessesDialog({ documentId, heading, onClose }: FileAccesse
             }
             renderItem={(access) => (
               <div className="flex flex-col gap-0.5 p-4">
-                <p className="text-sm font-bold text-fg">{access.userName ?? "Un account che non è più nella società"}</p>
-                <p className={access.granted ? "text-sm text-fg" : "text-sm font-semibold text-danger"}>
+                <p className="text-sm font-semibold text-fg">{access.userName ?? "Un account che non è più nella società"}</p>
+                <p className={access.granted ? "text-sm text-fg" : "text-sm font-medium text-danger"}>
                   {access.granted ? "File aperto" : "Accesso negato"}
                 </p>
                 <p className="text-xs text-fg-muted">{formatDateTime(access.createdAt)}</p>

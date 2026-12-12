@@ -54,7 +54,7 @@ export function Logo({ variant = "full", size = 36, className }: LogoProps) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <AppIcon size={size} decorative />
-      <span className="text-lg font-extrabold tracking-title text-fg">
+      <span className="text-lg font-semibold tracking-title text-fg">
         Suite<span className="text-primary-fg">ASD</span>
       </span>
     </span>

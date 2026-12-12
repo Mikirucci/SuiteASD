@@ -51,7 +51,7 @@ export function AuditDialog({ account, onClose }: AuditDialogProps) {
             empty={<EmptyState icon={History} title="Nessuna modifica" description="Da quando esiste l'account nessuno ne ha cambiato ruoli o stato." />}
             renderItem={(entry) => (
               <div className="flex flex-col gap-0.5 p-4">
-                <p className="text-sm font-bold text-fg">{ACTION_LABELS[entry.action]}</p>
+                <p className="text-sm font-semibold text-fg">{ACTION_LABELS[entry.action]}</p>
                 {detailOf(entry) ? <p className="text-sm text-fg">{detailOf(entry)}</p> : null}
                 <p className="text-xs text-fg-muted">
                   {formatDateTime(entry.createdAt)} · {entry.actorName ?? "un account che non esiste più"}

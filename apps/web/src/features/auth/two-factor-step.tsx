@@ -104,7 +104,7 @@ export function TwoFactorStep({ onVerify, onRestart }: TwoFactorStepProps) {
       <button
         type="button"
         onClick={switchMode}
-        className="min-h-11 self-center rounded-md px-3 text-sm font-semibold text-primary-fg underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="min-h-11 self-center rounded-md px-3 text-sm font-medium text-primary-fg underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         {useRecovery ? "Usa il codice dell'app" : "Hai perso il telefono? Usa un codice di recupero"}
       </button>

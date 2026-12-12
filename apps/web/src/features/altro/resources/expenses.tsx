@@ -106,7 +106,7 @@ export const expensesConfig: ResourceConfig<LedgerEntry> = {
       // The colour is the one of the category in the summary above the list
       leading: <CategoryTile category={entry.category} />,
       status: entry.source ? <Badge variant="warning">{SOURCES[entry.source].label}</Badge> : <Badge variant="success">Registrata qui</Badge>,
-      figure: <span className="ml-auto text-base font-extrabold text-fg">− {formatEuro(entry.amountCents)}</span>,
+      figure: <span className="ml-auto text-base font-semibold text-fg">− {formatEuro(entry.amountCents)}</span>,
     };
   },
 };

@@ -49,7 +49,7 @@ function SocietyForm({ society }: { society: Society }) {
       {!canWrite ? <Alert tone="info">Questi dati li modifica l&apos;amministratore: tu puoi consultarli.</Alert> : null}
       <fieldset disabled={!canWrite} className="flex flex-col gap-6">
         <Card as="section" aria-labelledby="society-general-title" className="flex flex-col gap-4">
-          <h2 id="society-general-title" className="text-lg font-bold tracking-title text-fg">
+          <h2 id="society-general-title" className="text-lg font-semibold tracking-title text-fg">
             Dati generali
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -74,7 +74,7 @@ function SocietyForm({ society }: { society: Society }) {
         {society.legal ? (
           <Card as="section" aria-labelledby="society-legal-title" className="flex flex-col gap-4">
             <div>
-              <h2 id="society-legal-title" className="text-lg font-bold tracking-title text-fg">
+              <h2 id="society-legal-title" className="text-lg font-semibold tracking-title text-fg">
                 Dati legali e fiscali
               </h2>
               <p className="text-sm text-fg-muted">Li vedono solo l&apos;amministratore e la segreteria. Compaiono sulle ricevute.</p>

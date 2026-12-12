@@ -55,7 +55,7 @@ export function ForgotPasswordForm() {
           </Button>
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center justify-center rounded-md px-4 text-sm font-semibold text-primary-fg hover:bg-primary-soft"
+            className="inline-flex min-h-11 items-center justify-center rounded-md px-4 text-sm font-medium text-primary-fg hover:bg-primary-soft"
           >
             Torna all&apos;accesso
           </Link>
@@ -75,7 +75,7 @@ export function ForgotPasswordForm() {
         </Button>
         <p className="text-center text-sm text-fg-muted">
           Ti sei ricordato?{" "}
-          <Link href="/login" className="font-semibold text-primary-fg underline-offset-4 hover:underline">
+          <Link href="/login" className="font-medium text-primary-fg underline-offset-4 hover:underline">
             Accedi
           </Link>
         </p>

@@ -127,7 +127,7 @@ export function TeamsPage() {
             {newButton}
           </div>
           {/* Said to screen readers whenever the list changes, shown only when a filter narrows it */}
-          <p aria-live="polite" className={cn("flex items-center gap-3 text-sm font-semibold text-fg-muted", !filtering && "sr-only")}>
+          <p aria-live="polite" className={cn("flex items-center gap-3 text-sm font-medium text-fg-muted", !filtering && "sr-only")}>
             {countLabel(visible.length, teams.length)}
             {filtering && visible.length > 0 ? (
               <Button variant="ghost" size="sm" onClick={resetFilters}>

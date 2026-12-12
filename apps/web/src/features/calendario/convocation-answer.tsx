@@ -68,7 +68,7 @@ export function ConvocationAnswer({ convocation, showEvent, closed }: Convocatio
       <div className="flex items-start gap-3">
         <Avatar name={name} decorative confirmed={convocation.status === "CONFIRMED"} />
         <div className="min-w-0 flex-1">
-          <p className="break-words text-sm font-bold text-fg">{name}</p>
+          <p className="break-words text-sm font-semibold text-fg">{name}</p>
           {showEvent ? (
             <p className="break-words text-xs text-fg-muted">
               {convocation.event.title} · {formatShortDateTime(convocation.event.startsAt)}

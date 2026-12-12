@@ -112,7 +112,7 @@ export function QualificationsSection() {
     <Card as="section" aria-labelledby="qualifications-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="qualifications-title" className="text-lg font-bold tracking-title text-fg">
+          <h2 id="qualifications-title" className="text-lg font-semibold tracking-title text-fg">
             Qualifiche e abilitazioni
           </h2>
           <p className="text-sm text-fg-muted">Le vedono solo tu, la segreteria e l&apos;amministrazione.</p>
@@ -131,7 +131,7 @@ export function QualificationsSection() {
             return (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-fg">
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-fg">
                     {item.title}
                     {expired ? <Chip tone="danger">Scaduta</Chip> : null}
                   </p>

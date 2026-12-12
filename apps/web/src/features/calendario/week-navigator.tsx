@@ -17,16 +17,16 @@ export function WeekNavigator({ day, onChange }: WeekNavigatorProps) {
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <IconButton
-          variant="secondary"
+          variant="ghost"
           aria-label="Settimana precedente"
           icon={<ChevronLeft />}
           onClick={() => onChange(addDays(day, -7))}
         />
-        <p aria-live="polite" className="min-w-0 text-center text-base font-bold tracking-title text-fg">
+        <p aria-live="polite" className="min-w-0 text-center text-base font-semibold tracking-title text-fg">
           {weekLabel(day)}
         </p>
         <IconButton
-          variant="secondary"
+          variant="ghost"
           aria-label="Settimana successiva"
           icon={<ChevronRight />}
           onClick={() => onChange(addDays(day, 7))}

@@ -21,7 +21,7 @@ const EXPIRY_TEXT: Record<ExpiryTone, string> = {
   neutral: "text-fg-muted",
 };
 
-const LABEL = "text-xs font-bold uppercase tracking-label text-fg-muted";
+const LABEL = "text-xs font-semibold uppercase tracking-label text-fg-muted";
 
 interface TileProps {
   icon: ReactNode;
@@ -42,7 +42,7 @@ function Tile({ icon, title, name, href, hrefLabel, children }: TileProps) {
           {icon}
         </span>
         <div className="min-w-0">
-          <h2 className="text-base font-bold tracking-title text-fg">{title}</h2>
+          <h2 className="text-base font-semibold tracking-title text-fg">{title}</h2>
           {name ? <p className="break-words text-sm text-fg-muted">{name}</p> : null}
         </div>
       </header>
@@ -50,7 +50,7 @@ function Tile({ icon, title, name, href, hrefLabel, children }: TileProps) {
       <Link
         href={href}
         aria-label={name ? `${hrefLabel} di ${name}` : undefined}
-        className="-ml-2 inline-flex min-h-11 items-center gap-1 self-start rounded-md px-2 text-sm font-semibold text-primary-fg hover:bg-primary-soft"
+        className="-ml-2 inline-flex min-h-11 items-center gap-1 self-start rounded-md px-2 text-sm font-medium text-primary-fg hover:bg-primary-soft"
       >
         {hrefLabel}
         <ChevronRight aria-hidden="true" className="size-4" />
@@ -116,7 +116,7 @@ function DocumentsFacts({ indicators }: { indicators: readonly DocumentIndicator
         <Fact label="Scadenza più vicina">
           {nearest ? (
             <>
-              <span className="block break-words font-semibold">{nearest.name}</span>
+              <span className="block break-words font-medium">{nearest.name}</span>
               <span className={cn("block", EXPIRY_TEXT[expiryTone(nearest.daysRemaining)])}>
                 {describeExpiryLine(nearest.expiresAt, nearest.daysRemaining)}
               </span>
@@ -183,7 +183,7 @@ function PaymentsTile({ subject, named }: { subject: Subject; named: boolean }) 
         {summary.next ? (
           <dl>
             <Fact label="Prossima scadenza">
-              <span className="block font-semibold">{formatDateOnly(summary.next.dueDate)}</span>
+              <span className="block font-medium">{formatDateOnly(summary.next.dueDate)}</span>
               <span className="block break-words text-fg-muted">
                 {summary.next.description} · {formatEuro(summary.next.amountCents)}
               </span>

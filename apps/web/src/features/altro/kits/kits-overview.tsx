@@ -61,7 +61,7 @@ export function KitsOverview() {
 
       <section aria-labelledby="kit-groups-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="kit-groups-heading" className="text-lg font-bold tracking-title text-fg">
+          <h2 id="kit-groups-heading" className="text-lg font-semibold tracking-title text-fg">
             Capi
           </h2>
           {list.length > 0 ? newButton : null}

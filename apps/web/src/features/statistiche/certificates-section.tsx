@@ -44,7 +44,7 @@ export function CertificatesSection({ counts, className }: { counts: Record<Cert
                     <Chip tone={tone} icon={icon}>
                       {label}
                     </Chip>
-                    <span className="text-lg font-extrabold tabular-nums text-fg">{counts[status]}</span>
+                    <span className="text-lg font-semibold tabular-nums text-fg">{counts[status]}</span>
                   </div>
                   <ShareBar ratio={counts[status] / total} tone={bar} />
                 </li>

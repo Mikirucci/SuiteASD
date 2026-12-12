@@ -7,8 +7,8 @@ import type { TypePerson } from "./types";
 
 /** Colour sits on the text only: the words say the same thing, so colour is never the sole signal. */
 const TONE_CLASSES: Record<ExpiryTone, string> = {
-  danger: "font-semibold text-danger",
-  warning: "font-semibold text-warning",
+  danger: "font-medium text-danger",
+  warning: "font-medium text-warning",
   neutral: "text-fg-muted",
 };
 
@@ -34,7 +34,7 @@ export function TypePersonCard({ person }: { person: TypePerson }) {
         <span className="flex items-center gap-3">
           <Avatar name={person.memberName} decorative />
           <span className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-bold text-fg">{person.memberName}</span>
+            <span className="truncate text-sm font-semibold text-fg">{person.memberName}</span>
             <span className="truncate text-xs text-fg-muted">{teams || "Nessuna squadra"}</span>
           </span>
         </span>

@@ -52,7 +52,7 @@ export function AttendanceSummaryView({ teamId }: AttendanceSummaryViewProps) {
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2 rounded-lg bg-surface p-4 shadow-soft">
               <p className="text-sm text-fg-muted">Presenza media della squadra</p>
-              <p className="text-2xl font-extrabold tracking-title text-fg">{formatPercent(data.summary.percentage)}</p>
+              <p className="text-2xl font-semibold tracking-title text-fg">{formatPercent(data.summary.percentage)}</p>
               <ProgressBar
                 tone="success"
                 value={data.summary.percentage ?? 0}
@@ -77,7 +77,7 @@ export function AttendanceSummaryView({ teamId }: AttendanceSummaryViewProps) {
                         subtitle={row.total > 0 ? `${row.present} su ${row.total} allenamenti` : "Nessuna presenza segnata"}
                         trailing={
                           <>
-                            <span className="text-sm font-bold tabular-nums text-fg">{formatPercent(row.percentage)}</span>
+                            <span className="text-sm font-semibold tabular-nums text-fg">{formatPercent(row.percentage)}</span>
                             <ChevronRight aria-hidden="true" className="size-5 text-fg-subtle" />
                           </>
                         }

@@ -81,7 +81,7 @@ export function LoginForm() {
         {...register("password")}
       />
       <div className="-mt-2 text-right">
-        <Link href="/password/dimenticata" className="text-sm font-semibold text-primary-fg underline-offset-4 hover:underline">
+        <Link href="/password/dimenticata" className="text-sm font-medium text-primary-fg underline-offset-4 hover:underline">
           Password dimenticata?
         </Link>
       </div>
@@ -90,7 +90,7 @@ export function LoginForm() {
       </Button>
       <p className="text-center text-sm text-fg-muted">
         Non hai ancora una società?{" "}
-        <Link href="/registrazione" className="font-semibold text-primary-fg underline-offset-4 hover:underline">
+        <Link href="/registrazione" className="font-medium text-primary-fg underline-offset-4 hover:underline">
           Registrala
         </Link>
       </p>

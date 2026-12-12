@@ -3,13 +3,14 @@
 import { ArrowLeft, Pencil, Trash2, UserX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DataBoundary } from "@/components/ui/data-boundary";
 import { EmptyState } from "@/components/ui/empty-state";
+import { InfoGroup, InfoRow, InfoRows } from "@/components/ui/info-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
@@ -17,30 +18,13 @@ import { describeError } from "@/lib/api";
 import { useDeleteMember, useMember, useTeams } from "./api";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatDateOnly, fullNameOf, guardianRelationLabel, teamLabel } from "./document-format";
+import { DocumentSummary } from "./document-summary";
 import { MemberDocuments } from "./member-documents";
 import { MemberFormDialog } from "./member-form-dialog";
 import type { MemberDetail } from "./types";
 import { usePermission } from "@/hooks/use-permission";
 
 const GENDER_LABEL = { FEMALE: "Femmina", MALE: "Maschio" } as const;
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-xs font-semibold text-fg-muted">{label}</dt>
-      <dd className="mt-0.5 break-words text-sm text-fg">{children ?? "—"}</dd>
-    </div>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="py-6 first:pt-0 last:pb-0">
-      <h2 className="mb-4 text-base font-bold tracking-title text-fg">{title}</h2>
-      {children}
-    </section>
-  );
-}
 
 function ProfileSections({ member }: { member: MemberDetail }) {
   const birth = [member.birthDate ? formatDateOnly(member.birthDate) : null, member.birthPlace]
@@ -50,67 +34,59 @@ function ProfileSections({ member }: { member: MemberDetail }) {
     .filter(Boolean)
     .join(", ");
   return (
-    <div className="divide-y divide-line">
-      <Section title="Anagrafica">
-        <dl className="grid gap-4 sm:grid-cols-2">
-          <Fact label="Nato">{birth || null}</Fact>
-          <Fact label="Sesso">{member.gender ? GENDER_LABEL[member.gender] : null}</Fact>
-          <Fact label="Codice fiscale">{member.fiscalCode}</Fact>
-          <Fact label="Iscritto dal">{member.joinedAt ? formatDateOnly(member.joinedAt) : null}</Fact>
-          <Fact label="Indirizzo">{address || null}</Fact>
-          <Fact label="Stato">{member.status === "ACTIVE" ? "Attivo" : "Non attivo"}</Fact>
-        </dl>
-      </Section>
-      <Section title="Contatti">
-        <dl className="grid gap-4 sm:grid-cols-2">
-          <Fact label="Email">
+    <div className="flex flex-col gap-6">
+      <InfoGroup title="Anagrafica">
+        <InfoRows>
+          <InfoRow label="Nato">{birth || null}</InfoRow>
+          <InfoRow label="Sesso">{member.gender ? GENDER_LABEL[member.gender] : null}</InfoRow>
+          <InfoRow label="Codice fiscale">{member.fiscalCode}</InfoRow>
+          <InfoRow label="Iscritto dal">{member.joinedAt ? formatDateOnly(member.joinedAt) : null}</InfoRow>
+          <InfoRow label="Indirizzo">{address || null}</InfoRow>
+          <InfoRow label="Stato">{member.status === "ACTIVE" ? "Attivo" : "Non attivo"}</InfoRow>
+        </InfoRows>
+      </InfoGroup>
+      <InfoGroup title="Contatti">
+        <InfoRows>
+          <InfoRow label="Email">
             {member.email ? (
-              <a
-                href={`mailto:${member.email}`}
-                className="font-semibold text-primary-fg underline-offset-4 hover:underline"
-              >
+              <a href={`mailto:${member.email}`} className="font-medium text-primary-fg underline-offset-4 hover:underline">
                 {member.email}
               </a>
             ) : null}
-          </Fact>
-          <Fact label="Telefono">
+          </InfoRow>
+          <InfoRow label="Telefono">
             {member.phone ? (
-              <a
-                href={`tel:${member.phone}`}
-                className="font-semibold text-primary-fg underline-offset-4 hover:underline"
-              >
+              <a href={`tel:${member.phone}`} className="font-medium text-primary-fg underline-offset-4 hover:underline">
                 {member.phone}
               </a>
             ) : null}
-          </Fact>
-        </dl>
-      </Section>
-      <Section title="Squadre e ruolo">
+          </InfoRow>
+        </InfoRows>
+      </InfoGroup>
+      <InfoGroup title="Squadre e ruolo">
         {member.teams.length > 0 ? (
-          <ul aria-label="Squadre" className="mb-4 flex flex-wrap gap-2">
+          <ul aria-label="Squadre" className="flex flex-wrap gap-2 border-b border-line px-4 py-3">
             {member.teams.map((team) => (
               <li key={team.id}>
-                <Badge>
-                  {teamLabel(team)}
-                </Badge>
+                <Badge>{teamLabel(team)}</Badge>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mb-4 text-sm text-fg-muted">Non è ancora in nessuna squadra.</p>
+          <p className="border-b border-line px-4 py-3 text-sm text-fg-muted">Non è ancora in nessuna squadra.</p>
         )}
-        <dl className="grid gap-4 sm:grid-cols-2">
-          <Fact label="Ruolo in campo">{member.fieldRole}</Fact>
-          <Fact label="Taglia divisa">{member.kitSize}</Fact>
-        </dl>
-      </Section>
-      <Section title="Genitori collegati">
+        <InfoRows>
+          <InfoRow label="Ruolo in campo">{member.fieldRole}</InfoRow>
+          <InfoRow label="Taglia divisa">{member.kitSize}</InfoRow>
+        </InfoRows>
+      </InfoGroup>
+      <InfoGroup title="Genitori collegati">
         {member.guardians.length > 0 ? (
-          <ul className="flex flex-col gap-2">
+          <ul className="divide-y divide-line">
             {member.guardians.map((guardian) => (
-              <li key={guardian.linkId} className="flex items-center gap-3">
+              <li key={guardian.linkId} className="flex items-center gap-3 px-4 py-3">
                 <Avatar name={`${guardian.firstName} ${guardian.lastName}`} size="sm" decorative />
-                <span className="text-sm font-semibold text-fg">
+                <span className="text-sm font-medium text-fg">
                   {guardian.firstName} {guardian.lastName}
                 </span>
                 <span className="text-sm text-fg-muted">{guardianRelationLabel(guardian.relation)}</span>
@@ -118,13 +94,13 @@ function ProfileSections({ member }: { member: MemberDetail }) {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-fg-muted">Nessun genitore collegato.</p>
+          <p className="px-4 py-3 text-sm text-fg-muted">Nessun genitore collegato.</p>
         )}
-      </Section>
+      </InfoGroup>
       {member.notes ? (
-        <Section title="Note interne">
-          <p className="whitespace-pre-line text-sm text-fg">{member.notes}</p>
-        </Section>
+        <InfoGroup title="Note interne">
+          <p className="whitespace-pre-line px-4 py-3 text-sm text-fg">{member.notes}</p>
+        </InfoGroup>
       ) : null}
     </div>
   );
@@ -171,7 +147,7 @@ export function MemberDetailPage({ id }: { id: string }) {
     <div className="flex flex-col gap-6">
       <Link
         href="/tesserati"
-        className="touch-target -ml-2 inline-flex w-fit items-center gap-2 rounded-md px-2 text-sm font-semibold text-fg-muted transition-colors hover:text-fg"
+        className="touch-target -ml-2 inline-flex w-fit items-center gap-2 rounded-md px-2 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
         Tutti i tesserati
@@ -197,7 +173,12 @@ export function MemberDetailPage({ id }: { id: string }) {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">
                 <Avatar name={fullNameOf(member)} size="xl" decorative />
-                <SectionHeading as="h1" label="Scheda tesserato" title={fullNameOf(member)} />
+                <div className="flex min-w-0 flex-col gap-3">
+                  <SectionHeading as="h1" label="Scheda tesserato" title={fullNameOf(member)} />
+                  <div className="flex flex-wrap gap-2">
+                    <DocumentSummary indicators={member.documents} />
+                  </div>
+                </div>
               </div>
               {canWrite ? (
                 <div className="flex flex-wrap gap-2">
@@ -212,9 +193,7 @@ export function MemberDetailPage({ id }: { id: string }) {
             </div>
 
             <div className="grid items-start gap-6 lg:grid-cols-2">
-              <Card padding="md">
-                <ProfileSections member={member} />
-              </Card>
+              <ProfileSections member={member} />
               <Card padding="md">
                 <MemberDocuments memberId={member.id} indicators={member.documents} canWrite={canWrite} />
               </Card>

@@ -293,7 +293,7 @@ export function TwoFactorSection() {
   return (
     <section aria-labelledby="two-factor-title" className="flex flex-col gap-3 border-t border-line pt-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 id="two-factor-title" className="text-base font-bold text-fg">
+        <h3 id="two-factor-title" className="text-base font-semibold text-fg">
           Verifica in due passaggi
         </h3>
         {enabled ? <Chip tone="success">Attiva</Chip> : <Chip tone={required ? "warning" : "neutral"}>Non attiva</Chip>}

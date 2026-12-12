@@ -26,6 +26,8 @@ export { RangeCalendar, type CalendarRange, type RangeCalendarProps } from "./ra
 export { ProgressBar, type ProgressBarProps, type ProgressTone } from "./progress-bar";
 export { ProgressRing, formatGrade, gradeTone, type ProgressRingProps, type RingTone } from "./progress-ring";
 export { Reveal, type RevealProps } from "./reveal";
+export { InfoGroup, InfoRow, InfoRows, type InfoGroupProps } from "./info-list";
+export { SiteFooter } from "./site-footer";
 export { SectionHeading, Highlight, type SectionHeadingProps } from "./section-heading";
 export { Select, type SelectOption, type SelectProps } from "./select";
 export { Skeleton, SkeletonRows } from "./skeleton";

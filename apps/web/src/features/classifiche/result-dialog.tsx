@@ -120,7 +120,7 @@ function ResultForm({ match, save, onDone }: { match: Match; save: SaveResult; o
               const message = errors.sets?.[index]?.home?.message ?? errors.sets?.[index]?.away?.message;
               return (
                 <fieldset key={index} className="flex flex-col gap-2">
-                  <legend className="text-sm font-semibold text-fg">
+                  <legend className="text-sm font-medium text-fg">
                     Set {index + 1}{" "}
                     <span className="font-normal text-fg-muted">(si gioca a {setTarget(index, totalSets)})</span>
                   </legend>

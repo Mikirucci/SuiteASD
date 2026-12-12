@@ -47,7 +47,7 @@ export function LatestResultsSection({ results }: { results: readonly LatestResu
             title={`${result.homeTeam} - ${result.awayTeam}`}
             subtitle={[result.competitionName, result.playedAt ? formatMatchDate(result.playedAt) : null].filter(Boolean).join(" · ")}
             trailing={
-              <span className="text-lg font-extrabold tabular-nums text-fg">
+              <span className="text-lg font-semibold tabular-nums text-fg">
                 <span className="sr-only">Risultato </span>
                 {result.homeSets}-{result.awaySets}
               </span>

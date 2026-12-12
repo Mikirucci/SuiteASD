@@ -63,7 +63,7 @@ function Section({ title, description, action, children }: { title: string; desc
     <section aria-label={title} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold tracking-title text-fg">{title}</h2>
+          <h2 className="text-lg font-semibold tracking-title text-fg">{title}</h2>
           <p className="text-sm text-fg-muted">{description}</p>
         </div>
         {action}

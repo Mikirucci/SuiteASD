@@ -12,7 +12,7 @@ export function kitGroupHref(item: string): string {
 export function KitGroupCard({ group }: { group: KitGroup }) {
   return (
     <li className="relative flex flex-col gap-4 rounded-lg bg-surface p-4 shadow-soft transition-[box-shadow,transform] duration-200 ease-soft focus-within:ring-2 focus-within:ring-primary hover:-translate-y-0.5 hover:shadow-raised sm:p-5">
-      <h3 className="min-w-0 text-base font-bold tracking-title text-fg">
+      <h3 className="min-w-0 text-base font-semibold tracking-title text-fg">
         <Link href={kitGroupHref(group.item)} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none">
           {group.item}
         </Link>

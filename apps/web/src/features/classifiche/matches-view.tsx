@@ -64,14 +64,14 @@ function MatchRow({ match, canWrite, onResult, onEdit, onDelete }: MatchRowProps
             <span>{match.playedAt ? formatMatchDate(match.playedAt) : "Data da definire"}</span>
           </p>
           <p className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 text-sm text-fg">
-            <span className={cn("truncate text-right", match.homeTeam.isOurTeam ? "font-extrabold" : "font-semibold")}>
+            <span className={cn("truncate text-right", match.homeTeam.isOurTeam ? "font-semibold" : "font-medium")}>
               {match.homeTeam.name}
             </span>
-            <span className="min-w-12 rounded-sm bg-ink-100 px-2 py-1 text-center text-base font-extrabold tabular-nums">
+            <span className="min-w-12 rounded-sm bg-ink-100 px-2 py-1 text-center text-base font-semibold tabular-nums">
               {score ?? "-"}
               <span className="sr-only">{score ? "" : "ancora da giocare"}</span>
             </span>
-            <span className={cn("truncate", match.awayTeam.isOurTeam ? "font-extrabold" : "font-semibold")}>
+            <span className={cn("truncate", match.awayTeam.isOurTeam ? "font-semibold" : "font-medium")}>
               {match.awayTeam.name}
             </span>
           </p>
@@ -141,7 +141,7 @@ export function MatchesView({ competitionId, groupId, canWrite }: MatchesViewPro
   return (
     <section aria-labelledby="matches-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="matches-title" className="text-lg font-bold tracking-title text-fg">
+        <h2 id="matches-title" className="text-lg font-semibold tracking-title text-fg">
           Giornate e partite
         </h2>
         {query.data && query.data.length > 0 ? addButton : null}
@@ -178,7 +178,7 @@ export function MatchesView({ competitionId, groupId, canWrite }: MatchesViewPro
         ) : null}
         {visible.map((item) => (
           <div key={String(item.round)} className="flex flex-col gap-2">
-            <h3 className="text-sm font-bold uppercase tracking-label text-fg-muted">{roundTitle(item.round)}</h3>
+            <h3 className="text-sm font-semibold uppercase tracking-label text-fg-muted">{roundTitle(item.round)}</h3>
             <ul aria-label={roundTitle(item.round)} className="flex flex-col gap-2">
               {item.matches.map((match) => (
                 <MatchRow

@@ -38,27 +38,27 @@ export function DataTable<T>({ rows, columns, getKey, label, onRowClick, empty, 
       <div className={cn(scrollX ? "md:overflow-x-auto" : "md:overflow-hidden", "md:rounded-lg md:bg-surface md:shadow-soft", className)}>
         <table role="table" aria-label={label} className="w-full text-left text-sm">
           <thead role="rowgroup" className="max-md:sr-only">
-            <tr role="row" className="border-b border-line bg-ink-50">
+            <tr role="row" className="border-b border-line">
               {columns.map((column) => (
                 <th
                   key={column.key}
                   role="columnheader"
                   scope="col"
-                  className={cn("px-4 py-3 text-xs font-bold uppercase tracking-label text-fg-muted", column.align === "right" && "text-right", column.nowrap && "md:whitespace-nowrap")}
+                  className={cn("px-4 py-3 text-xs font-medium uppercase tracking-label text-fg-muted", column.align === "right" && "text-right", column.nowrap && "md:whitespace-nowrap")}
                 >
                   {column.header}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody role="rowgroup" className="max-md:flex max-md:flex-col max-md:gap-2">
+          <tbody role="rowgroup" className="max-md:block max-md:divide-y max-md:divide-line max-md:overflow-hidden max-md:rounded-lg max-md:bg-surface max-md:shadow-soft">
             {rows?.map((row) => (
               <tr
                 key={getKey(row)}
                 role="row"
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={cn(
-                  "max-md:block max-md:rounded-lg max-md:bg-surface max-md:p-4 max-md:shadow-soft md:border-b md:border-line md:last:border-b-0",
+                  "max-md:block max-md:p-4 md:border-b md:border-line md:last:border-b-0",
                   onRowClick && "cursor-pointer transition-colors hover:bg-surface-muted",
                 )}
               >
@@ -72,7 +72,7 @@ export function DataTable<T>({ rows, columns, getKey, label, onRowClick, empty, 
                       column.nowrap && "md:whitespace-nowrap",
                     )}
                   >
-                    <span aria-hidden="true" className="text-xs font-semibold text-fg-muted md:hidden">
+                    <span aria-hidden="true" className="text-xs font-medium text-fg-muted md:hidden">
                       {column.header}
                     </span>
                     <span className="min-w-0 max-md:text-right">{column.cell(row)}</span>

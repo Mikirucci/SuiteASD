@@ -66,7 +66,7 @@ export function AnnouncementItem({ announcement, canWrite, onEdit, onDelete }: A
       </div>
 
       <div className="flex flex-col gap-1">
-        <h3 id={titleId} className="text-lg font-bold tracking-title text-fg">
+        <h3 id={titleId} className="text-lg font-semibold tracking-title text-fg">
           {announcement.title}
         </h3>
         <p className="text-xs text-fg-muted">{whenLine(announcement)}</p>

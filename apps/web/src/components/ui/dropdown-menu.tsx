@@ -40,7 +40,7 @@ export function DropdownMenuItem({ icon, tone = "default", className, children, 
   return (
     <MenuPrimitive.Item
       className={cn(
-        "flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-md px-3 text-sm font-semibold outline-none [&_svg]:size-4 [&_svg]:shrink-0",
+        "flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-md px-3 text-sm font-medium outline-none [&_svg]:size-4 [&_svg]:shrink-0",
         "data-[highlighted]:bg-ink-100 data-[disabled]:cursor-not-allowed data-[disabled]:text-fg-subtle",
         tone === "danger" ? "text-danger" : "text-fg",
         className,

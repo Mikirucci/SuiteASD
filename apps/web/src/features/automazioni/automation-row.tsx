@@ -117,7 +117,7 @@ export function AutomationRow({ automation, canWrite, onConfigure, onShowRuns }:
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h3 className="text-base font-bold tracking-title text-fg">{automation.name}</h3>
+            <h3 className="text-base font-semibold tracking-title text-fg">{automation.name}</h3>
             <div className="flex flex-wrap items-center gap-2">
               {automation.enabled ? <AutoChip /> : null}
               <Chip tone={stateChip.tone} icon={stateChip.icon}>

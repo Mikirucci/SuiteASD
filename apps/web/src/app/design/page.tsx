@@ -30,7 +30,7 @@ export default function DesignPage() {
           <Logo size={40} />
         </Link>
         <div>
-          <h1 className="text-2xl font-extrabold tracking-title">Design system</h1>
+          <h1 className="text-2xl font-semibold tracking-title">Design system</h1>
           <p className="mt-1 max-w-prose text-fg-muted">
             Token e componenti di SuiteASD con tutti gli stati. Questa pagina è il riferimento per chi costruisce un nuovo modulo.
           </p>
@@ -41,7 +41,7 @@ export default function DesignPage() {
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
-                  className="inline-flex h-10 items-center rounded-full bg-surface px-4 text-sm font-semibold text-fg-muted shadow-soft ring-1 ring-inset ring-line transition-colors hover:text-fg"
+                  className="inline-flex h-10 items-center rounded-full bg-surface px-4 text-sm font-medium text-fg-muted shadow-soft ring-1 ring-inset ring-line transition-colors hover:text-fg"
                 >
                   {section.label}
                 </a>

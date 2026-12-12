@@ -65,7 +65,7 @@ export function SessionsPanel() {
     <section aria-labelledby="sessions-title" className="flex flex-col gap-4 border-t border-line pt-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 id="sessions-title" className="text-base font-bold tracking-title text-fg">
+          <h3 id="sessions-title" className="text-base font-semibold tracking-title text-fg">
             Dispositivi connessi
           </h3>
           <p className="text-sm text-fg-muted">Dove hai effettuato l&apos;accesso. Se non riconosci un dispositivo, esci da lì.</p>
@@ -89,7 +89,7 @@ export function SessionsPanel() {
           {items.map((session) => (
             <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0">
-                <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-fg">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-fg">
                   {describeDevice(session.device)}
                   {session.current ? <Badge variant="success">Questo dispositivo</Badge> : null}
                 </p>

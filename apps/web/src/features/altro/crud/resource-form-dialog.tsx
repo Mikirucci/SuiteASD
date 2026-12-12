@@ -172,7 +172,7 @@ function FormBody<T extends { id: string }>({ config, state, onClose, onDelete }
       </form>
       {detail && !readOnly ? (
         <section aria-labelledby={`${formId}-attachments`} className="mt-6 flex flex-col gap-3 border-t border-line pt-6">
-          <h3 id={`${formId}-attachments`} className="text-base font-bold tracking-title text-fg">
+          <h3 id={`${formId}-attachments`} className="text-base font-semibold tracking-title text-fg">
             Allegati
           </h3>
           <AttachmentsPanel entityType={detail.entityType} entityId={detail.item.id} recordName={config.nameOf(detail.item)} />

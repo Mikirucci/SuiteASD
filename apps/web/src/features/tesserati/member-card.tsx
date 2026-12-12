@@ -16,7 +16,7 @@ export function MemberCard({ member }: { member: MemberListItem }) {
       <span className="flex items-center gap-3">
         <Avatar name={name} size="lg" decorative />
         <span className="flex min-w-0 flex-col gap-1">
-          <span className="truncate text-sm font-bold text-fg">{name}</span>
+          <span className="truncate text-sm font-semibold text-fg">{name}</span>
           <span className="flex flex-wrap items-center gap-1.5 text-xs text-fg-muted">
             {member.teams.length === 0 ? <span>Senza squadra</span> : null}
             {member.teams.map((team) => (

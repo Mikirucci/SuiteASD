@@ -46,14 +46,14 @@ export function PersonCard({ person, onOpen }: PersonCardProps) {
         <span className="flex items-center gap-3">
           <Avatar name={person.memberName} decorative />
           <span className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-bold text-fg">{person.memberName}</span>
+            <span className="truncate text-sm font-semibold text-fg">{person.memberName}</span>
             <span className="truncate text-xs text-fg-muted">{teams || "Nessuna squadra"}</span>
           </span>
         </span>
         <span className="mt-auto flex items-end justify-between gap-3">
           <span className="flex flex-col">
-            <span className="text-xs font-bold uppercase tracking-label text-fg-muted">Da pagare in totale</span>
-            <span className="text-xl font-extrabold tracking-title text-fg">{formatEuro(person.allPlansDueCents)}</span>
+            <span className="text-xs font-semibold uppercase tracking-label text-fg-muted">Da pagare in totale</span>
+            <span className="text-xl font-semibold tracking-title text-fg">{formatEuro(person.allPlansDueCents)}</span>
             <span className="text-xs text-fg-muted">{planNote(person)}</span>
           </span>
           <Chip tone={tone} icon={icon}>

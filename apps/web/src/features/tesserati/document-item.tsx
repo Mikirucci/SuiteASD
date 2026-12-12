@@ -16,8 +16,8 @@ import type { DocumentStatus, MemberDocument } from "./types";
 
 /** Colour sits on the text only (no pill): the words say the same thing, so colour is never the sole signal. */
 const EXPIRY_TEXT_CLASSES: Record<ExpiryTone, string> = {
-  danger: "font-semibold text-danger",
-  warning: "font-semibold text-warning",
+  danger: "font-medium text-danger",
+  warning: "font-medium text-warning",
   neutral: "text-fg-muted",
 };
 
@@ -151,7 +151,7 @@ export function DocumentItem({
     <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <p className="text-base font-bold text-fg">{heading}</p>
+          <p className="text-base font-semibold text-fg">{heading}</p>
           <p className={cn("mt-1 text-sm", EXPIRY_TEXT_CLASSES[tone])}>
             {hasExpiry ? describeExpiryLine(expiresAt, daysRemaining) : note}
           </p>

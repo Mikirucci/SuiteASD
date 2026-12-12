@@ -50,17 +50,18 @@ Ogni modulo vive in `src/features/<modulo>/` e ha la sua rotta in `src/app/(app)
 
 ## 3. Design tokens
 
-Sono tutti in `src/app/globals.css` (`@theme`). Palette e stile derivano dal video: blu elettrico + verde menta, card bianche arrotondate, ombre morbide tinte di blu, avatar a iniziali, sottolineatura menta sulla parola chiave.
+Sono tutti in `src/app/globals.css` (`@theme`). Palette dal video (blu elettrico + verde menta), linguaggio visivo ispirato alle linee guida Apple (restyle del 2026-12): tipografia di sistema, molto spazio bianco, superfici chiare con bordo sottile e ombra morbida, raggi ampi, barre traslucide con sfocatura, liste raggruppate "inset", fogli (sheet) dal basso su telefono, avatar a iniziali, sottolineatura menta sulla parola chiave.
 
 - **Colori primitivi**: `brand-*` (blu, `500` = `#3b5bff`), `mint-*` (successo e sottolineatura), `ink-*` (neutri blu notte), `orange-*` (scadenze), `red-*` (errore), `gold-*` (MVP), `avatar-*`.
 - **Colori semantici (usare questi nei componenti)**: `bg-canvas`, `bg-surface`, `bg-surface-muted`, `text-fg`, `text-fg-muted`, `text-fg-subtle`, `border-line`, `border-line-control` (bordi dei campi, contrasto >= 3:1), `bg-primary`, `bg-primary-soft`, `text-primary-fg`, `text-success` / `bg-success-soft`, `text-warning` / `bg-warning-soft`, `text-danger` / `bg-danger-soft`.
-- **Tipografia**: Plus Jakarta Sans (`next/font`), scala **12 / 14 / 16 / 20 / 24 / 32** = `text-xs, sm, base, lg, xl, 2xl`. Titoli con `tracking-title` (-0.025em), etichette maiuscole con `tracking-label`. Non esistono altre dimensioni.
+- **Tipografia**: Inter (`next/font`, con ripiego sui font di sistema SF/Segoe), scala **12 / 14 / 16 / 20 / 24 / 32** = `text-xs, sm, base, lg, xl, 2xl`. Pesi: `font-semibold` per titoli e valori, `font-medium` per etichette, controlli e navigazione. Titoli con `tracking-title` (-0.022em), etichette maiuscole con `tracking-label` (0.04em). Non esistono altre dimensioni.
 - **Spaziatura**: scala Tailwind a 4px; usare **4 / 8 / 12 / 16 / 24 / 32** (`1, 2, 3, 4, 6, 8`). Per i layout di pagina sono ammessi multipli più grandi (`10`, `12`, `16`...).
-- **Raggi**: `rounded-sm` 8 (tag, check), `rounded-md` 12 (pulsanti, campi), `rounded-lg` 16 (card), `rounded-xl` 24 (dialog, pannelli), `rounded-full` (pill, chip, avatar).
-- **Ombre**: `shadow-soft` (card), `shadow-raised` (hover), `shadow-brand` (pulsante primario), `shadow-overlay` (dialog).
+- **Raggi**: `rounded-sm` 8 (tag, check), `rounded-md` 12 (pulsanti, campi), `rounded-lg` 20 (card e gruppi), `rounded-xl` 28 (dialog, fogli, pannelli), `rounded-full` (pulsanti, pill, chip, avatar).
+- **Ombre**: `shadow-soft` (bordo sottile + ombra diffusa, card e gruppi), `shadow-raised` (hover, segmento attivo), `shadow-brand` (pulsante primario), `shadow-overlay` (dialog). Il bordo si inverte nel tema scuro (`--shadow-edge`).
+- **Barre traslucide**: utility `glass` (sidebar, barra superiore e inferiore mobile): sfondo `--color-glass` + `backdrop-filter`, con ripiego opaco.
 - **Z-index**: `z-sticky` 20, `z-overlay` 40, `z-modal` 50, `z-toast` 60. Mai `z-[999]`.
 - **Movimento**: `MotionConfig reducedMotion="user"` globale + regola CSS per `prefers-reduced-motion`. Animare solo `transform` e `opacity`.
-- **Dark mode**: non implementata (costo non nullo: serve rivedere sfondo a gradiente e avatar). I token semantici sono già separati (`@theme inline`) per aggiungerla in un solo punto.
+- **Tema scuro**: segue `prefers-color-scheme`. Si definisce in un solo punto, in fondo a `globals.css`: le scale `ink-*`, `brand-*`, `mint-*`, `orange-*`, `red-*` si invertono (50 = tono più profondo) e i token semantici (`--color-paper`, `--color-glass`, `--shadow-edge`) cambiano valore; i componenti non hanno varianti `dark:`. I token semantici non sono `inline` proprio per questo. Il bianco su `bg-primary` resta bianco (`text-white`). Gli E2E girano in tema chiaro.
 
 Regole: niente hex nei componenti, niente valori arbitrari (`p-[13px]`), niente colore come unico segnale di stato (usare icona + testo: vedi `Chip`, `StatusMark`).
 
@@ -68,13 +69,13 @@ Regole: niente hex nei componenti, niente valori arbitrari (`p-[13px]`), niente 
 
 Import: `import { Button, Input, Avatar } from "@/components/ui"` (o dal file singolo).
 
-Azioni: `Button`, `IconButton` (aria-label obbligatoria), `ButtonLink`. Campi: `Input`, `Select`, `Textarea`, `Checkbox`, `Switch` (etichetta sempre visibile sopra il campo; `hint` ed `error` collegati con `aria-describedby`). Persone e stati: `Avatar`, `AvatarStack`, `Badge`, `Chip`, `PaymentChip`, `AutoChip` (Zap), `StatusMark`, `PillFilter`. Dati: `Card`, `ProgressBar`, `ProgressRing`, `Timeline`, `WeekStrip`, `DataList`/`DataListRow`, `DataTable`, `DataBoundary`. Navigazione e overlay: `Tabs`, `Dialog`, `Drawer`, `ToastProvider`/`useToast`. Stati: `EmptyState`, `ErrorState`, `Skeleton`/`SkeletonRows`, `Alert`. Identità: `Logo`, `AppIcon`, `SectionHeading` (badge `01` + etichetta + titolo con parola evidenziata), `Highlight`, `Reveal`.
+Azioni: `Button`, `IconButton` (aria-label obbligatoria), `ButtonLink`. Campi: `Input`, `Select`, `Textarea`, `Checkbox`, `Switch` (etichetta sempre visibile sopra il campo; `hint` ed `error` collegati con `aria-describedby`). Persone e stati: `Avatar`, `AvatarStack`, `Badge`, `Chip`, `PaymentChip`, `AutoChip` (Zap), `StatusMark`, `PillFilter`. Dati: `Card`, `ProgressBar`, `ProgressRing`, `Timeline`, `WeekStrip`, `DataList`/`DataListRow` e `DataTable` (liste raggruppate stile iOS: un'unica superficie con divisori; su telefono la tabella diventa lista raggruppata), `InfoGroup`/`InfoRows`/`InfoRow` (gruppi etichetta-valore, come Impostazioni di iOS), `DataBoundary`. Navigazione e overlay: `Tabs` (controllo segmentato), `SiteFooter` (piè di pagina con spazio per i link legali: si riempie `src/config/legal-links.ts`), `Dialog`, `Drawer`, `ToastProvider`/`useToast`. Stati: `EmptyState`, `ErrorState`, `Skeleton`/`SkeletonRows`, `Alert`. Identità: `Logo`, `AppIcon`, `SectionHeading` (badge `01` + etichetta + titolo con parola evidenziata), `Highlight`, `Reveal`.
 
 Convenzioni:
 
 - Un componente = un file, con test accanto (`*.test.tsx`). Props tipizzate, niente `any`.
 - `"use client"` solo dove serve (hook, handler, motion). Un componente con handler `onClick` interno deve essere client.
-- Mai una `Card` dentro una `Card`. Raggruppare con spazio o `divide-y`.
+- Mai una `Card` dentro una `Card`. Raggruppare con spazio o `divide-y`. `Dialog` su telefono è un foglio che sale dal basso, da `sm` in su è centrato; `max-w-*` in `className` ne regola la larghezza da `sm` in su.
 - Elenchi e tabelle: usare `DataList`/`DataTable` (o `DataBoundary` per layout propri): gestiscono loading, errore (con "Riprova") e vuoto.
 - Il voto usa `ProgressRing` (fasce: >= 8 blu, 7+ verde, 6+ arancio, sotto 6 rosso). Gli avatar hanno tinte scelte perché le iniziali bianche passino AA.
 
@@ -134,7 +135,7 @@ Con il backend reale acceso (`npm run dev` dalla root) si possono scrivere E2E s
 
 ## 8. Regole anti-slop del progetto
 
-- Look = quello del video. Niente gradienti viola casuali, niente neon/glow, niente ombre nere pure. L'unico gradiente di superficie è lo sfondo blu-menta molto tenue con griglia di puntini.
+- Look = quello del video. Niente gradienti viola casuali, niente neon/glow, niente ombre nere pure. Lo sfondo è tinta unita (`bg-canvas`); gradienti solo nelle card promozionali e nella barra di avanzamento.
 - Niente card dentro card, niente tre card uguali come "feature row", niente simmetria forzata dove l'informazione non lo è.
 - Niente emoji come icone: solo lucide-react, tratto coerente. Niente icone SVG disegnate a mano tranne il logo.
 - Niente testo segnaposto (lorem, "Jane Doe", "Acme"): dati demo realistici in italiano (Aquile Volley, ecc.). Niente numeri finti di precisione nel prodotto.

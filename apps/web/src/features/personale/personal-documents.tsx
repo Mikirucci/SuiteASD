@@ -64,7 +64,7 @@ function SubjectDocuments({ subject }: { subject: Subject }) {
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-bold tracking-title text-fg">{subject.isSelf ? "I tuoi documenti" : `Documenti di ${subject.name}`}</h2>
+        <h2 className="text-lg font-semibold tracking-title text-fg">{subject.isSelf ? "I tuoi documenti" : `Documenti di ${subject.name}`}</h2>
         {member.data ? <DocumentSummary indicators={member.data.documents} /> : null}
       </div>
 

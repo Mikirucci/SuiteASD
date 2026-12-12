@@ -40,7 +40,7 @@ function History({ memberId }: { memberId: string }) {
       <div className="flex flex-col gap-3">
         {history.summary ? (
           <p className="text-sm text-fg-muted">
-            Presenza <span className="font-bold text-fg">{formatPercent(history.summary.percentage)}</span> · {history.summary.present} su{" "}
+            Presenza <span className="font-semibold text-fg">{formatPercent(history.summary.percentage)}</span> · {history.summary.present} su{" "}
             {history.summary.total} allenamenti
           </p>
         ) : null}
@@ -48,7 +48,7 @@ function History({ memberId }: { memberId: string }) {
           {rows.map((row) => (
             <li key={row.eventId} className="flex items-center justify-between gap-3 py-2">
               <div className="min-w-0">
-                <p className="break-words text-sm font-semibold text-fg">{row.title}</p>
+                <p className="break-words text-sm font-medium text-fg">{row.title}</p>
                 <p className="text-xs text-fg-muted">
                   {formatDayTitle(new Date(row.startsAt))} · {formatTime(row.startsAt)}
                 </p>

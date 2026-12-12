@@ -33,21 +33,21 @@ export interface StatTileProps {
 /** One figure of a report: label, big value, an optional note. Sits in a grid with its siblings, never inside a Card. */
 export function StatTile({ label, value, unit, note, tone = "default", icon: Icon, className }: StatTileProps) {
   return (
-    <div className={cn("flex flex-col gap-2 rounded-lg bg-surface p-4 shadow-soft sm:p-5", className)}>
+    <div className={cn("flex flex-col gap-2 rounded-lg bg-surface p-5 shadow-soft", className)}>
       <div className="flex items-center gap-2">
         {Icon ? (
           <span aria-hidden="true" className={cn("flex size-7 shrink-0 items-center justify-center rounded-full", ICON_CLASSES[tone])}>
             <Icon className="size-4" />
           </span>
         ) : null}
-        <p className="text-xs font-bold uppercase tracking-label text-fg-muted">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-label text-fg-muted">{label}</p>
       </div>
-      <p className={cn("flex items-baseline gap-2 text-2xl font-extrabold tracking-title", VALUE_CLASSES[tone])}>
+      <p className={cn("flex items-baseline gap-2 text-2xl font-semibold tracking-title", VALUE_CLASSES[tone])}>
         {value}
         {unit ? (
           <>
             {" "}
-            <span className="text-sm font-semibold tracking-normal">{unit}</span>
+            <span className="text-sm font-medium tracking-normal">{unit}</span>
           </>
         ) : null}
       </p>

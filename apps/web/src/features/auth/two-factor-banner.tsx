@@ -24,7 +24,7 @@ export function TwoFactorBanner() {
     >
       <ShieldAlert aria-hidden="true" className="size-5 shrink-0 text-warning" />
       <p className="min-w-0 flex-1">
-        <strong className="font-bold">Attiva la verifica in due passaggi.</strong>{" "}
+        <strong className="font-semibold">Attiva la verifica in due passaggi.</strong>{" "}
         {expired
           ? "Con il tuo ruolo è obbligatoria: finché non la attivi non puoi gestire inviti, account e dati della società."
           : `Con il tuo ruolo è obbligatoria${graceEndsAt ? ` dal ${formatInstantDay(graceEndsAt)}` : ""}: dopo la password ti chiederemo un codice dall'app sul telefono.`}

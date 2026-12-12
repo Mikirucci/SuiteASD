@@ -17,7 +17,7 @@ export function fullNameOf(member: Convocation["member"]): string {
 export function ConvocationStatusLabel({ status }: { status: ConvocationStatus }) {
   const view = STATUS_VIEW[status];
   return (
-    <span className={cn("inline-flex items-center gap-1 text-xs font-bold [&_svg]:size-3.5 [&_svg]:shrink-0", view.className)}>
+    <span className={cn("inline-flex items-center gap-1 text-xs font-semibold [&_svg]:size-3.5 [&_svg]:shrink-0", view.className)}>
       <span aria-hidden="true" className="inline-flex">
         {view.icon}
       </span>
@@ -59,7 +59,7 @@ export function ConvocationGrid({ convocations, onRemove, removingId, idPrefix }
         const view = STATUS_VIEW[group.status];
         return (
           <section key={group.status} aria-labelledby={headingId} className="flex flex-col gap-3">
-            <h4 id={headingId} className={cn("flex items-center gap-1.5 text-sm font-bold", view.className)}>
+            <h4 id={headingId} className={cn("flex items-center gap-1.5 text-sm font-semibold", view.className)}>
               <span aria-hidden="true" className="inline-flex [&_svg]:size-4">
                 {view.icon}
               </span>
@@ -75,7 +75,7 @@ export function ConvocationGrid({ convocations, onRemove, removingId, idPrefix }
                     <li key={convocation.id} className="flex min-w-0 items-start gap-3">
                       <Avatar name={name} decorative confirmed={convocation.status === "CONFIRMED"} />
                       <div className="min-w-0 flex-1">
-                        <p className="break-words text-sm font-bold text-fg">{name}</p>
+                        <p className="break-words text-sm font-semibold text-fg">{name}</p>
                         {convocation.status === "DECLINED" && convocation.declineReason ? (
                           <p className="break-words text-xs text-fg-muted">Motivo: {DECLINE_REASON_LABELS[convocation.declineReason]}</p>
                         ) : null}

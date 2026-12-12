@@ -97,7 +97,7 @@ export function LedgerOverviewPage({ kind }: { kind: LedgerKind }) {
             <LedgerTiles summary={data} kind={kind} label={copy.tilesLabel} last="categories" />
 
             <section aria-labelledby="sources-heading" className="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-soft sm:p-5">
-              <h2 id="sources-heading" className="text-base font-bold tracking-title text-fg">
+              <h2 id="sources-heading" className="text-base font-semibold tracking-title text-fg">
                 {copy.sourcesTitle}
               </h2>
               <p className="max-w-prose text-sm text-fg-muted">{copy.sourcesText}</p>
@@ -114,7 +114,7 @@ export function LedgerOverviewPage({ kind }: { kind: LedgerKind }) {
 
             <section aria-labelledby="categories-heading" className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="categories-heading" className="text-lg font-bold tracking-title text-fg">
+                <h2 id="categories-heading" className="text-lg font-semibold tracking-title text-fg">
                   Categorie
                 </h2>
                 {data.categories.length > 0 ? newButton : null}

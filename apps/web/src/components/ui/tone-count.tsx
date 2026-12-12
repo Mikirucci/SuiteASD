@@ -32,7 +32,7 @@ export function ToneCount({ tone, icon: Icon, count, label, showLabel = false, c
       <span aria-hidden="true" className={cn("flex size-7 shrink-0 items-center justify-center rounded-full", ICON_CLASSES[tone])}>
         <Icon className="size-4" />
       </span>
-      <span className="text-sm font-bold text-fg">{count}</span>
+      <span className="text-sm font-semibold text-fg">{count}</span>
       <span className={showLabel ? "text-sm text-fg-muted" : "sr-only"}>{label}</span>
     </span>
   );

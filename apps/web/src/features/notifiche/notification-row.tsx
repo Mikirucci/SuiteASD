@@ -19,16 +19,16 @@ export function NotificationRow({ notification, onMarkRead, busy, now }: Notific
   const info = TYPE_INFO[notification.type];
   const unread = notification.readAt === null;
   return (
-    <div className="flex items-start gap-3 px-3 py-3 sm:px-4">
+    <div className="flex items-start gap-3 px-4 py-4">
       <span
         aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-fg"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-fg"
       >
         <info.icon className="size-5" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <p className={cn("text-sm text-fg", unread ? "font-extrabold" : "font-semibold")}>{notification.title}</p>
+          <p className={cn("text-sm text-fg", unread ? "font-semibold" : "font-medium")}>{notification.title}</p>
           {unread ? (
             <Chip tone="brand" icon={<Circle fill="currentColor" />}>
               Non letta

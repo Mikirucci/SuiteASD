@@ -118,9 +118,9 @@ export function CalendarioPage({ initialTeamId = "" }: CalendarioPageProps) {
       {access.canRespond ? <PendingConvocations /> : null}
 
       <section aria-label="Calendario della settimana" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-col gap-3">
           <Select
-            className="min-w-0 flex-1 sm:max-w-xs"
+            className="sm:max-w-xs"
             label="Squadra"
             options={teamOptions}
             value={teamId}
@@ -151,14 +151,16 @@ export function CalendarioPage({ initialTeamId = "" }: CalendarioPageProps) {
         </div>
         {exportCalendar.error ? <Alert tone="danger">{describeCalendarError(exportCalendar.error)}</Alert> : null}
 
-        <WeekNavigator day={day} onChange={setDay} />
-        <WeekStrip weekOf={day} selected={day} onSelect={setDay} eventDays={eventDays} />
+        <div className="flex flex-col gap-3 rounded-lg bg-surface p-3 shadow-soft sm:p-4">
+          <WeekNavigator day={day} onChange={setDay} />
+          <WeekStrip weekOf={day} selected={day} onSelect={setDay} eventDays={eventDays} />
+        </div>
 
         <div className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold tracking-title text-fg">
+          <h2 className="text-lg font-semibold tracking-title text-fg">
             {formatDayTitle(day)}
             {dayEvents.length > 0 ? (
-              <span className="ml-2 text-sm font-semibold text-fg-muted">{pluralize(dayEvents.length, "evento", "eventi")}</span>
+              <span className="ml-2 text-sm font-medium text-fg-muted">{pluralize(dayEvents.length, "evento", "eventi")}</span>
             ) : null}
           </h2>
           <DataBoundary

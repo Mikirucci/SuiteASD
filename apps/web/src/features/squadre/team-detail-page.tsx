@@ -21,7 +21,7 @@ function BackLink() {
   return (
     <Link
       href="/squadre"
-      className="touch-target -ml-2 inline-flex w-fit items-center gap-2 rounded-md px-2 text-sm font-semibold text-fg-muted transition-colors hover:text-fg"
+      className="touch-target -ml-2 inline-flex w-fit items-center gap-2 rounded-md px-2 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
     >
       <ArrowLeft aria-hidden="true" className="size-4" />
       Tutte le squadre

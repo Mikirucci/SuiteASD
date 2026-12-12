@@ -117,7 +117,7 @@ function PreviewContent({ title, fileName, mimeType, load }: Omit<FilePreviewDia
           <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-md bg-primary-soft text-primary-fg">
             <FileText className="size-6" />
           </span>
-          <p className="mt-4 text-base font-bold text-fg">Anteprima non disponibile per questo tipo di file</p>
+          <p className="mt-4 text-base font-semibold text-fg">Anteprima non disponibile per questo tipo di file</p>
           <p className="mt-1 max-w-sm text-sm text-fg-muted">Scaricalo per aprirlo sul tuo dispositivo.</p>
         </div>
       ) : null}

@@ -109,7 +109,7 @@ function MemberForm({ teams, member, onClose, onBusyChange }: MemberFormProps) {
       {formError ? <Alert tone="danger">{formError}</Alert> : null}
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 text-xs font-bold uppercase tracking-label text-fg-muted">Anagrafica</legend>
+        <legend className="mb-3 text-xs font-semibold uppercase tracking-label text-fg-muted">Anagrafica</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <Input
             label="Nome"
@@ -151,7 +151,7 @@ function MemberForm({ teams, member, onClose, onBusyChange }: MemberFormProps) {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 text-xs font-bold uppercase tracking-label text-fg-muted">Contatti</legend>
+        <legend className="mb-3 text-xs font-semibold uppercase tracking-label text-fg-muted">Contatti</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <Input
             label="Email"
@@ -188,7 +188,7 @@ function MemberForm({ teams, member, onClose, onBusyChange }: MemberFormProps) {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 text-xs font-bold uppercase tracking-label text-fg-muted">Squadre e divisa</legend>
+        <legend className="mb-3 text-xs font-semibold uppercase tracking-label text-fg-muted">Squadre e divisa</legend>
         {teams.length > 0 ? (
           <div className="grid gap-x-4 sm:grid-cols-2">
             {teams.map((team) => (
@@ -222,7 +222,7 @@ function MemberForm({ teams, member, onClose, onBusyChange }: MemberFormProps) {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 text-xs font-bold uppercase tracking-label text-fg-muted">Tesseramento</legend>
+        <legend className="mb-3 text-xs font-semibold uppercase tracking-label text-fg-muted">Tesseramento</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="Iscritto dal" type="date" error={errors.joinedAt?.message} {...register("joinedAt")} />
           {editing ? (

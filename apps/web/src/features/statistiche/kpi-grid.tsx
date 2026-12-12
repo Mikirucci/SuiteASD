@@ -42,8 +42,8 @@ export function KpiGrid({ data }: { data: StatisticsOverview }) {
     <dl className="grid gap-px overflow-hidden rounded-lg bg-line shadow-soft sm:grid-cols-2 lg:grid-cols-4">
       {kpisOf(data).map(({ label, value, note, muted }) => (
         <div key={label} className="flex min-w-0 flex-col gap-1 bg-surface p-4 sm:p-6">
-          <dt className="text-xs font-bold uppercase tracking-label text-fg-muted">{label}</dt>
-          <dd className={cn("break-words text-2xl font-extrabold tracking-title tabular-nums", muted ? "text-fg-muted" : "text-fg")}>{value}</dd>
+          <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">{label}</dt>
+          <dd className={cn("break-words text-2xl font-semibold tracking-title tabular-nums", muted ? "text-fg-muted" : "text-fg")}>{value}</dd>
           <dd className="text-sm text-fg-muted">{note}</dd>
         </div>
       ))}

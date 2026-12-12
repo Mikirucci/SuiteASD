@@ -65,7 +65,7 @@ export function RangeCalendar({ value, selection = "range", onChange, className 
     <div role="group" aria-label="Calendario" className={cn("flex w-full max-w-sm flex-col gap-3", className)}>
       <div className="flex items-center justify-between gap-2">
         <IconButton aria-label="Mese precedente" icon={<ChevronLeft />} onClick={() => goTo(-1)} />
-        <p aria-live="polite" className="text-sm font-bold capitalize text-fg">
+        <p aria-live="polite" className="text-sm font-semibold capitalize text-fg">
           {monthLabel}
         </p>
         <IconButton aria-label="Mese successivo" icon={<ChevronRight />} onClick={() => goTo(1)} />
@@ -77,7 +77,7 @@ export function RangeCalendar({ value, selection = "range", onChange, className 
 
       <div className="grid grid-cols-7 gap-y-1 text-center" role="presentation">
         {WEEKDAYS.map((weekday) => (
-          <span key={weekday} aria-hidden="true" className="pb-1 text-xs font-semibold uppercase tracking-label text-fg-muted">
+          <span key={weekday} aria-hidden="true" className="pb-1 text-xs font-medium uppercase tracking-label text-fg-muted">
             {weekday}
           </span>
         ))}
@@ -95,7 +95,7 @@ export function RangeCalendar({ value, selection = "range", onChange, className 
                 aria-label={dayFormat.format(day)}
                 onClick={() => pick(day)}
                 className={cn(
-                  "h-10 text-sm font-semibold transition-colors duration-150 ease-soft",
+                  "h-10 text-sm font-medium transition-colors duration-150 ease-soft",
                   inRange && !isEdge && "bg-primary-soft text-brand-700",
                   inRange && from && isSameDay(day, from) && "rounded-l-full",
                   inRange && to && isSameDay(day, to) && "rounded-r-full",

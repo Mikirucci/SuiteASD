@@ -5,7 +5,7 @@ import { Button, Skeleton } from "@/components/ui";
 export function BlockError({ what, onRetry }: { what: string; onRetry: () => void }) {
   return (
     <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-danger">
-      <span className="inline-flex items-center gap-2 font-semibold">
+      <span className="inline-flex items-center gap-2 font-medium">
         <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
         Non riesco a caricare {what}.
       </span>

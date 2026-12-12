@@ -24,7 +24,7 @@ export function ErrorState({
       <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-md bg-danger-soft text-danger">
         <TriangleAlert className="size-6" />
       </span>
-      <h2 className="mt-4 text-base font-bold tracking-title text-fg">{title}</h2>
+      <h2 className="mt-4 text-base font-semibold tracking-title text-fg">{title}</h2>
       <p className="mt-1 max-w-sm text-sm text-fg-muted">{message}</p>
       {onRetry ? (
         <Button variant="secondary" className="mt-6" leftIcon={<RotateCw />} onClick={onRetry}>

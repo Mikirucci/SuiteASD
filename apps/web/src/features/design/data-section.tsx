@@ -9,6 +9,10 @@ import {
   Button,
   Card,
   DataList,
+  InfoGroup,
+  InfoRow,
+  InfoRows,
+  SiteFooter,
   DataListRow,
   DataTable,
   EmptyState,
@@ -40,7 +44,7 @@ const PLAYERS: readonly PlayerRow[] = [
 ];
 
 const COLUMNS: readonly DataTableColumn<PlayerRow>[] = [
-  { key: "name", header: "Tesserata", cell: (row) => <span className="font-bold">{row.name}</span> },
+  { key: "name", header: "Tesserata", cell: (row) => <span className="font-semibold">{row.name}</span> },
   { key: "team", header: "Squadra", cell: (row) => <Badge>{row.team}</Badge> },
   { key: "fee", header: "Quota novembre", cell: (row) => <PaymentChip status={row.fee} /> },
   { key: "amount", header: "Importo", align: "right", cell: () => "60,00 €" },
@@ -86,14 +90,14 @@ export function DataSection() {
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         <Specimen caption="Barra di progresso (anima al caricamento)" className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <p className="flex justify-between text-sm font-bold">
+            <p className="flex justify-between text-sm font-semibold">
               <span>Presenze confermate</span>
               <span className="text-success">5/12</span>
             </p>
             <ProgressBar label="Presenze confermate" value={5} max={12} tone="success" valueText="5 su 12 confermate" />
           </div>
           <div className="flex flex-col gap-2">
-            <p className="flex justify-between text-sm font-bold">
+            <p className="flex justify-between text-sm font-semibold">
               <span>Attività gestite dall&apos;app</span>
               <span className="text-success">100%</span>
             </p>
@@ -110,7 +114,7 @@ export function DataSection() {
           ].map(({ name, grade }) => (
             <div key={name} className="flex flex-col items-center gap-2">
               <ProgressRing value={grade} label={`Voto di ${name}`} />
-              <p className="text-xs font-semibold text-fg-muted">{name}</p>
+              <p className="text-xs font-medium text-fg-muted">{name}</p>
             </div>
           ))}
         </Specimen>
@@ -126,7 +130,7 @@ export function DataSection() {
             label="Scadenze dei certificati medici"
           />
           <p className="text-sm">
-            <span className="font-bold">{EXPIRIES.find((item) => item.id === selectedExpiry)?.name}</span>
+            <span className="font-semibold">{EXPIRIES.find((item) => item.id === selectedExpiry)?.name}</span>
             <span className="text-fg-muted"> · Certificato medico</span>
           </p>
         </Card>
@@ -144,14 +148,29 @@ export function DataSection() {
         </Specimen>
         <Specimen caption="Card partita e convocate">
           <Card tone="brand" className="flex flex-col gap-1">
-            <p className="text-xs font-bold uppercase tracking-label text-white">Serie D · Girone B · Giornata 6</p>
-            <p className="text-lg font-extrabold tracking-title">Aquile Volley vs Delfini Volley</p>
+            <p className="text-xs font-semibold uppercase tracking-label text-white">Serie D · Girone B · Giornata 6</p>
+            <p className="text-lg font-semibold tracking-title">Aquile Volley vs Delfini Volley</p>
             <p className="text-sm text-white">Sabato 14 novembre · 20:30 · Palazzetto</p>
             <div className="mt-4 flex items-center justify-between">
               <AvatarStack label="Convocate" names={CONVOCATED} size="sm" />
-              <p className="text-sm font-bold">5/12 confermate</p>
+              <p className="text-sm font-semibold">5/12 confermate</p>
             </div>
           </Card>
+        </Specimen>
+      </div>
+
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <Specimen caption="Gruppo di dati (etichetta e valore)">
+          <InfoGroup title="Anagrafica">
+            <InfoRows>
+              <InfoRow label="Nato">14 marzo 2010 · Milano</InfoRow>
+              <InfoRow label="Ruolo in campo">Schiacciatrice</InfoRow>
+              <InfoRow label="Taglia divisa">S</InfoRow>
+            </InfoRows>
+          </InfoGroup>
+        </Specimen>
+        <Specimen caption="Piè di pagina con link legali">
+          <SiteFooter links={[{ href: "/design", label: "Informativa sulla privacy" }, { href: "/design", label: "Termini di utilizzo" }]} />
         </Specimen>
       </div>
 

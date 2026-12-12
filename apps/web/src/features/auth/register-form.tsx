@@ -38,7 +38,7 @@ function stepOfField(field: Path<RegisterValues>): number {
 function AfterRegistration() {
   return (
     <section aria-labelledby="after-registration" className="mt-8 border-t border-line pt-6">
-      <h2 id="after-registration" className="text-sm font-bold text-fg">
+      <h2 id="after-registration" className="text-sm font-semibold text-fg">
         Cosa succede dopo
       </h2>
       <ul aria-labelledby="after-registration" className="mt-4 flex flex-col gap-4">
@@ -48,7 +48,7 @@ function AfterRegistration() {
               <Icon className="size-4" />
             </span>
             <p className="min-w-0 text-sm text-fg-muted">
-              <span className="block font-semibold text-fg">{title}</span>
+              <span className="block font-medium text-fg">{title}</span>
               {text}
             </p>
           </li>
@@ -204,7 +204,7 @@ export function RegisterForm() {
         )}
         <p className="text-center text-sm text-fg-muted">
           Hai già un account?{" "}
-          <Link href="/login" className="font-semibold text-primary-fg underline-offset-4 hover:underline">
+          <Link href="/login" className="font-medium text-primary-fg underline-offset-4 hover:underline">
             Accedi
           </Link>
         </p>

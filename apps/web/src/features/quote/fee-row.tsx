@@ -45,7 +45,7 @@ export interface FeeRowProps {
 function ClaimLine({ note, viewer }: { note: string; viewer: FeeRowProps["viewer"] }) {
   const Icon = viewer === "secretariat" ? BellRing : Hourglass;
   return (
-    <span className="mt-1 flex items-start gap-1.5 text-xs font-semibold text-primary-fg">
+    <span className="mt-1 flex items-start gap-1.5 text-xs font-medium text-primary-fg">
       <Icon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
       {note}
     </span>
@@ -73,7 +73,7 @@ export function FeeRow({ fee, onOpen, viewer, nameMember = false, onClaim, onPay
       >
         <Avatar name={fee.memberName} decorative />
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-sm font-bold text-fg">{fee.memberName}</span>
+          <span className="text-sm font-semibold text-fg">{fee.memberName}</span>
           <span className="text-sm text-fg">
             {fee.description} · {formatEuro(fee.amountCents)}
           </span>

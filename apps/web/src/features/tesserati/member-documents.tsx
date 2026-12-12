@@ -211,7 +211,7 @@ export function MemberDocuments({ memberId, indicators, canWrite }: MemberDocume
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-base font-bold tracking-title text-fg">Documenti</h2>
+      <h2 className="text-base font-semibold tracking-title text-fg">Documenti</h2>
       <DataBoundary
         isLoading={documents.isPending}
         error={documents.error}

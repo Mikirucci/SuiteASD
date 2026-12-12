@@ -37,7 +37,7 @@ function BackLink() {
   return (
     <Link
       href="/scadenze"
-      className="touch-target -ml-2 inline-flex w-fit items-center gap-2 rounded-md px-2 text-sm font-semibold text-fg-muted transition-colors hover:text-fg"
+      className="touch-target -ml-2 inline-flex w-fit items-center gap-2 rounded-md px-2 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
     >
       <ArrowLeft aria-hidden="true" className="size-4" />
       Tutte le scadenze
@@ -129,7 +129,7 @@ function TypePeopleSection({ type }: { type: DocumentType }) {
       <TypeReport stats={stats} requiresExpiry={type.requiresExpiry} />
 
       <section ref={listTop} aria-labelledby="people-heading" className="flex scroll-mt-4 flex-col gap-4">
-        <h2 id="people-heading" className="text-lg font-bold tracking-title text-fg">
+        <h2 id="people-heading" className="text-lg font-semibold tracking-title text-fg">
           Persone
         </h2>
         {nobody && !hasFilters ? (

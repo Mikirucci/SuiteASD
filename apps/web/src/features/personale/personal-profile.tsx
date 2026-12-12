@@ -19,7 +19,7 @@ import { usePersonalSubjects, type Subject } from "./subjects";
 function Fact({ label, children }: { label: string; children: string | null }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-xs font-bold uppercase tracking-label text-fg-muted">{label}</dt>
+      <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">{label}</dt>
       <dd className="text-sm text-fg">{children ?? "Non indicato"}</dd>
     </div>
   );
@@ -30,7 +30,7 @@ function SubjectData({ subject }: { subject: Subject }) {
   const data = member.data;
   return (
     <Card as="section" aria-label={`Dati di ${subject.name}`} className="flex flex-col gap-6">
-      <h2 className="text-lg font-bold tracking-title text-fg">{subject.isSelf ? "I tuoi dati" : `Dati di ${subject.name}`}</h2>
+      <h2 className="text-lg font-semibold tracking-title text-fg">{subject.isSelf ? "I tuoi dati" : `Dati di ${subject.name}`}</h2>
       <DataBoundary
         isLoading={member.isLoading}
         error={member.error}
@@ -66,7 +66,7 @@ function Children({ subjects }: { subjects: readonly Subject[] }) {
   return (
     <Card as="section" aria-labelledby="children-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="children-title" className="text-lg font-bold tracking-title text-fg">
+        <h2 id="children-title" className="text-lg font-semibold tracking-title text-fg">
           I tuoi figli
         </h2>
         <Button variant="secondary" size="sm" leftIcon={<UserPlus />} onClick={() => setAdding(true)}>
@@ -76,7 +76,7 @@ function Children({ subjects }: { subjects: readonly Subject[] }) {
       {children.length === 0 ? (
         <p className="text-sm text-fg-muted">Non hai ancora aggiunto nessun figlio.</p>
       ) : (
-        <ul aria-label="Figli" className="flex flex-col gap-1 text-sm font-semibold text-fg">
+        <ul aria-label="Figli" className="flex flex-col gap-1 text-sm font-medium text-fg">
           {children.map((child) => (
             <li key={child.memberId}>{child.name}</li>
           ))}
@@ -117,14 +117,14 @@ export function PersonalProfile() {
 
       <Card as="section" aria-labelledby="alerts-title" className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="alerts-title" className="text-lg font-bold tracking-title text-fg">
+          <h2 id="alerts-title" className="text-lg font-semibold tracking-title text-fg">
             Avvisi
           </h2>
           <p className="text-sm text-fg-muted">Scegli se ricevere gli avvisi nell&apos;app, per email o in entrambi i modi.</p>
         </div>
         <Link
           href="/area-personale/notifiche"
-          className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-primary-fg hover:bg-primary-soft"
+          className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary-fg hover:bg-primary-soft"
         >
           <Bell aria-hidden="true" className="size-4" />
           Preferenze di notifica

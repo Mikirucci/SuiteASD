@@ -55,7 +55,7 @@ export function EventDetailDialog({ event, access, matchContext, onClose, onActi
       >
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase tracking-label text-primary-fg">
+            <p className="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-label text-primary-fg">
               <EventTypeIcon type={event.type} />
               <span className="min-w-0 break-words">{eyebrowOf(event, matchContext)}</span>
             </p>

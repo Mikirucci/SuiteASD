@@ -145,7 +145,7 @@ export function ImportEventsDialog({ open, onOpenChange, teams }: ImportEventsDi
       >
         <div className="flex flex-col gap-4 p-1">
           <div className="flex flex-col gap-2">
-            <label htmlFor="import-ics" className="text-sm font-semibold text-fg">
+            <label htmlFor="import-ics" className="text-sm font-medium text-fg">
               File di calendario (.ics)
             </label>
             <input
@@ -154,7 +154,7 @@ export function ImportEventsDialog({ open, onOpenChange, teams }: ImportEventsDi
               accept=".ics,text/calendar"
               onChange={(event) => void onFileChange(event)}
               aria-describedby="import-ics-hint"
-              className="w-full min-w-0 rounded-md border border-line-control bg-surface text-sm text-fg shadow-soft file:mr-4 file:h-11 file:cursor-pointer file:border-0 file:bg-primary-soft file:px-4 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
+              className="w-full min-w-0 rounded-md border border-line-control bg-surface text-sm text-fg shadow-soft file:mr-4 file:h-11 file:cursor-pointer file:border-0 file:bg-primary-soft file:px-4 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-brand-100"
             />
             <p id="import-ics-hint" className="text-xs text-fg-muted">
               Gli allenamenti che si ripetono ogni settimana vengono creati per intero (fino a 100 date). Gli eventi che durano tutto il giorno non vengono importati.
@@ -189,14 +189,14 @@ export function ImportEventsDialog({ open, onOpenChange, teams }: ImportEventsDi
             <div className="flex flex-col gap-3">
               <ul aria-label="Esito del controllo" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
                 <li className="text-fg-muted">{pluralize(preview.eventsInFile, "evento letto", "eventi letti")}</li>
-                <li className="flex items-center gap-1.5 font-semibold text-success">
+                <li className="flex items-center gap-1.5 font-medium text-success">
                   <CircleCheck aria-hidden="true" className="size-4" />
                   {preview.created} da creare
                 </li>
                 {preview.alreadyPresent > 0 ? <li className="text-fg-muted">{preview.alreadyPresent} già nel calendario</li> : null}
                 {preview.allDaySkipped > 0 ? <li className="text-fg-muted">{preview.allDaySkipped} di tutto il giorno, saltati</li> : null}
                 {preview.errors.length > 0 ? (
-                  <li className="flex items-center gap-1.5 font-semibold text-danger">
+                  <li className="flex items-center gap-1.5 font-medium text-danger">
                     <CircleAlert aria-hidden="true" className="size-4" />
                     {pluralize(preview.errors.length, "con errori", "con errori")}
                   </li>

@@ -60,7 +60,7 @@ export function SocietyLogoPanel({ logoUrl }: { logoUrl: string | null }) {
           )}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id="society-logo-title" className="text-base font-bold tracking-title text-fg">
+          <h2 id="society-logo-title" className="text-base font-semibold tracking-title text-fg">
             Logo della società
           </h2>
           <p className="text-sm text-fg-muted">

@@ -24,7 +24,7 @@ export function Chip({ tone = "neutral", icon, uppercase, className, children, .
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold [&_svg]:size-3.5 [&_svg]:shrink-0",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold [&_svg]:size-3.5 [&_svg]:shrink-0",
         uppercase && "uppercase tracking-label",
         toneClasses[tone],
         className,

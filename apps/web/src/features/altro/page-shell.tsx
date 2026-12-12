@@ -20,7 +20,7 @@ export function PageShell({ label, title, highlight, description, related, child
       <div className="flex flex-col gap-3">
         <Link
           href="/altro"
-          className="-ml-2 inline-flex min-h-11 w-fit items-center gap-1 rounded-md px-2 text-sm font-semibold text-primary-fg hover:bg-primary-soft"
+          className="-ml-2 inline-flex min-h-11 w-fit items-center gap-1 rounded-md px-2 text-sm font-medium text-primary-fg hover:bg-primary-soft"
         >
           <ChevronLeft aria-hidden="true" className="size-4" />
           Altro

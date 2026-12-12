@@ -12,7 +12,7 @@ export const DialogClose = DialogPrimitive.Close;
 
 export function DialogOverlay() {
   return (
-    <DialogPrimitive.Overlay className="fixed inset-0 z-overlay bg-ink-950/50 data-[state=closed]:animate-overlay-out data-[state=open]:animate-overlay-in" />
+    <DialogPrimitive.Overlay className="fixed inset-0 z-overlay bg-ink-950/40 backdrop-blur-sm data-[state=closed]:animate-overlay-out data-[state=open]:animate-overlay-in" />
   );
 }
 
@@ -20,7 +20,7 @@ export function CloseButton() {
   return (
     <DialogPrimitive.Close
       aria-label="Chiudi"
-      className="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-ink-100 hover:text-fg"
+      className="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg"
     >
       <X aria-hidden="true" className="size-5" />
     </DialogPrimitive.Close>
@@ -46,12 +46,15 @@ export function DialogContent({ title, description, children, footer, className,
         // Radix warns when there is no description; opt out explicitly in that case
         {...(description ? {} : { "aria-describedby": undefined })}
         className={cn(
-          "fixed left-1/2 top-1/2 z-modal flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col",
-          "rounded-xl bg-surface p-6 shadow-overlay data-[state=closed]:animate-dialog-out data-[state=open]:animate-dialog-in",
+          // A sheet that rises from the bottom edge on phones, a centred dialog from `sm` up
+          "fixed inset-x-0 bottom-0 z-modal flex max-h-[calc(100dvh-1rem)] w-full flex-col rounded-t-xl bg-surface p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-overlay",
+          "data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
+          "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[calc(100dvh-2rem)] sm:w-[calc(100vw-2rem)] max-w-md max-sm:max-w-none sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:pb-6",
+          "sm:data-[state=closed]:animate-dialog-out sm:data-[state=open]:animate-dialog-in",
           className,
         )}
       >
-        <DialogPrimitive.Title className="pr-10 text-lg font-bold tracking-title text-fg">{title}</DialogPrimitive.Title>
+        <DialogPrimitive.Title className="pr-10 text-lg font-semibold tracking-title text-fg">{title}</DialogPrimitive.Title>
         {description ? (
           <DialogPrimitive.Description className="mt-1 text-sm text-fg-muted">{description}</DialogPrimitive.Description>
         ) : null}

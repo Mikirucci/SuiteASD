@@ -47,11 +47,11 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
       {formError ? <Alert tone="danger">{formError}</Alert> : null}
       <dl className="grid gap-4 sm:grid-cols-2">
         <div>
-          <dt className="text-xs font-bold uppercase tracking-label text-fg-muted">Nome</dt>
+          <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">Nome</dt>
           <dd className="text-sm text-fg">{`${profile.firstName} ${profile.lastName}`}</dd>
         </div>
         <div>
-          <dt className="text-xs font-bold uppercase tracking-label text-fg-muted">Email di accesso</dt>
+          <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">Email di accesso</dt>
           <dd className="break-all text-sm text-fg">{profile.email}</dd>
         </div>
       </dl>
@@ -111,7 +111,7 @@ export function MyProfileSection() {
   const profile = useMyProfile();
   return (
     <Card as="section" aria-labelledby="my-profile-title" className="flex flex-col gap-4">
-      <h2 id="my-profile-title" className="text-lg font-bold tracking-title text-fg">
+      <h2 id="my-profile-title" className="text-lg font-semibold tracking-title text-fg">
         I tuoi dati
       </h2>
       <DataBoundary

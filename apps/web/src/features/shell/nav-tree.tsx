@@ -10,7 +10,7 @@ import { findActiveItem, isNavGroup, type NavEntry, type NavGroup, type NavItem 
 /** Counters shown on navigation items, by item id. */
 export type NavCounts = Readonly<Record<string, number>>;
 
-const ROW = "flex min-h-11 items-center rounded-md px-3 text-sm font-semibold transition-colors duration-150 ease-soft";
+const ROW = "flex min-h-11 items-center rounded-md px-3 text-sm font-medium transition-colors duration-150 ease-soft";
 
 function TopLink({ item, active, count, onNavigate }: { item: NavItem; active: boolean; count: number; onNavigate?: () => void }) {
   return (

@@ -102,7 +102,7 @@ function buildColumns(showPerson: boolean, now: Date): DataTableColumn<Appointme
             type="button"
             data-appointment-key={row.key}
             aria-label={showPerson && row.subject ? `${row.event.title}: ${row.subject.name}` : undefined}
-            className={cn("break-words rounded-sm py-1 text-left font-bold text-fg underline-offset-2 hover:underline", row.event.status === "CANCELLED" && "line-through")}
+            className={cn("break-words rounded-sm py-1 text-left font-semibold text-fg underline-offset-2 hover:underline", row.event.status === "CANCELLED" && "line-through")}
           >
             {row.event.title}
           </button>
@@ -149,7 +149,7 @@ function AppointmentsSection({ id, title, label, rows, isLoading, showPerson, em
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 id={id} className="text-lg font-bold tracking-title text-fg">
+        <h2 id={id} className="text-lg font-semibold tracking-title text-fg">
           {title}
         </h2>
         {action}
@@ -202,7 +202,7 @@ export function PersonalAppointments({ subjects, canRespond }: { subjects: reado
   if (error) {
     return (
       <section aria-labelledby="appointments-error" className="flex flex-col gap-3">
-        <h2 id="appointments-error" className="text-lg font-bold tracking-title text-fg">
+        <h2 id="appointments-error" className="text-lg font-semibold tracking-title text-fg">
           Appuntamenti
         </h2>
         <ErrorState
@@ -232,7 +232,7 @@ export function PersonalAppointments({ subjects, canRespond }: { subjects: reado
           action={
             <Link
               href="/area-personale/calendario"
-              className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-sm font-semibold text-primary-fg hover:bg-primary-soft"
+              className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-sm font-medium text-primary-fg hover:bg-primary-soft"
             >
               Calendario
               <ChevronRight aria-hidden="true" className="size-4" />

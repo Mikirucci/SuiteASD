@@ -2,7 +2,7 @@
 
 import { Check, ChevronRight, type LucideIcon, CalendarCheck, CalendarClock, UserPlus, Wallet } from "lucide-react";
 import Link from "next/link";
-import { Card, Skeleton } from "@/components/ui";
+import { Skeleton } from "@/components/ui";
 import { formatDayTitle, formatTime } from "@/features/calendario/format";
 import { cn } from "@/lib/cn";
 import { formatEuro } from "@/lib/format";
@@ -146,15 +146,15 @@ function TodoRow({ item }: { item: TodoItem }) {
     <li>
       <Link
         href={item.href}
-        className="group flex min-h-16 items-center gap-4 rounded-md px-3 py-3 transition-colors duration-150 hover:bg-surface-muted"
+        className="group flex min-h-16 items-center gap-4 px-4 py-3 transition-colors duration-150 hover:bg-surface-muted"
       >
         <span
-          className={cn("flex size-12 shrink-0 flex-col items-center justify-center rounded-md text-lg font-extrabold tabular-nums", TONE_CLASSES[item.tone])}
+          className={cn("flex size-12 shrink-0 flex-col items-center justify-center rounded-md text-lg font-semibold tabular-nums", TONE_CLASSES[item.tone])}
         >
           {item.count}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex items-center gap-2 text-base font-bold text-fg">
+          <span className="flex items-center gap-2 text-base font-semibold text-fg">
             <Icon aria-hidden="true" className="size-4 shrink-0 text-fg-muted" />
             {item.label}
           </span>
@@ -168,8 +168,8 @@ function TodoRow({ item }: { item: TodoItem }) {
 
 function TodoSkeletonRow() {
   return (
-    <li className="flex min-h-16 items-center gap-4 px-3 py-3">
-      <Skeleton className="size-12 shrink-0" />
+    <li className="flex min-h-16 items-center gap-4 px-4 py-3">
+      <Skeleton className="size-12 shrink-0 rounded-md" />
       <div className="flex flex-1 flex-col gap-2">
         <Skeleton className="h-4 w-1/2" />
         <Skeleton className="h-3.5 w-3/4" />
@@ -191,22 +191,22 @@ export function TodoSection({ access }: { access: HomeAccess }) {
 
   return (
     <section aria-labelledby="home-todo" className="flex flex-col gap-4">
-      <h2 id="home-todo" className="text-lg font-extrabold tracking-title text-fg">
+      <h2 id="home-todo" className="text-lg font-semibold tracking-title text-fg">
         Da fare adesso
       </h2>
-      <Card padding="sm">
+      <div className="overflow-hidden rounded-lg bg-surface shadow-soft">
         {settled ? (
-          <div className="flex items-start gap-4 px-3 py-3">
+          <div className="flex items-start gap-4 px-4 py-4">
             <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-md bg-success-soft text-success">
               <Check className="size-6" />
             </span>
             <div className="flex min-w-0 flex-col gap-0.5">
-              <p className="text-base font-bold text-fg">Tutto in ordine</p>
+              <p className="text-base font-semibold text-fg">Tutto in ordine</p>
               <p className="text-sm text-fg-muted">{`${clear.join(", ").replace(/^./, (letter) => letter.toLocaleUpperCase("it-IT"))}.`}</p>
             </div>
           </div>
         ) : (
-          <ul className="flex flex-col">
+          <ul className="divide-y divide-line">
             {items.map((item) => (
               <TodoRow key={item.id} item={item} />
             ))}
@@ -214,13 +214,13 @@ export function TodoSection({ access }: { access: HomeAccess }) {
               <TodoSkeletonRow key={slot.id} />
             ))}
             {errors.map((slot) => (
-              <li key={slot.id} className="px-3 py-3">
+              <li key={slot.id} className="px-4 py-4">
                 <BlockError what={slot.what} onRetry={slot.retry} />
               </li>
             ))}
           </ul>
         )}
-      </Card>
+      </div>
       {loading.length > 0 ? <p className="sr-only" role="status">Controllo cosa c&apos;è da fare</p> : null}
     </section>
   );

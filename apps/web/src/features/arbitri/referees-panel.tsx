@@ -39,7 +39,7 @@ function RefereeRow({ referee, canWrite, onEdit, onDelete, onAttachments }: {
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-3 sm:px-4">
       <Avatar name={name} decorative />
       <div className="min-w-0 flex-1 basis-40">
-        <p className="break-words text-sm font-bold text-fg">{name}</p>
+        <p className="break-words text-sm font-semibold text-fg">{name}</p>
         <p className="break-words text-xs text-fg-muted">{referee.qualification ?? "Qualifica non indicata"}</p>
         {referee.email || referee.phone ? (
           <p className="break-words text-xs text-fg-muted">

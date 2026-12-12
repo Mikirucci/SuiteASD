@@ -13,7 +13,7 @@ import { verifyEmail } from "./recovery-api";
 type State = { step: "checking" } | { step: "done" } | { step: "invalid" } | { step: "failed"; message: string };
 
 const linkClasses =
-  "inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-primary-fg hover:bg-primary-soft";
+  "inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-primary-fg hover:bg-primary-soft";
 
 /**
  * The page the confirmation link opens. It checks the token once, as soon as it loads (the link is single use, so a
@@ -45,7 +45,7 @@ export function VerifyEmailPage() {
   if (state.step === "checking") {
     return (
       <div role="status" className="flex flex-col gap-2 py-6 text-center">
-        <p className="text-lg font-bold text-fg">Stiamo verificando la tua email…</p>
+        <p className="text-lg font-semibold text-fg">Stiamo verificando la tua email…</p>
         <p className="text-sm text-fg-muted">Ci vuole un momento.</p>
       </div>
     );

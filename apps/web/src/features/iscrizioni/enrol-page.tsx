@@ -118,7 +118,7 @@ function Closed({ message }: { message: string }) {
       title="Link non utilizzabile"
       description={message}
       action={
-        <Link href="/login" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-primary-fg hover:bg-primary-soft">
+        <Link href="/login" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-primary-fg hover:bg-primary-soft">
           Vai all&apos;accesso
         </Link>
       }
@@ -133,7 +133,7 @@ function EnrolIntro({ info, compact }: { info: JoinInfo; compact: boolean }) {
   const team = info.team;
   if (compact) {
     return (
-      <h1 className="text-sm font-semibold text-fg-muted">
+      <h1 className="text-sm font-medium text-fg-muted">
         Iscrizione a <span className="text-fg">{info.society.name}</span>
         {team ? (
           <>
@@ -146,11 +146,11 @@ function EnrolIntro({ info, compact }: { info: JoinInfo; compact: boolean }) {
   return (
     <>
       <header className="flex flex-col gap-3">
-        <h1 className="text-xl font-extrabold leading-tight tracking-title text-fg sm:text-2xl">
+        <h1 className="text-xl font-semibold leading-tight tracking-title text-fg sm:text-2xl">
           Ti stai iscrivendo a <Highlight>{info.society.name}</Highlight>
         </h1>
         {team ? (
-          <p className="flex items-center gap-2 text-base font-semibold text-fg">
+          <p className="flex items-center gap-2 text-base font-medium text-fg">
             <Users aria-hidden="true" className="size-5 shrink-0 text-primary-fg" />
             Entri nella squadra {teamLabel(team)}
           </p>
@@ -158,7 +158,7 @@ function EnrolIntro({ info, compact }: { info: JoinInfo; compact: boolean }) {
       </header>
 
       <section aria-labelledby="enrol-gains" className="border-y border-line py-4">
-        <h2 id="enrol-gains" className="text-sm font-bold text-fg">
+        <h2 id="enrol-gains" className="text-sm font-semibold text-fg">
           Alla fine ottieni la tua area personale
         </h2>
         <ul aria-label="La tua area personale" className="mt-3 flex flex-col gap-3">
@@ -166,7 +166,7 @@ function EnrolIntro({ info, compact }: { info: JoinInfo; compact: boolean }) {
             <li key={title} className="flex items-start gap-3 text-sm text-fg-muted">
               <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary-fg" />
               <span>
-                <span className="font-semibold text-fg">{title}</span>: {text}
+                <span className="font-medium text-fg">{title}</span>: {text}
               </span>
             </li>
           ))}
@@ -386,7 +386,7 @@ export function EnrolPage({ code }: { code: string }) {
       <EnrolForm code={code} info={info.data} />
       <p className="text-center text-sm text-fg-muted">
         Hai già un account?{" "}
-        <Link href="/login" className="font-semibold text-primary-fg underline underline-offset-2">
+        <Link href="/login" className="font-medium text-primary-fg underline underline-offset-2">
           Accedi
         </Link>
       </p>

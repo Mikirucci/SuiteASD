@@ -15,7 +15,7 @@ function ExpirationRow({ item }: { item: ExpirationItem }) {
     >
       <Avatar name={name} decorative />
       <div className="min-w-40 flex-1">
-        <p className="truncate text-sm font-bold text-fg">{name}</p>
+        <p className="truncate text-sm font-semibold text-fg">{name}</p>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
           <span>
             {item.documentType.name} · {formatDateOnly(item.expiresAt)}

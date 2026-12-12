@@ -68,7 +68,7 @@ function DocumentsOverview() {
       ) : null}
 
       <section aria-labelledby="types-heading" className="flex flex-col gap-4">
-        <h2 id="types-heading" className="text-lg font-bold tracking-title text-fg">
+        <h2 id="types-heading" className="text-lg font-semibold tracking-title text-fg">
           Documenti
         </h2>
         {types.isLoading ? <PageSkeleton /> : null}
@@ -118,8 +118,8 @@ function OwnExpirations() {
 
         {overdue.length > 0 ? (
           <section aria-labelledby="scaduti" className="flex flex-col gap-3">
-            <h2 id="scaduti" className="text-base font-bold tracking-title text-danger">
-              Già scaduti <span className="font-semibold text-fg-muted">· {overdue.length}</span>
+            <h2 id="scaduti" className="text-base font-semibold tracking-title text-danger">
+              Già scaduti <span className="font-medium text-fg-muted">· {overdue.length}</span>
             </h2>
             <ExpirationList label="Documenti già scaduti" items={overdue} />
           </section>
@@ -127,8 +127,8 @@ function OwnExpirations() {
 
         {monthsWithItems.map((month) => (
           <section key={month.month} aria-labelledby={`mese-${month.month}`} className="flex flex-col gap-3">
-            <h2 id={`mese-${month.month}`} className="text-base font-bold capitalize tracking-title text-fg">
-              {monthTitle(month.month)} <span className="font-semibold text-fg-muted">· {month.items.length}</span>
+            <h2 id={`mese-${month.month}`} className="text-base font-semibold capitalize tracking-title text-fg">
+              {monthTitle(month.month)} <span className="font-medium text-fg-muted">· {month.items.length}</span>
             </h2>
             <ExpirationList label={`Scadenze di ${monthTitle(month.month)}`} items={month.items} />
           </section>

@@ -25,7 +25,7 @@ export function TypeCard({ type, stats }: { type: DocumentType; stats: TypeCardS
   return (
     <li className="relative flex flex-col gap-4 rounded-lg bg-surface p-4 shadow-soft transition-[box-shadow,transform] duration-200 ease-soft focus-within:ring-2 focus-within:ring-primary hover:-translate-y-0.5 hover:shadow-raised sm:p-5">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="min-w-0 text-base font-bold tracking-title text-fg">
+        <h3 className="min-w-0 text-base font-semibold tracking-title text-fg">
           <Link href={`/scadenze/${type.id}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none">
             {type.name}
           </Link>

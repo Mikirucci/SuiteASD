@@ -153,7 +153,7 @@ function EvaluationForm({
         {...register("notes")}
       />
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 text-sm font-bold text-fg">Statistiche della gara (facoltative)</legend>
+        <legend className="mb-1 text-sm font-semibold text-fg">Statistiche della gara (facoltative)</legend>
         <div className="grid grid-cols-2 gap-3">
           {stat("attackPoints", "Attacchi vincenti")}
           {stat("aces", "Ace")}

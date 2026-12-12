@@ -40,7 +40,7 @@ export function AppointmentDialog({ row, onClose }: AppointmentDialogProps) {
       <DialogContent className="max-w-lg" title={event.title} description={formatWhen(event)}>
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase tracking-label text-primary-fg">
+            <p className="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-label text-primary-fg">
               <EventTypeIcon type={event.type} />
               <span className="min-w-0 break-words">{[EVENT_TYPE_LABELS[event.type], event.team?.name].filter(Boolean).join(" · ")}</span>
             </p>

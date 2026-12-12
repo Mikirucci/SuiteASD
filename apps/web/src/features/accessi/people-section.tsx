@@ -57,9 +57,9 @@ function AccountRow({
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="break-words text-sm font-bold text-fg">
+          <p className="break-words text-sm font-semibold text-fg">
             {name}
-            {isSelf ? <span className="ml-2 text-xs font-semibold text-fg-muted">(sei tu)</span> : null}
+            {isSelf ? <span className="ml-2 text-xs font-medium text-fg-muted">(sei tu)</span> : null}
           </p>
           <p className="break-all text-sm text-fg-muted">{account.email}</p>
           <p className="text-sm text-fg-muted">
@@ -153,7 +153,7 @@ export function PeopleSection() {
   return (
     <section aria-labelledby="people-title" className="flex flex-col gap-4">
       <div>
-        <h2 id="people-title" className="text-lg font-bold tracking-title text-fg">
+        <h2 id="people-title" className="text-lg font-semibold tracking-title text-fg">
           Persone con accesso
         </h2>
         <p className="text-sm text-fg-muted">Chi può entrare oggi nella società e con quale ruolo.</p>

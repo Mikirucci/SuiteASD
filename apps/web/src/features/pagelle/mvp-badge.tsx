@@ -6,7 +6,7 @@ export function MvpBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-gold-100 px-2.5 py-1 text-xs font-bold text-gold-800 ring-1 ring-inset ring-gold-400",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-gold-100 px-2.5 py-1 text-xs font-semibold text-gold-800 ring-1 ring-inset ring-gold-400",
         className,
       )}
     >

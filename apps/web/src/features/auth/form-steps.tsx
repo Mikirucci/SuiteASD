@@ -16,7 +16,7 @@ export interface StepperProps {
 export function Stepper({ steps, current, className }: StepperProps) {
   return (
     <div className={cn("flex flex-col gap-3", className)}>
-      <p className="text-xs font-bold uppercase tracking-label text-primary-fg">
+      <p className="text-xs font-semibold uppercase tracking-label text-primary-fg">
         Passo {current + 1} di {steps.length}
       </p>
       <ol aria-label="Passi del modulo" className="grid auto-cols-fr grid-flow-col gap-2">
@@ -26,7 +26,7 @@ export function Stepper({ steps, current, className }: StepperProps) {
           return (
             <li key={step} aria-current={active ? "step" : undefined} className="flex flex-col gap-2">
               <span aria-hidden="true" className={cn("h-1 rounded-full", done || active ? "bg-primary" : "bg-ink-200")} />
-              <span className={cn("flex items-start gap-1 text-xs leading-4", active ? "font-bold text-fg" : "font-medium text-fg-muted")}>
+              <span className={cn("flex items-start gap-1 text-xs leading-4", active ? "font-semibold text-fg" : "font-medium text-fg-muted")}>
                 {done ? <Check aria-hidden="true" className="mt-px size-3 shrink-0 text-success" strokeWidth={3} /> : null}
                 <span>
                   {step}
@@ -53,7 +53,7 @@ export interface StepHeadingProps {
 export function StepHeading({ id, title, description, headingRef }: StepHeadingProps) {
   return (
     <div className="flex flex-col gap-1">
-      <h2 id={id} ref={headingRef} tabIndex={-1} className="text-lg font-extrabold tracking-title text-fg outline-none">
+      <h2 id={id} ref={headingRef} tabIndex={-1} className="text-lg font-semibold tracking-title text-fg outline-none">
         {title}
       </h2>
       {description ? <p className="text-sm text-fg-muted">{description}</p> : null}

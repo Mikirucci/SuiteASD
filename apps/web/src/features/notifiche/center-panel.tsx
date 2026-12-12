@@ -108,7 +108,7 @@ export function CenterPanel() {
     <div className="flex flex-col gap-6">
       {unread === undefined ? null : (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p ref={summaryRef} tabIndex={-1} className="text-sm font-semibold text-fg outline-none">
+          <p ref={summaryRef} tabIndex={-1} className="text-sm font-medium text-fg outline-none">
             {summaryOf(unread)}
           </p>
           {unread > 0 ? (

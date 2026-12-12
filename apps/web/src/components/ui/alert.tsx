@@ -21,10 +21,10 @@ export interface AlertProps {
 export function Alert({ tone = "info", title, children, className }: AlertProps) {
   const { classes, Icon, role } = toneConfig[tone];
   return (
-    <div role={role} className={cn("flex items-start gap-3 rounded-md p-4 text-sm ring-1 ring-inset", classes, className)}>
+    <div role={role} className={cn("flex items-start gap-3 rounded-lg p-4 text-sm ring-1 ring-inset", classes, className)}>
       <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
       <div className="min-w-0">
-        {title ? <p className="font-bold">{title}</p> : null}
+        {title ? <p className="font-semibold">{title}</p> : null}
         <div className={cn(title && "mt-0.5")}>{children}</div>
       </div>
     </div>

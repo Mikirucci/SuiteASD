@@ -46,19 +46,19 @@ export interface SectionHeadingProps {
 
 export function SectionHeading({ index, label, title, highlight, description, as: Heading = "h2", headingId, className }: SectionHeadingProps) {
   return (
-    <header className={cn("flex flex-col gap-3", className)}>
+    <header className={cn("flex flex-col gap-2", className)}>
       <div className="flex items-center gap-2.5">
         {index !== undefined ? (
           <span
             aria-hidden="true"
-            className="inline-flex size-7 items-center justify-center rounded-sm bg-primary text-xs font-bold text-white"
+            className="inline-flex size-7 items-center justify-center rounded-md bg-primary text-xs font-semibold text-white"
           >
             {String(index).padStart(2, "0")}
           </span>
         ) : null}
-        <p className="text-xs font-bold uppercase tracking-label text-primary-fg">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-label text-primary-fg">{label}</p>
       </div>
-      <Heading id={headingId} className="text-xl font-extrabold leading-tight tracking-title text-fg sm:text-2xl">
+      <Heading id={headingId} className={cn("font-semibold leading-tight tracking-title text-fg", Heading === "h1" ? "text-2xl" : "text-xl")}>
         {renderTitle(title, highlight)}
       </Heading>
       {description ? <p className="max-w-prose text-sm text-fg-muted sm:text-base">{description}</p> : null}

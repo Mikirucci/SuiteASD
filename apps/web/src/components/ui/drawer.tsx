@@ -36,7 +36,7 @@ export function DrawerContent({ title, description, side = "right", children, cl
         {...(description ? {} : { "aria-describedby": undefined })}
         className={cn("fixed z-modal flex flex-col bg-surface p-6 shadow-overlay", sideClasses[side], className)}
       >
-        <DialogPrimitive.Title className="pr-10 text-lg font-bold tracking-title text-fg">{title}</DialogPrimitive.Title>
+        <DialogPrimitive.Title className="pr-10 text-lg font-semibold tracking-title text-fg">{title}</DialogPrimitive.Title>
         {description ? (
           <DialogPrimitive.Description className="mt-1 text-sm text-fg-muted">{description}</DialogPrimitive.Description>
         ) : null}

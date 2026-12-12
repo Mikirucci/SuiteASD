@@ -68,7 +68,7 @@ describe("DocumentItem content", () => {
   it("puts the title first, the status next to it and the file quietly below", () => {
     renderItem({ heading: "Certificato medico · Agonistico 2026" });
     const item = screen.getByRole("listitem");
-    expect(within(item).getByText("Certificato medico · Agonistico 2026")).toHaveClass("font-bold");
+    expect(within(item).getByText("Certificato medico · Agonistico 2026")).toHaveClass("font-semibold");
     expect(within(item).getByText("In regola")).toBeInTheDocument();
     expect(within(item).getByText("certificato-conti.pdf · 240 KB").closest("p")).toHaveClass("text-xs");
   });

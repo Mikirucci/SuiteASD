@@ -35,7 +35,7 @@ export function NewRecordFiles({ files, onChange }: NewRecordFilesProps) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-sm font-bold text-fg">Allegati</span>
+          <span className="text-sm font-semibold text-fg">Allegati</span>
           <span id={noteId} className="text-xs text-fg-muted">
             Facoltativi: fatture, scontrini, foto. PDF, JPG o PNG, fino a 5 MB ciascuno.
           </span>
@@ -60,7 +60,7 @@ export function NewRecordFiles({ files, onChange }: NewRecordFilesProps) {
             <li key={`${file.name}-${index}`} className="flex items-center gap-3 px-3 py-2">
               <FileText aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
               <div className="min-w-0 flex-1">
-                <p className="break-words text-sm font-bold text-fg">{file.name}</p>
+                <p className="break-words text-sm font-semibold text-fg">{file.name}</p>
                 <p className="text-xs text-fg-muted">{formatFileSize(file.size)}</p>
               </div>
               <IconButton size="sm" aria-label={`Togli ${file.name}`} icon={<X />} onClick={() => onChange(files.filter((_, position) => position !== index))} />

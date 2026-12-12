@@ -53,7 +53,7 @@ export function PaymentsOverview() {
 
       <section aria-labelledby="plans-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="plans-heading" className="text-lg font-bold tracking-title text-fg">
+          <h2 id="plans-heading" className="text-lg font-semibold tracking-title text-fg">
             Piani
           </h2>
           {plans.items && plans.items.length > 0 ? newPlan : null}

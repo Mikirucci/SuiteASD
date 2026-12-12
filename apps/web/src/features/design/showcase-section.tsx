@@ -25,7 +25,7 @@ export function ShowcaseSection({ id, index, label, title, highlight, descriptio
 export function Specimen({ caption, children, className }: { caption: string; children: ReactNode; className?: string }) {
   return (
     <figure className="flex flex-col gap-3">
-      <figcaption className="text-xs font-bold uppercase tracking-label text-fg-muted">{caption}</figcaption>
+      <figcaption className="text-xs font-semibold uppercase tracking-label text-fg-muted">{caption}</figcaption>
       <div className={className}>{children}</div>
     </figure>
   );

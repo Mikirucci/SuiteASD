@@ -78,12 +78,12 @@ const SCALES: ReadonlyArray<{ title: string; swatches: readonly Swatch[] }> = [
 ];
 
 const TYPE_SCALE = [
-  { token: "text-2xl", size: "32 / 40", className: "text-2xl font-extrabold tracking-title", sample: "Tutti i tesserati, in ordine." },
-  { token: "text-xl", size: "24 / 32", className: "text-xl font-extrabold tracking-title", sample: "Scadenze sotto controllo." },
-  { token: "text-lg", size: "20 / 28", className: "text-lg font-bold tracking-title", sample: "Quote incassate, senza rincorrere." },
+  { token: "text-2xl", size: "32 / 40", className: "text-2xl font-semibold tracking-title", sample: "Tutti i tesserati, in ordine." },
+  { token: "text-xl", size: "24 / 32", className: "text-xl font-semibold tracking-title", sample: "Scadenze sotto controllo." },
+  { token: "text-lg", size: "20 / 28", className: "text-lg font-semibold tracking-title", sample: "Quote incassate, senza rincorrere." },
   { token: "text-base", size: "16 / 24", className: "text-base", sample: "Promemoria, pagamenti e ricevute gestiti dall'app." },
   { token: "text-sm", size: "14 / 20", className: "text-sm", sample: "Quota novembre, 60 euro, pagata il 3 novembre." },
-  { token: "text-xs", size: "12 / 16", className: "text-xs font-semibold", sample: "Aggiornato in automatico" },
+  { token: "text-xs", size: "12 / 16", className: "text-xs font-medium", sample: "Aggiornato in automatico" },
 ] as const;
 
 const SPACING = [
@@ -127,7 +127,7 @@ export function FoundationsSection() {
               {scale.swatches.map((swatch) => (
                 <li key={swatch.name} className="flex flex-col gap-1.5">
                   <span className={cn("h-12 rounded-md ring-1 ring-inset ring-ink-900/10", swatch.className)} />
-                  <span className="text-xs font-semibold text-fg-muted">{swatch.name}</span>
+                  <span className="text-xs font-medium text-fg-muted">{swatch.name}</span>
                 </li>
               ))}
             </ul>
@@ -139,7 +139,7 @@ export function FoundationsSection() {
         <Card className="flex flex-col gap-4">
           {TYPE_SCALE.map((row) => (
             <div key={row.token} className="grid items-baseline gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
-              <p className="text-xs font-semibold text-fg-muted">
+              <p className="text-xs font-medium text-fg-muted">
                 {row.token} ({row.size})
               </p>
               <p className={row.className}>{row.sample}</p>
@@ -152,7 +152,7 @@ export function FoundationsSection() {
         <Specimen caption="Spaziatura 4 / 8 / 12 / 16 / 24 / 32">
           <Card className="flex flex-col gap-3">
             {SPACING.map((step) => (
-              <div key={step.token} className="flex items-center gap-3 text-xs font-semibold text-fg-muted">
+              <div key={step.token} className="flex items-center gap-3 text-xs font-medium text-fg-muted">
                 <span className="w-16">
                   {step.token} ({step.px}px)
                 </span>
@@ -167,7 +167,7 @@ export function FoundationsSection() {
             {RADII.map((radius) => (
               <li key={radius.token} className="flex flex-col items-center gap-2 text-center">
                 <span className={cn("size-12 border-2 border-primary bg-primary-soft", radius.token)} />
-                <span className="text-xs font-semibold text-fg-muted">{radius.px}</span>
+                <span className="text-xs font-medium text-fg-muted">{radius.px}</span>
                 <span className="text-xs text-fg-subtle">{radius.use}</span>
               </li>
             ))}
@@ -179,7 +179,7 @@ export function FoundationsSection() {
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {SHADOWS.map((shadow) => (
             <li key={shadow.token} className={cn("rounded-lg bg-surface p-4", shadow.token)}>
-              <p className="text-sm font-bold">{shadow.token}</p>
+              <p className="text-sm font-semibold">{shadow.token}</p>
               <p className="mt-0.5 text-xs text-fg-muted">{shadow.use}</p>
             </li>
           ))}
@@ -192,7 +192,7 @@ export function FoundationsSection() {
           <Logo variant="mark" size={64} />
           <AppIcon size={40} />
           <AppIcon size={24} />
-          <p className="text-sm font-semibold text-fg">
+          <p className="text-sm font-medium text-fg">
             Ordine. Efficienza. <span className="text-primary-fg">Una sola app.</span>
           </p>
         </Card>

@@ -99,6 +99,6 @@ export const venuesConfig: ResourceConfig<Venue> = {
       </span>
     ),
     lines: [joinParts([venue.address, venue.city]), venue.capacity !== null ? `Capienza ${venue.capacity} persone` : null],
-    figure: venue.costCents !== null ? <span className="ml-auto text-base font-extrabold text-fg">{formatEuro(venue.costCents)}</span> : undefined,
+    figure: venue.costCents !== null ? <span className="ml-auto text-base font-semibold text-fg">{formatEuro(venue.costCents)}</span> : undefined,
   }),
 };

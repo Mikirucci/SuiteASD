@@ -34,7 +34,7 @@ export function Pagination({ page, totalPages, total, pageSize, onPageChange, la
           Precedente
         </Button>
         {/* On a narrow screen the position sits on its own line above the two buttons */}
-        <span className="order-first basis-full text-center text-sm font-semibold text-fg sm:order-none sm:basis-auto">
+        <span className="order-first basis-full text-center text-sm font-medium text-fg sm:order-none sm:basis-auto">
           Pagina {page} di {Math.max(totalPages, 1)}
         </span>
         <Button variant="secondary" size="sm" rightIcon={<ChevronRight />} disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>

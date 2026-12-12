@@ -21,7 +21,7 @@ export function CategoryCard({ group, href, kind }: CategoryCardProps) {
       <div className="flex items-start gap-3">
         <CategoryTile category={group.category} className="transition-transform duration-200 ease-soft group-hover:scale-110" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h3 className="min-w-0 break-words text-base font-bold tracking-title text-fg">
+          <h3 className="min-w-0 break-words text-base font-semibold tracking-title text-fg">
             <Link href={href} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none">
               {group.category}
             </Link>
@@ -32,7 +32,7 @@ export function CategoryCard({ group, href, kind }: CategoryCardProps) {
       <p className="text-sm text-fg-muted">{formatRange({ from: dayToDate(group.firstOn), to: dayToDate(group.lastOn) })}</p>
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
         <p className="flex flex-wrap items-baseline gap-x-3">
-          <span className={cn("text-base font-extrabold", kind === "INCOME" ? "text-success" : "text-fg")}>
+          <span className={cn("text-base font-semibold", kind === "INCOME" ? "text-success" : "text-fg")}>
             {kind === "INCOME" ? "+" : "−"} {formatEuro(group.totalCents)}
           </span>
           <span className="text-sm text-fg-muted">{kind === "INCOME" ? pluralize(group.count, "entrata", "entrate") : pluralize(group.count, "spesa", "spese")}</span>

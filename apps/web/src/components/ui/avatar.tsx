@@ -48,7 +48,7 @@ export function Avatar({ name, size = "md", tone, confirmed, highlighted, decora
       aria-label={decorative ? undefined : confirmed ? `${name}, presenza confermata` : name}
       aria-hidden={decorative || undefined}
       className={cn(
-        "relative inline-flex shrink-0 select-none items-center justify-center rounded-full font-bold text-white",
+        "relative inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold text-white",
         avatarToneClasses[tone ?? avatarToneOf(name)],
         sizeClasses[size],
         highlighted && "ring-4 ring-orange-200",
@@ -94,7 +94,7 @@ export function AvatarStack({ names, max = 4, size = "sm", label, className }: A
         <span
           aria-hidden="true"
           className={cn(
-            "inline-flex shrink-0 items-center justify-center rounded-full bg-ink-100 font-bold text-fg-muted ring-2 ring-surface",
+            "inline-flex shrink-0 items-center justify-center rounded-full bg-ink-100 font-semibold text-fg-muted ring-2 ring-surface",
             sizeClasses[size],
           )}
         >

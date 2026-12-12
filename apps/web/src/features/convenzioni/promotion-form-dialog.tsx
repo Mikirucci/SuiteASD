@@ -65,7 +65,7 @@ function TemplatePicker({ value, onChange }: { value: CardTemplate; onChange: (t
             aria-checked={selected}
             onClick={() => onChange(template.value)}
             className={cn(
-              "flex min-h-11 flex-col items-center gap-1 rounded-md p-1 text-xs font-semibold text-fg outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus",
+              "flex min-h-11 flex-col items-center gap-1 rounded-md p-1 text-xs font-medium text-fg outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus",
               selected && "bg-primary-soft",
             )}
           >
@@ -93,7 +93,7 @@ function AudienceFields({
 }) {
   return (
     <fieldset className="flex flex-col gap-1">
-      <legend className="text-sm font-bold text-fg">A chi è rivolta</legend>
+      <legend className="text-sm font-semibold text-fg">A chi è rivolta</legend>
       <p className="mb-1 text-sm text-fg-muted">
         Scegli i gruppi che la ricevono: possono essere combinati. Quando la pubblichi, chi la riceve ne è avvisato.
       </p>
@@ -120,7 +120,7 @@ function AudienceFields({
         />
       ))}
       {error ? (
-        <p role="alert" className="text-sm font-semibold text-danger">
+        <p role="alert" className="text-sm font-medium text-danger">
           {error}
         </p>
       ) : null}
@@ -209,7 +209,7 @@ function PromotionForm({ promotion, onClose, onBusyChange }: FormProps) {
       </div>
 
       <div className="flex flex-col gap-4 lg:sticky lg:top-0 lg:self-start">
-        <h3 className="text-sm font-bold text-fg">Anteprima</h3>
+        <h3 className="text-sm font-semibold text-fg">Anteprima</h3>
         <PromotionCard
           card={{
             title: title.trim() || "Titolo della convenzione",

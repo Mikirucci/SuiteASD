@@ -31,7 +31,7 @@ function InvitationRow({ invitation, now, onRevoke, onResend, resending }: Invit
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="break-words text-sm font-bold text-fg">{invitationTitle(invitation)}</p>
+          <p className="break-words text-sm font-semibold text-fg">{invitationTitle(invitation)}</p>
           <p className="break-words text-sm text-fg-muted">
             {ROLE_LABEL[invitation.role]} · {describeInvitationExpiry(invitation.expiresAt, now)}
           </p>

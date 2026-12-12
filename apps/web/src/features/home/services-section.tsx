@@ -27,8 +27,8 @@ const SERVICE_ICONS: Record<ServiceId, LucideIcon> = {
 function Figure({ value, caption, note }: { value: string; caption: string; note?: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-2xl font-extrabold tracking-title tabular-nums text-fg">{value}</p>
-      <p className="text-sm font-semibold text-fg">{caption}</p>
+      <p className="text-2xl font-semibold tracking-title tabular-nums text-fg">{value}</p>
+      <p className="text-sm font-medium text-fg">{caption}</p>
       {note ? <p className="break-words text-sm text-fg-muted">{note}</p> : null}
     </div>
   );
@@ -133,13 +133,13 @@ function ServiceRow({ service }: { service: ResolvedService }) {
   const { definition, main, links } = service;
   const Icon = SERVICE_ICONS[definition.id];
   return (
-    <li className="grid gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-8">
+    <li className="grid gap-6 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-8">
       <div className="flex items-start gap-4">
         <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-fg">
           <Icon className="size-6" />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="text-lg font-extrabold tracking-title text-fg">
+          <h3 className="text-lg font-semibold tracking-title text-fg">
             <Link href={main.href} className="rounded-xs hover:text-primary-fg">
               {definition.title}
             </Link>
@@ -153,7 +153,7 @@ function ServiceRow({ service }: { service: ResolvedService }) {
           <li key={link.id}>
             <Link
               href={link.href}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-primary-fg transition-colors duration-150 hover:bg-primary-soft"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary-fg transition-colors duration-150 hover:bg-primary-soft"
             >
               <link.icon aria-hidden="true" className="size-4 shrink-0" />
               {link.label}
@@ -172,7 +172,7 @@ export function ServicesSection() {
   if (services.length === 0) return null;
   return (
     <section aria-labelledby="home-services" className="flex flex-col gap-4">
-      <h2 id="home-services" className="text-lg font-extrabold tracking-title text-fg">
+      <h2 id="home-services" className="text-lg font-semibold tracking-title text-fg">
         I tuoi servizi
       </h2>
       <Card padding="none">

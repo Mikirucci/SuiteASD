@@ -34,7 +34,7 @@ export function EmailVerificationBanner() {
     <section aria-label="Verifica la tua email" className="mb-6 flex flex-col gap-3 rounded-md bg-warning-soft p-4 text-sm text-fg ring-1 ring-inset ring-warning-line sm:flex-row sm:items-center">
       <MailWarning aria-hidden="true" className="size-5 shrink-0 text-warning" />
       <p className="min-w-0 flex-1">
-        <strong className="font-bold">Verifica la tua email.</strong> Ti abbiamo scritto un link per confermare l&apos;indirizzo: finché non lo apri non
+        <strong className="font-semibold">Verifica la tua email.</strong> Ti abbiamo scritto un link per confermare l&apos;indirizzo: finché non lo apri non
         puoi invitare persone né pubblicare comunicazioni.
       </p>
       <Button variant="secondary" size="sm" loading={sending} onClick={() => void resend()}>

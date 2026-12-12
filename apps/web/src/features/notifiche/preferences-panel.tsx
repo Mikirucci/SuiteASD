@@ -52,7 +52,7 @@ export function PreferencesPanel() {
   return (
     <section aria-labelledby="preferenze-titolo" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="preferenze-titolo" className="text-lg font-bold tracking-title text-fg">
+        <h2 id="preferenze-titolo" className="text-lg font-semibold tracking-title text-fg">
           Dove ricevere gli avvisi
         </h2>
         <p className="max-w-prose text-sm text-fg-muted">
@@ -79,7 +79,7 @@ export function PreferencesPanel() {
             return (
               <li key={type} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-fg">{info.label}</p>
+                  <p className="text-sm font-semibold text-fg">{info.label}</p>
                   <p className="text-sm text-fg-muted">{info.description}</p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-x-6">

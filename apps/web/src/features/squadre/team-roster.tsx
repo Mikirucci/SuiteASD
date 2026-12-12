@@ -58,7 +58,7 @@ function columnsFor(teamId: string, fees: TeamUnpaidFees | null): DataTableColum
         <span className="flex flex-wrap items-center gap-2 md:flex-nowrap">
           <Link
             href={`/tesserati/${member.id}`}
-            className="inline-flex items-center gap-3 rounded-sm font-bold text-fg underline-offset-4 hover:underline"
+            className="inline-flex items-center gap-3 rounded-sm font-semibold text-fg underline-offset-4 hover:underline"
           >
             <Avatar name={fullNameOf(member)} size="sm" decorative />
             {fullNameOf(member)}
@@ -149,7 +149,7 @@ export function TeamRoster({ team, showFees, canAddMembers }: TeamRosterProps) {
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <h2 id={headingId} className="text-lg font-bold tracking-title text-fg">
+        <h2 id={headingId} className="text-lg font-semibold tracking-title text-fg">
           Rosa
         </h2>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

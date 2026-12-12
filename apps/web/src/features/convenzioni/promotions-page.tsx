@@ -86,7 +86,7 @@ function PromotionItem({
       />
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="min-w-0 truncate text-base font-bold tracking-title text-fg">{promotion.title}</h2>
+          <h2 className="min-w-0 truncate text-base font-semibold tracking-title text-fg">{promotion.title}</h2>
           <Badge variant={STATUS_VARIANTS[promotion.status]}>{STATUS_LABELS[promotion.status]}</Badge>
         </div>
         <p className="text-sm text-fg-muted">

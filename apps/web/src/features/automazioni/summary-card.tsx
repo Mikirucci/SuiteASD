@@ -18,10 +18,10 @@ export function SummaryCard({ summary }: { summary: AutomationDashboard["summary
         </ProgressRing>
       </div>
       <div className="min-w-0">
-        <h2 id="automations-summary-title" className="text-lg font-bold tracking-title text-fg">
+        <h2 id="automations-summary-title" className="text-lg font-semibold tracking-title text-fg">
           Attività gestite dall&apos;app
         </h2>
-        <p className="mt-1 text-sm font-semibold text-fg">
+        <p className="mt-1 text-sm font-medium text-fg">
           {summary.active} su {summary.total} attive · {summary.percentage}%
         </p>
         <p className="mt-1 text-sm text-fg-muted">{describeProgress(summary)}</p>

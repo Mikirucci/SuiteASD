@@ -13,7 +13,7 @@ import { TwoFactorSection } from "./two-factor-section";
 function Fact({ label, children }: { label: string; children: string | null }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-xs font-bold uppercase tracking-label text-fg-muted">{label}</dt>
+      <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">{label}</dt>
       <dd className="text-sm text-fg">{children ?? "Non indicato"}</dd>
     </div>
   );
@@ -25,13 +25,13 @@ export function AccountCard() {
   if (!me) return null;
   return (
     <Card as="section" aria-labelledby="account-title" className="flex flex-col gap-4">
-      <h2 id="account-title" className="text-lg font-bold tracking-title text-fg">
+      <h2 id="account-title" className="text-lg font-semibold tracking-title text-fg">
         Il tuo account
       </h2>
       <dl className="grid gap-4 sm:grid-cols-2">
         <Fact label="Nome">{`${me.user.firstName} ${me.user.lastName}`}</Fact>
         <div className="flex flex-col gap-0.5">
-          <dt className="text-xs font-bold uppercase tracking-label text-fg-muted">Email di accesso</dt>
+          <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">Email di accesso</dt>
           <dd className="flex flex-wrap items-center gap-2 text-sm text-fg">
             <span className="break-all">{me.user.email}</span>
             {me.user.emailVerified ? (

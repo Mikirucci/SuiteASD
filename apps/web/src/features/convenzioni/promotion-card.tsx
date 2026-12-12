@@ -46,7 +46,7 @@ export function PromotionCard({ card, logoUrl, className }: PromotionCardProps) 
 
       <header className="relative flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white text-sm font-extrabold text-ink-950">
+          <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white text-sm font-semibold text-ink-950">
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- a small logo from the API, not a page image to optimise
               <img src={logoUrl} alt="" className="size-full object-contain" />
@@ -55,34 +55,34 @@ export function PromotionCard({ card, logoUrl, className }: PromotionCardProps) 
             )}
           </span>
           <div className="min-w-0">
-            <p className="line-clamp-2 text-sm font-extrabold uppercase leading-tight tracking-title">{card.societyName}</p>
-            <p className="text-xs font-semibold uppercase tracking-label">Convenzione</p>
+            <p className="line-clamp-2 text-sm font-semibold uppercase leading-tight tracking-title">{card.societyName}</p>
+            <p className="text-xs font-medium uppercase tracking-label">Convenzione</p>
           </div>
         </div>
         {card.badge ? (
-          <span className="shrink-0 rounded-full border border-current px-3 py-1 text-xs font-extrabold">{card.badge}</span>
+          <span className="shrink-0 rounded-full border border-current px-3 py-1 text-xs font-semibold">{card.badge}</span>
         ) : null}
       </header>
 
       <div className="relative min-w-0">
         {card.partnerLabel || card.city ? (
-          <p className="text-xs font-semibold uppercase tracking-label">
+          <p className="text-xs font-medium uppercase tracking-label">
             {[card.partnerLabel, card.city].filter((part) => part).join(" · ")}
           </p>
         ) : null}
-        <p className="line-clamp-2 text-lg font-extrabold leading-tight tracking-title sm:text-xl">{card.partnerName}</p>
-        <p className="line-clamp-2 text-sm font-semibold">{card.title}</p>
+        <p className="line-clamp-2 text-lg font-semibold leading-tight tracking-title sm:text-xl">{card.partnerName}</p>
+        <p className="line-clamp-2 text-sm font-medium">{card.title}</p>
       </div>
 
       <footer className="relative flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-label">Intestatario</p>
-          <p className="truncate text-base font-extrabold uppercase">{card.holderName}</p>
-          {card.representedBy ? <p className="truncate text-xs font-semibold">Genitore: {card.representedBy}</p> : null}
+          <p className="text-xs font-medium uppercase tracking-label">Intestatario</p>
+          <p className="truncate text-base font-semibold uppercase">{card.holderName}</p>
+          {card.representedBy ? <p className="truncate text-xs font-medium">Genitore: {card.representedBy}</p> : null}
         </div>
         <div className="shrink-0 text-right">
-          <p className="text-xs font-semibold uppercase tracking-label">Valida fino al</p>
-          <p className="text-base font-extrabold">{formatDay(card.validTo)}</p>
+          <p className="text-xs font-medium uppercase tracking-label">Valida fino al</p>
+          <p className="text-base font-semibold">{formatDay(card.validTo)}</p>
         </div>
       </footer>
     </article>

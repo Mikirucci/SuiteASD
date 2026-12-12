@@ -24,7 +24,7 @@ export function DataExport() {
   if (!allowed) return null;
   return (
     <div className="flex flex-col gap-2 border-t border-line pt-4">
-      <h3 className="text-base font-bold text-fg">I tuoi dati</h3>
+      <h3 className="text-base font-semibold text-fg">I tuoi dati</h3>
       <p className="text-sm text-fg-muted">
         Scarica una copia di tutto quello che la società conserva su di te e sui figli collegati: anagrafica, documenti,
         quote, convocazioni, presenze, pagelle pubblicate e notifiche. I file dei documenti non sono inclusi.

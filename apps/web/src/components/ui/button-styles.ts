@@ -7,11 +7,11 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary:
     "bg-primary text-white shadow-brand hover:bg-primary-hover active:bg-primary-active disabled:bg-surface-muted disabled:text-fg-subtle disabled:shadow-none",
   secondary:
-    "border border-line bg-surface text-fg shadow-soft hover:bg-ink-50 active:bg-ink-100 disabled:bg-surface-muted disabled:text-fg-subtle disabled:shadow-none",
+    "bg-surface text-fg shadow-soft hover:bg-surface-muted active:bg-ink-200 disabled:bg-surface-muted disabled:text-fg-subtle disabled:shadow-none",
   soft: "bg-primary-soft text-brand-700 hover:bg-brand-100 active:bg-brand-200 disabled:bg-surface-muted disabled:text-fg-subtle",
   ghost: "text-fg-muted hover:bg-ink-100 hover:text-fg active:bg-ink-200 disabled:text-fg-subtle",
   danger:
-    "bg-danger-solid text-white hover:bg-danger active:bg-red-700 disabled:bg-surface-muted disabled:text-fg-subtle",
+    "bg-danger-solid text-white hover:bg-danger-hover active:bg-danger-hover disabled:bg-surface-muted disabled:text-fg-subtle",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -27,9 +27,9 @@ export const iconOnlySizeClasses: Record<ButtonSize, string> = {
 };
 
 const baseClasses =
-  "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-md font-semibold " +
-  "transition-[background-color,color,transform,box-shadow] duration-150 ease-soft " +
-  "active:translate-y-px disabled:cursor-not-allowed disabled:translate-y-0 aria-busy:cursor-progress [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-full font-medium " +
+  "transition-[background-color,color,transform,box-shadow] duration-200 ease-soft " +
+  "active:scale-[0.98] disabled:cursor-not-allowed disabled:translate-y-0 aria-busy:cursor-progress [&_svg]:size-4 [&_svg]:shrink-0";
 
 /** Class list of a button: reuse it for links that must look like buttons (see ButtonLink). */
 export function buttonClasses({

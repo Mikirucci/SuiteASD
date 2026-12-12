@@ -20,7 +20,7 @@ const YEARS_SHOWN = 12;
 
 const cellClasses = (selected: boolean, current: boolean) =>
   cn(
-    "touch-target h-11 rounded-md text-sm font-semibold capitalize transition-colors duration-150 ease-soft",
+    "touch-target h-11 rounded-md text-sm font-medium capitalize transition-colors duration-150 ease-soft",
     selected ? "bg-primary text-white shadow-brand hover:bg-primary-hover" : "text-fg hover:bg-ink-100",
     current && !selected && "ring-1 ring-inset ring-brand-500",
   );
@@ -34,7 +34,7 @@ function MonthGrid({ range, onPick }: { range: DayRange; onPick: (range: DayRang
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <IconButton aria-label="Anno precedente" icon={<ChevronLeft />} onClick={() => setYear(year - 1)} />
-        <p aria-live="polite" className="text-sm font-bold text-fg">
+        <p aria-live="polite" className="text-sm font-semibold text-fg">
           {year}
         </p>
         <IconButton aria-label="Anno successivo" icon={<ChevronRight />} onClick={() => setYear(year + 1)} />
@@ -71,7 +71,7 @@ function YearGrid({ range, onPick }: { range: DayRange; onPick: (range: DayRange
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <IconButton aria-label="Anni precedenti" icon={<ChevronLeft />} onClick={() => setFirst(first - YEARS_SHOWN)} />
-        <p aria-live="polite" className="text-sm font-bold text-fg">
+        <p aria-live="polite" className="text-sm font-semibold text-fg">
           {first} – {first + YEARS_SHOWN - 1}
         </p>
         <IconButton aria-label="Anni successivi" icon={<ChevronRight />} onClick={() => setFirst(first + YEARS_SHOWN)} />
@@ -127,7 +127,7 @@ export function PeriodBar({ period }: { period: Period }) {
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="touch-target flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-surface px-4 text-sm font-bold text-fg sm:min-w-52 sm:flex-none sm:px-5 sm:text-base shadow-soft ring-1 ring-inset ring-line transition-[background-color,box-shadow] duration-150 ease-soft hover:bg-ink-50 hover:shadow-raised"
+              className="touch-target flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-fg sm:min-w-52 sm:flex-none sm:px-5 sm:text-base shadow-soft ring-1 ring-inset ring-line transition-[background-color,box-shadow] duration-150 ease-soft hover:bg-ink-50 hover:shadow-raised"
             >
               <CalendarDays aria-hidden="true" className="size-5 shrink-0 text-brand-700" />
               <span aria-live="polite" className="truncate">

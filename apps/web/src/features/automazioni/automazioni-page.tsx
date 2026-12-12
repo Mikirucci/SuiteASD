@@ -60,7 +60,7 @@ export function AutomazioniPage() {
             <div className="flex flex-col gap-6">
               <SummaryCard summary={dashboard.data.summary} />
               <section className="flex flex-col gap-3">
-                <h2 id="automations-checklist-title" className="text-lg font-bold tracking-title text-fg">
+                <h2 id="automations-checklist-title" className="text-lg font-semibold tracking-title text-fg">
                   Checklist delle attività
                 </h2>
                 <ul aria-labelledby="automations-checklist-title" className="flex flex-col gap-2">
