@@ -1,48 +1,62 @@
-# Registro dei trattamenti (art. 30 GDPR) — modello precompilato
+# Registro dei trattamenti (art. 30 GDPR)
 
-> **BOZZA.** Compilato sull'analisi del codice del 22/11/2026 (vedi `docs/GDPR.md` §2). Non è un parere legale. I campi `[...]` li completa la società o il gestore. Il registro deve essere **in forma scritta, anche elettronica**, aggiornato e mostrato al Garante su richiesta. Le associazioni che trattano dati particolari sono tra i soggetti obbligati (art. 30(5) e FAQ del Garante dell'8 ottobre 2018: <https://www.garanteprivacy.it/it/registro-delle-attivita-di-trattamento>).
+**Versione 1.0 — 12 dicembre 2026.** Il registro è in forma scritta ed elettronica, aggiornato e a disposizione del Garante. Le associazioni che trattano dati particolari rientrano nell'obbligo (art. 30(5); FAQ del Garante dell'8 ottobre 2018). Tempi: [politica di conservazione](politica-conservazione.md).
 
-## Parte 1 — Registro del TITOLARE (società sportiva) — art. 30(1)
+## Parte 1 — Registro del TITOLARE (modello per la società sportiva) — art. 30(1)
 
-**Titolare:** [società], [sede], [contatti]. **Contitolare:** nessuno. **DPO:** [non designato / nome]. **Responsabile:** [gestore SuiteASD] (nomina art. 28 del `[data]`, versione `[x]`).
+**Titolare:** {{SOCIETA_NOME}}, {{SOCIETA_SEDE}}, {{SOCIETA_EMAIL_PRIVACY}}. **Contitolare:** nessuno. **DPO:** {{SOCIETA_DPO}}. **Responsabile:** {{GESTORE_NOME}} (accordo art. 28, versione {{VERSIONE}}).
 
-Termini di cancellazione e basi giuridiche sono **proposte** (da confermare, vedi `decisioni-aperte.md`).
-
-| # | Trattamento | Finalità | Categorie di interessati | Categorie di dati | Destinatari | Extra-UE | Conservazione | Misure di sicurezza |
+| # | Trattamento | Finalità | Interessati | Dati | Destinatari | Extra-UE | Conservazione | Misure |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | Anagrafica dei tesserati e delle squadre | Gestione del rapporto associativo, tesseramento | Atleti (anche minori) | Nome, cognome, data/luogo di nascita, sesso, CF, email, telefono, indirizzo, ruolo in campo, taglia divisa, stato, note | Segreteria, admin, allenatori/staff (sola lettura); gestore e sub-responsabili; federazione/ente per tesseramento | No | Durata del rapporto + [2 anni] | Accesso per ruolo, HTTPS, backup cifrati, isolamento per società |
-| T2 | Account e accessi | Autenticare e proteggere l'accesso | Utenti (tutti i ruoli) | Email, hash password, nome, telefono, ultimo accesso, sessioni (user-agent), dispositivi per notifiche | Gestore e sub-responsabili | No (Resend per email, vedi T9) | Rapporto; sessioni scadute: +7 giorni | Hash password, token ruotati/revocati, rate limit |
-| T3 | Genitori/tutori dei minori | Rapporto con la famiglia; responsabilità genitoriale | Genitori, tutori | Nome, contatti, rapporto, collegamento al minore | Come T1 | No | Finché il minore è tesserato | Come T1 |
-| T4 | **Certificati medico-sportivi** | Verifica idoneità e scadenza | Atleti, anche minori | **Dato sulla salute**: tipo, data rilascio e scadenza, file | Admin/segreteria (file); allenatori/staff (elenco/stato) `[da ridurre]`; interessato/genitore | No | Scadenza + [1 stagione] | Download limitato, backup cifrati, `[cifratura a riposo e registro accessi: da fare]` |
-| T5 | Quote, pagamenti e ricevute | Contabilità, solleciti | Atleti, genitori/pagatori | Importo, scadenza, pagata il, metodo, nome/email del pagatore, riferimento, n. ricevuta | Segreteria/admin; consulente fiscale `[se applicabile]` | No | **10 anni** | Come T1 |
-| T6 | Contabilità e sponsor | Prima nota, sponsorizzazioni | Referenti sponsor, fornitori | Nome referente, email, telefono, importi, contratti, allegati | Admin, consulente fiscale | No | 10 anni | Come T1 |
-| T7 | Presenze e convocazioni | Organizzare allenamenti e gare | Atleti | Presenza, note, risposta, motivo del rifiuto (testo libero) | Allenatori, staff, admin | No | [stagione + 1] | Come T1; testo libero da non usare per salute |
-| T8 | Valutazioni e statistiche | Crescita sportiva e formazioni | Atleti, minori | Voto 1–10, note, statistiche per partita | Allenatori, admin | No | [stagione + 1], poi aggregazione | Come T1 |
-| T9 | Notifiche ed email di servizio | Informare di scadenze, convocazioni, inviti, solleciti | Utenti | Titolo/testo della notifica, stato, preferenze, canale, esito di invio | Gestore, **Resend** (email) | **USA** (DPF/SCC) | 30–90 giorni | TLS, DPA con il fornitore |
-| T10 | Bacheca/annunci | Comunicazioni della società | Atleti, genitori, staff | Testo, autore, squadra | Utenti della società | No | [1 anno] | Accesso per ruolo |
-| T11 | Arbitri e designazioni | Gestire le gare e i compensi | Arbitri | Nome, email, telefono, qualifica, compenso, allegati | Admin, segreteria | No | 10 anni per compensi; anagrafica [2 anni] | Come T1 |
-| T12 | Logistica (sedi, divise, trasferte) | Organizzazione | Atleti (taglia), partner | Taglia, trasferte, indirizzi | Admin, staff | No | [stagione + 1] | Come T1 |
-| T13 | Convenzioni (promozioni) | Vantaggi per i tesserati | Partner (persone fisiche), tesserati | Nome partner, condizioni, logo | Tesserati della società | No | Validità + 1 anno | Come T1 |
-| T14 | Log tecnici e sicurezza | Sicurezza e prevenzione abusi | Visitatori, utenti | IP, user-agent, URL (log del proxy); IP nei contatori del rate limit (RAM) | Gestore | No | Log [30 giorni]; contatori: finestra breve | Accesso ristretto al VPS |
-| T15 | Copie di sicurezza | Continuità del servizio | Tutti | Tutte le categorie (cifrate con restic) | **Backblaze B2** (sub-responsabile) | **Società USA, dati in UE** (DPA/SCC/DPF) | 7 giornalieri, 4 settimanali, 6 mensili | Cifratura restic, chiave fuori dal VPS, controllo integrità |
-| T16 | Consensi e richieste degli interessati *(da introdurre)* | Dimostrare consensi, gestire diritti | Utenti | Tipo, versione, data, richieste e esiti | Admin | No | 5 anni | Come T1 |
+| T1 | Anagrafica dei tesserati e delle squadre | Rapporto associativo, tesseramento | Atleti (anche minori) | Nome, cognome, data e luogo di nascita, sesso, CF, email, telefono, indirizzo, ruolo, taglia, stato, note | Segreteria, amministratori; allenatori e staff (sola lettura); gestore e sub-responsabili; federazione o ente per il tesseramento | No | Rapporto + 2 anni, poi solo nome, cognome, stagioni | Accesso per ruolo, HTTPS, copie cifrate, isolamento per società |
+| T2 | Account e accessi | Autenticare e proteggere | Utenti di ogni ruolo | Email, hash della password, nome, telefono, ultimo accesso, sessioni (browser), dispositivi, verifica in due passaggi | Gestore, sub-responsabili | No | Rapporto; sessioni +30 giorni | Hash, token ruotati e revocati, limite ai tentativi, due passaggi per amministratori e segreteria |
+| T3 | Genitori e tutori | Rapporto con la famiglia; responsabilità genitoriale | Genitori, tutori, pagatori | Nome, contatti, rapporto, collegamento al minore, dichiarazione registrata | Come T1 | No | Come T1 | Come T1 |
+| T4 | **Certificati medico-sportivi** | Verifica dell'idoneità e scadenza | Atleti, anche minori | **Salute (art. 9):** tipo, rilascio, scadenza; file solo se scelto dalla società | Segreteria e amministratori (file); famiglia; allenatori e staff (solo stato) | No | Esito come T1; file scadenza + 1 stagione | File visibili solo a chi gestisce i documenti, registro degli accessi (6 mesi), disco cifrato |
+| T5 | Quote, pagamenti, ricevute | Contabilità, solleciti | Atleti, genitori, pagatori | Importo, scadenza, pagata il, metodo, nome ed email del pagatore, riferimento, numero ricevuta | Segreteria, amministratori; consulente fiscale | No | 10 anni (pagatore ridotto all'essenziale) | Come T1 |
+| T6 | Contabilità e sponsor | Prima nota, sponsorizzazioni | Referenti di sponsor, fornitori | Nome del referente, email, telefono, importi, contratti | Amministratori, consulente fiscale | No | 10 anni; contatti 2 anni dopo | Come T1 |
+| T7 | Presenze e convocazioni | Organizzare allenamenti e gare | Atleti | Presenza, note, risposta, motivo (scelte) | Allenatori, staff, amministratori | No | Stagione + 1, poi aggregati | Come T1; campi liberi ridotti |
+| T8 | Valutazioni e statistiche | Crescita sportiva, formazioni | Atleti, minori | Voto, note, statistiche | Allenatori, amministratori, famiglia | No | Stagione + 1, poi aggregati | Come T1 |
+| T9 | Notifiche ed email di servizio | Informare di scadenze, convocazioni, inviti, solleciti | Utenti | Testo, stato, preferenze, canale, esito di invio | Gestore, **Resend** (email) | **USA** (DPF, clausole standard); invio da regione UE | 90 giorni | TLS, accordo art. 28 con il fornitore |
+| T10 | Bacheca e annunci | Comunicazioni della società | Atleti, genitori, staff | Testo, autore, squadra | Utenti della società | No | 1 anno | Accesso per ruolo |
+| T11 | Arbitri e designazioni | Gare e compensi | Arbitri | Nome, email, telefono, qualifica, compenso, allegati | Amministratori, segreteria | No | Anagrafica 2 anni; compensi 10 anni | Come T1 |
+| T12 | Logistica (sedi, divise, trasferte) | Organizzazione | Atleti, partner | Taglia, trasferte, indirizzi | Amministratori, staff | No | Stagione + 1 | Come T1 |
+| T13 | Convenzioni | Vantaggi per i tesserati | Partner (persone fisiche), tesserati | Nome del partner, condizioni, logo | Tesserati della società | No | Validità + 1 anno | Come T1 |
+| T14 | Autorizzazioni dei genitori per trasferte e attività | Responsabilità e sicurezza dei minori | Minori, genitori | Autorizzazione, data, versione, eventuali esigenze indicate | Amministratori, staff responsabile | No | Stagione + 1 | Come T1 |
+| T15 | Consensi, accettazioni e richieste degli interessati | Dimostrare consensi, gestire diritti | Utenti | Tipo, versione, data, utente, richieste, esiti | Amministratori | No | 5 anni | Come T1 |
 
-## Parte 2 — Registro del RESPONSABILE (gestore SuiteASD) — art. 30(2)
+**Federazioni ed enti di promozione sportiva** ricevono i dati per il tesseramento come **titolari autonomi**: la società li indica nell'informativa.
 
-**Responsabile:** [ragione sociale o nome], [sede], [contatti]; **DPO:** [non designato / nome].
+## Parte 2 — Registro del RESPONSABILE (gestore) — art. 30(2)
+
+**Responsabile:** {{GESTORE_NOME}}, {{GESTORE_SEDE}}, {{GESTORE_EMAIL_PRIVACY}}. **DPO:** nessuno (vedi sotto).
 
 | Elemento | Contenuto |
 | --- | --- |
-| Titolari per conto dei quali si tratta | Elenco delle società clienti (da tenere aggiornato: `identity.societies`) `[estrarre periodicamente]` |
-| Categorie di trattamenti | Hosting e conservazione; consultazione/aggiornamento tramite il Servizio; invio di notifiche/email; copie di sicurezza; cancellazione/restituzione (le categorie T1–T16 sopra) |
-| Trasferimenti extra-UE | Resend (USA, DPF/SCC); Backblaze (società USA; dati in UE, SCC/DPF) |
-| Misure di sicurezza (art. 32) | HTTPS/HSTS e intestazioni di sicurezza; isolamento per società (`society_id`); permessi per ruolo; hash delle password; token di rinnovo ruotati e revocabili; rate limit; backup giornalieri cifrati con controllo; segreti fuori dal repository; `[cifratura a riposo, registro accessi, 2FA admin: da attuare]` |
-| Sub-responsabili | Aruba (hosting), Resend (email), Backblaze (backup) — elenco pubblico |
-| Violazioni | Registro in `procedura-data-breach.md` |
+| Titolari per conto dei quali si tratta | Le società clienti (elenco estratto dalla piattaforma e tenuto aggiornato) |
+| Categorie di trattamenti | Conservazione e hosting; consultazione e aggiornamento tramite il Servizio; invio di notifiche ed email; copie di sicurezza; cancellazione e restituzione (T1-T15) |
+| Trasferimenti extra-UE | Resend, Inc. (USA) per l'invio delle email, con DPF e clausole contrattuali standard. Nessun altro |
+| Misure di sicurezza (art. 32) | Vedi la [policy di sicurezza](policy-sicurezza-accessi.md) e l'Allegato A dell'accordo |
+| Sub-responsabili | Aruba S.p.A. (server e copie di sicurezza); Resend, Inc. (email); elenco pubblico in /sub-responsabili |
+| Violazioni | [Procedura di violazione dei dati](procedura-data-breach.md) con registro |
 
-## Parte 3 — Registro del gestore come TITOLARE autonomo (dati degli amministratori e fatturazione)
+## Parte 3 — Registro del gestore come TITOLARE autonomo
 
 | Trattamento | Finalità | Dati | Base | Conservazione |
 | --- | --- | --- | --- | --- |
-| Contratto di servizio e fatturazione | Erogare e fatturare il Servizio | Nome e contatti del legale rappresentante/admin, dati fiscali della società | 6(1)(b), 6(1)(c) | 10 anni |
-| Supporto e sicurezza del servizio | Assistere gli utenti, indagare incidenti | Email, log tecnici | 6(1)(f) | [12 mesi] |
+| Contratto e fatturazione | Fornire e fatturare il Servizio | Nome e contatti dell'amministratore e del legale rappresentante, dati fiscali della società | 6(1)(b), 6(1)(c) | 10 anni |
+| Account degli amministratori | Gestire l'accesso e l'assistenza | Nome, email, telefono, ruolo | 6(1)(b) | Contratto + 2 anni |
+| Novità del prodotto agli amministratori | Informare clienti di un servizio analogo | Email | 6(1)(f); art. 130(4) Codice privacy | Fino alla disiscrizione |
+| Sicurezza del servizio | Registri, limite ai tentativi, difesa da abusi | IP, browser, orari | 6(1)(f) | Registri 6 mesi; log del web 30 giorni; sessioni 30 giorni |
+| Prove di accettazione | Dimostrare accettazioni di termini e accordo | Versione, data e ora, utente, IP | 6(1)(f) | Contratto + 5 anni |
+| Corrispondenza e assistenza | Rispondere a richieste | Messaggio e contatti | 6(1)(b), 6(1)(f) | 2 anni |
+
+## Parte 4 — Perché non c'è un DPO
+
+Il gestore **non nomina un responsabile della protezione dei dati** (decisione D6, art. 37 GDPR). Motivi:
+
+1. Non è un'autorità o un organismo pubblico.
+2. Le sue attività principali non consistono in trattamenti che richiedono un **monitoraggio regolare e sistematico degli interessati su larga scala**: SuiteASD non osserva né traccia le persone, ma tiene schede che la società aggiorna.
+3. Non tratta **su larga scala** categorie particolari di dati: i dati sulla salute sono limitati a tipo, rilascio e scadenza del certificato, con il file facoltativo scelto dalla società; per volumi e numero di persone (Linee guida WP243: numero di interessati, volume, durata, estensione geografica) il trattamento è di piccola scala.
+4. Tratta quei dati **per conto delle società**, che ne sono titolari.
+
+**Riesame:** la valutazione si rifà ogni anno e **subito** se il servizio supera circa 10.000 interessati, se si introducono foto o video, se si trattano più dati sanitari o se un'autorità lo richiede. Se un consulente legale giudicasse necessario un DPO, si nomina un DPO esterno senza modifiche al prodotto. Contatto per ogni tema privacy: **{{GESTORE_EMAIL_PRIVACY}}**.
