@@ -1,6 +1,10 @@
 # Piano unico GDPR di SuiteASD
 
-> Unisce le due ricerche del 22/11/2026: **[R1]** `docs/GDPR.md` (ricerca del team sul codice e sulle fonti) e **[R2]** «Documento di conformità privacy — SuiteASD» v1.0 (ricerca del titolare del progetto). Non è un parere legale: ogni testo che finisce davanti a un utente va validato da un avvocato o da un DPO prima dell'uso con dati reali.
+> **Aggiornamento del 12/12/2026:** i testi legali (P-1…P-6, P-8) e i documenti del §5 sono **scritti nella versione 1.0** e pronti da pubblicare (cartella `pubblicazione/`); le decisioni D1-D10 sono applicate. Segnaposto del gestore: `PLACEHOLDER.md`.
+>
+> **I testi non sostituiscono un parere legale:** un avvocato può sempre rivederli; in tal caso si aumenta la versione.
+>
+> Unisce le due ricerche del 22/11/2026: **[R1]** `docs/GDPR.md` (ricerca del team sul codice e sulle fonti) e **[R2]** «Documento di conformità privacy — SuiteASD» v1.0 (ricerca del titolare del progetto). 
 >
 > Come si usa: la **§2** elenca le decisioni (ognuna dice cosa sblocca). Le **pagine** di Termini, Privacy e consensi (§3) si scrivono **solo dopo** le decisioni da cui dipendono. Il **lavoro sul prodotto** (§4) è diviso in ciò che si può fare subito e ciò che aspetta le decisioni.
 
@@ -75,7 +79,7 @@ Ogni decisione dice **chi** decide (U = titolare del progetto, L = legale o DPO,
 
 ### 2.1 Decisioni prese (29/11/2026)
 
-Prese dal titolare del progetto; quelle segnate L restano da confermare con il legale prima di pubblicare le pagine. Le bozze P-1…P-6 (versione `1.0/1.1-bozza` del 29/11) le applicano già; P-7 non serve (D8), P-8 si scrive con l'iscrizione dei minori.
+Prese dal titolare del progetto; quelle segnate L restano da confermare con il legale prima di pubblicare le pagine. I testi versione 1.0 del 12/12/2026 le applicano tutte; P-7 non serve (D8); P-8 è scritto.
 
 | # | Decisione | Note |
 | --- | --- | --- |
@@ -93,18 +97,20 @@ Prese dal titolare del progetto; quelle segnate L restano da confermare con il l
 
 ## 3. Pagine e testi che derivano dalle decisioni
 
+**Stato al 12/12/2026: P-1…P-6 e P-8 sono scritti (versione 1.0) in `docs/gdpr/` e in `docs/gdpr/pubblicazione/`; P-7 non serve. Resta da fare solo il collegamento nel prodotto (A9, B1…B3).**
+
 Ogni pagina è **pubblica**, ha una **versione** e una **data**, e ogni versione resta consultabile. Le accettazioni salvano la versione accettata (A9). Si scrivono in italiano semplice, partendo dalle bozze in `docs/gdpr/`.
 
 | # | Pagina | Indirizzo | Dipende da | Dove compare nell'app | Si accetta? |
 | --- | --- | --- | --- | --- | --- |
-| P-1 | **Termini di servizio** (contratto tra gestore e società). Bozza: `termini-di-servizio.md` | `/termini` | D1, D2, D10 | Registrazione della società, piè di pagina | Sì, alla registrazione |
-| P-2 | **Accordo di trattamento art. 28** (bozza: `nomina-responsabile-dpa.md`) | `/accordo-trattamento` | D1, D2, D5, D7, D10 | Registrazione della società, impostazioni della società | Sì, alla registrazione e a ogni nuova versione |
-| P-3 | **Informativa privacy** della società verso i suoi interessati, a moduli per categoria (genitori, atleti maggiorenni, atleti minori in versione breve, staff e allenatori, arbitri e collaboratori, sponsor e partner). Bozza: `informativa-privacy.md` | `/privacy` (con sezioni) | D1, D3, D4, D5, D6, D7 | Iscrizione con codice, accettazione dell'invito, area personale, piè di pagina | Presa visione registrata (non un consenso) |
-| P-4 | **Sub-responsabili** (elenco pubblico e come si viene avvisati dei cambi). Bozza: `sub-responsabili.md` | `/sub-responsabili` | D1, D7 | Piè di pagina, accordo art. 28 | No |
-| P-5 | **Privacy policy del gestore** (visitatori del sito, account amministratore, fatturazione, sicurezza). Bozza: `privacy-gestore.md` | `/privacy-gestore` | D1, D5, D6 | Piè di pagina, registrazione | Presa visione |
-| P-6 | **Cookie e archiviazione nel browser** (bozza: `cookie.md`): oggi solo il token di sessione in `localStorage` (finalità, durata 30 giorni, come cancellarlo con l'uscita) | `/cookie` | D1 | Piè di pagina | No (strumento tecnico) |
+| P-1 | **Termini di servizio** (contratto tra gestore e società). **Scritto**: `termini-di-servizio.md` v1.0 | `/termini` | D1, D2, D10 | Registrazione della società, piè di pagina | Sì, alla registrazione |
+| P-2 | **Accordo di trattamento art. 28** (**scritto**: `nomina-responsabile-dpa.md` v1.0) | `/accordo-trattamento` | D1, D2, D5, D7, D10 | Registrazione della società, impostazioni della società | Sì, alla registrazione e a ogni nuova versione |
+| P-3 | **Informativa privacy** della società verso i suoi interessati, a moduli per categoria (genitori, atleti maggiorenni, atleti minori in versione breve, staff e allenatori, arbitri e collaboratori, sponsor e partner). **Scritto**: `informativa-privacy.md` v1.0 (testi delle schermate in `testi-schermate.md`) | `/privacy` (con sezioni) | D1, D3, D4, D5, D6, D7 | Iscrizione con codice, accettazione dell'invito, area personale, piè di pagina | Presa visione registrata (non un consenso) |
+| P-4 | **Sub-responsabili** (elenco pubblico e come si viene avvisati dei cambi). **Scritto**: `sub-responsabili.md` v1.0 | `/sub-responsabili` | D1, D7 | Piè di pagina, accordo art. 28 | No |
+| P-5 | **Privacy policy del gestore** (visitatori del sito, account amministratore, fatturazione, sicurezza). **Scritto**: `privacy-gestore.md` v1.0 | `/privacy-gestore` | D1, D5, D6 | Piè di pagina, registrazione | Presa visione |
+| P-6 | **Cookie e archiviazione nel browser** (**scritto**: `cookie.md` v1.0): oggi solo il token di sessione in `localStorage` (finalità, durata 30 giorni, come cancellarlo con l'uscita) | `/cookie` | D1 | Piè di pagina | No (strumento tecnico) |
 | P-7 | Modello di **autorizzazione foto e video** | modulo nell'area personale | D3, D8 | Solo quando si introducono le foto | Sì, consenso granulare e revocabile |
-| P-8 | Modello di **autorizzazione per trasferte e attività dei minori** | modulo nell'area personale | D3 | Iscrizione o prima trasferta | Sì, dal genitore |
+| P-8 | Modello di **autorizzazione per trasferte e attività dei minori** (**scritto**: `autorizzazione-trasferte-minori.md` v1.0) | modulo nell'area personale | D3 | Iscrizione o prima trasferta | Sì, dal genitore |
 
 ## 4. Lavoro sul prodotto
 
@@ -136,19 +142,21 @@ Ogni pagina è **pubblica**, ha una **versione** e una **data**, e ogni versione
 
 ## 5. Fuori dal software (documenti e contratti)
 
-| Documento | Stato | Chi |
+Stato al 12/12/2026. **Chiuso** = testo o documento scritto in `docs/gdpr/`; **da fare** = attività operativa che nessun testo può sostituire.
+
+| Documento | Stato | File |
 | --- | --- | --- |
-| Accordo art. 28 con ogni società (P-2) | Bozza in `docs/gdpr/nomina-responsabile-dpa.md` | L |
-| DPA con Aruba, Resend, Backblaze; verifica trasferimenti | Da fare | U, L |
-| Registro dei trattamenti del gestore (come responsabile) e modello per le società (come titolari) | Bozza in `docs/gdpr/registro-trattamenti.md` | U, L |
-| DPIA | Da fare | L, U |
-| Procedura data breach | Bozza in `docs/gdpr/procedura-data-breach.md`: manca il contatto reperibile (D1) | U |
-| Politica di conservazione e cancellazione | Da scrivere dopo D5 | U |
-| Procedura per le richieste degli interessati | Da scrivere (D10) | U |
-| Policy di sicurezza e gestione accessi, SLA e continuità | Da scrivere | U |
-| Pen test e gestione delle vulnerabilità | Prima del lancio pubblico | U |
-| Valutazione NIS2 e Cyber Resilience Act | P2 | L |
-| Verifica delle fonti `[DA VERIFICARE]` di R1 (soglia 14 anni, D.M. certificati, D.Lgs. 36/2021, art. 22 DPR 600/1973, provvedimento sulle foto dei minori, provvedimento 2022 sull'idoneità) | Da fare | L |
+| Accordo art. 28 con ogni società (P-2) | **Chiuso** v1.0 | `nomina-responsabile-dpa.md` |
+| DPA con Aruba e Resend; verifica trasferimenti | **Da fare** (azione del gestore: accettare i DPA nei pannelli dei fornitori e salvare la copia; la verifica annuale è nella policy) | `sub-responsabili.md` |
+| Registro dei trattamenti (titolare, responsabile, gestore) con motivazione «nessun DPO» (D6) | **Chiuso** v1.0 | `registro-trattamenti.md` |
+| DPIA | **Chiusa** v1.0; riesame 12/12/2027 | `dpia.md` |
+| Procedura data breach | **Chiusa** v1.0 (reperibile e casella con segnaposto) | `procedura-data-breach.md` |
+| Politica di conservazione e cancellazione | **Chiusa** v1.0 | `politica-conservazione.md` |
+| Procedura per le richieste degli interessati | **Chiusa** v1.0 | `procedura-diritti-interessati.md` |
+| Policy di sicurezza e gestione accessi, SLA e continuità | **Chiusa** v1.0 | `policy-sicurezza-accessi.md` |
+| Pen test e gestione delle vulnerabilità | Regole scritte nella policy; **la prova di intrusione va eseguita prima del lancio pubblico** | `policy-sicurezza-accessi.md` §4 |
+| Valutazione NIS2 e Cyber Resilience Act | **Chiusa** (non applicabili oggi, riesame annuale) | `policy-sicurezza-accessi.md` §6 |
+| Verifica delle fonti `[DA VERIFICARE]` di R1 | **Chiusa nei testi** con formulazioni prudenti: soglia dei 14 anni non necessaria (iscrizione sempre del genitore), art. 9(2)(d) per il certificato, cookie come strumento tecnico, niente foto. Un parere legale può solo cambiare le basi giuridiche, non il prodotto | `informativa-privacy.md` |
 
 ## 6. Ordine di lavoro
 
