@@ -1,24 +1,26 @@
-# Sub-responsabili del trattamento (P-4)
+# Sub-responsabili del trattamento
 
-> **BOZZA DA FAR VALIDARE.** Versione `1.0-bozza`, 29/11/2026. Decisioni applicate: D1, D7. Pagina pubblica
-> `/sub-responsabili`, richiamata dall'accordo di trattamento (P-2, §6).
+**Versione 1.0 — 12 dicembre 2026**
 
-Per offrire SuiteASD il Gestore (Michele Rucci, [casella dedicata]) usa questi fornitori. Ciascuno tratta i dati solo per
-il servizio indicato, con un contratto che gli impone gli stessi obblighi di protezione dell'accordo di trattamento.
+Per offrire SuiteASD il gestore (**{{GESTORE_NOME}}**, **{{GESTORE_EMAIL_PRIVACY}}**) si avvale di fornitori che trattano dati personali per suo conto e, a cascata, per conto delle società clienti. Ciascuno li tratta solo per il servizio indicato, con un contratto scritto che gli impone gli stessi obblighi di protezione dell'[Accordo di trattamento](/accordo-trattamento) (art. 28(4) GDPR).
 
-| Fornitore | Cosa fa | Dove sono i dati | Garanzie |
+| Fornitore | Che cosa fa | Dove sono i dati | Garanzie |
 | --- | --- | --- | --- |
-| **Aruba S.p.A.** (Italia) | Server su cui gira la piattaforma e **copie di sicurezza cifrate**, in un data center diverso da quello del server | Italia | Accordo di trattamento art. 28 di Aruba `[verificare la versione accettata]` |
-| **Resend, Inc.** (USA) | Invio delle email di servizio (inviti, accessi, convocazioni, scadenze, ricevute) | Invio dalla regione dell'Unione europea `[verificare la regione configurata]`; la società ha sede negli USA | Accordo di trattamento (DPA) di Resend; trasferimento verso gli USA coperto dall'EU-US Data Privacy Framework `[verificare la certificazione attiva]` e da clausole contrattuali standard |
+| **Aruba S.p.A.** (Italia) | Server su cui funziona la piattaforma e **copie di sicurezza cifrate**, conservate in un data center diverso da quello del server | Italia | Accordo di trattamento dei dati (art. 28 GDPR) di Aruba, accettato dal gestore; la società è soggetta al diritto italiano |
+| **Resend, Inc.** (Stati Uniti) | Invio delle email di servizio (inviti, accessi, convocazioni, scadenze, ricevute) | Invio dalla **regione dell'Unione europea**; la società ha sede negli USA, quindi un accesso dagli USA non si può escludere | Accordo di trattamento (DPA) di Resend; trasferimento verso gli USA coperto dall'**EU-US Data Privacy Framework** e da **clausole contrattuali standard** |
+
+**Cosa ricevono.** Aruba conserva tutti i dati della piattaforma in forma cifrata nelle copie di sicurezza. Resend riceve solo ciò che serve a recapitare un'email: indirizzo del destinatario, oggetto e testo del messaggio. Nessun fornitore usa i dati per scopi propri o pubblicitari.
+
+**Verifica periodica.** Il gestore controlla almeno una volta l'anno che i contratti siano in vigore, che i dati restino nelle regioni indicate e che il Data Privacy Framework valga ancora per Resend. Se una garanzia viene meno, il gestore cambia fornitore o attiva un'altra garanzia prima di continuare i trasferimenti, e avvisa le società.
 
 ## Come si viene avvisati dei cambi
 
-Ogni aggiunta o sostituzione di un fornitore è annunciata qui e agli amministratori delle società, nell'app e per email,
-almeno **30 giorni** prima. Entro quel termine la società può opporsi per motivi legittimi; se non si trova un'alternativa
-può recedere senza costi (accordo di trattamento, §6).
+Ogni aggiunta o sostituzione di un fornitore è annunciata in questa pagina e agli amministratori delle società, nell'app e per email, almeno **30 giorni** prima. Entro quel termine la società può **opporsi per motivi legittimi**; se non si trova un'alternativa può recedere senza costi (Accordo di trattamento, punto 6).
+
+Per domande: **{{GESTORE_EMAIL_PRIVACY}}**.
 
 ## Storico
 
 | Versione | Data | Cambio |
 | --- | --- | --- |
-| 1.0 | `[data di pubblicazione]` | Prima pubblicazione |
+| 1.0 | 12 dicembre 2026 | Prima pubblicazione: Aruba (server e copie di sicurezza), Resend (email) |
