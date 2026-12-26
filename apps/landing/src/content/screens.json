@@ -1,0 +1,78 @@
+{
+  "hero-calendario": {
+    "width": 1952,
+    "height": 1380
+  },
+  "scadenze-riepilogo": {
+    "width": 1952,
+    "height": 1104
+  },
+  "classifica": {
+    "width": 1952,
+    "height": 832
+  },
+  "automazioni": {
+    "width": 1952,
+    "height": 1000
+  },
+  "tesserati": {
+    "width": 1952,
+    "height": 1040
+  },
+  "home-admin": {
+    "width": 1952,
+    "height": 900
+  },
+  "phone-convocazione": {
+    "width": 780,
+    "height": 1688
+  },
+  "phone-home": {
+    "width": 780,
+    "height": 1688
+  },
+  "phone-iscrizione": {
+    "width": 780,
+    "height": 1688
+  },
+  "laptop-home": {
+    "width": 1952,
+    "height": 1220
+  },
+  "laptop-persone": {
+    "width": 1952,
+    "height": 1220
+  },
+  "laptop-calendario": {
+    "width": 1952,
+    "height": 1220
+  },
+  "laptop-soldi": {
+    "width": 1952,
+    "height": 1220
+  },
+  "laptop-campionato": {
+    "width": 1952,
+    "height": 1220
+  },
+  "laptop-societa": {
+    "width": 1952,
+    "height": 1220
+  },
+  "laptop-automazioni": {
+    "width": 1952,
+    "height": 1220
+  },
+  "phone-pagamenti": {
+    "width": 780,
+    "height": 1688
+  },
+  "phone-classifica": {
+    "width": 780,
+    "height": 1688
+  },
+  "registrazione": {
+    "width": 1000,
+    "height": 1760
+  }
+}

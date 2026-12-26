@@ -9,6 +9,11 @@
     {
       "name": "suiteasd-api",
       "directory": "apps/api"
+    },
+    {
+      "name": "suiteasd-landing",
+      "directory": "apps/landing",
+      "framework": "nextjs"
     }
   ]
 }

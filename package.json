@@ -6,12 +6,15 @@
     "dev": "npm-run-all --parallel dev:api dev:web",
     "dev:api": "npm run dev -w apps/api",
     "dev:web": "npm run dev -w apps/web",
+    "dev:landing": "npm run dev -w apps/landing",
     "build": "npm run build -w apps/api && npm run build -w apps/web",
-    "test": "npm run test -w apps/api && npm run test -w apps/web",
+    "build:landing": "npm run build -w apps/landing",
+    "test": "npm run test -w apps/api && npm run test -w apps/web && npm run test -w apps/landing",
     "test:e2e": "npm run test:e2e -w apps/web",
     "test:e2e:real": "npm run test:e2e:real -w apps/web",
-    "lint": "npm run lint -w apps/api && npm run lint -w apps/web",
-    "typecheck": "npm run typecheck -w apps/api && npm run typecheck -w apps/web"
+    "test:e2e:landing": "npm run test:e2e -w apps/landing",
+    "lint": "npm run lint -w apps/api && npm run lint -w apps/web && npm run lint -w apps/landing",
+    "typecheck": "npm run typecheck -w apps/api && npm run typecheck -w apps/web && npm run typecheck -w apps/landing"
   },
   "devDependencies": { "npm-run-all": "^4.1.5" },
   "overrides": { "deepmerge-ts": "^8.0.2" }

@@ -1,0 +1,102 @@
+/*
+ * The marketing site shares the palette, radii and shadows of the platform (imported, never copied, so the two cannot
+ * drift apart). One light theme for every page: the product is the only thing that has to catch the eye.
+ *
+ * Shape rule: everything you press is a pill (rounded-full), every container is rounded-xl, every photograph of the
+ * platform inside a container is rounded-lg.
+ */
+@import "../../../web/src/app/globals.css";
+
+/* Display sizes: headlines of the site go above the 32px top of the product scale (12 / 14 / 16 / 20 / 24 / 32) */
+@theme {
+  --text-3xl: 2.5rem;
+  --text-3xl--line-height: 2.75rem;
+  --text-4xl: 3.5rem;
+  --text-4xl--line-height: 3.75rem;
+  --text-5xl: 4rem;
+  --text-5xl--line-height: 4.25rem;
+
+  --animate-rise-in: rise-in 800ms var(--ease-soft) both;
+  --animate-panel-in: panel-in 450ms var(--ease-soft) both;
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  /* White page, light grey bands: the platform's canvas has glows and a dot grid, a shop window stays clean */
+  body {
+    background-color: var(--color-surface);
+    background-image: none;
+  }
+}
+
+/* Blocks fade in as they enter the screen. Only where the browser can tie an animation to scrolling, and never
+   for visitors who asked for less motion: everywhere else the blocks are simply there. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise-in,
+  .animate-panel-in {
+    animation: none;
+  }
+}
+
+/* Native <details> used by the FAQ: no default marker, our own chevron rotates */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The hero screen is cut by the edge of the first screen: it fades out instead of ending on a hard line */
+.fade-bottom {
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+}
+
+/* A wash of brand blue behind the hero, strongest at the top centre */
+.hero-wash {
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, var(--color-brand-100) 0%, transparent 70%);
+}
