@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, type LucideIcon, CalendarCheck, CalendarClock, UserPlus, Wallet } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui";
 import { formatDayTitle, formatTime } from "@/features/calendario/format";
@@ -14,8 +14,7 @@ type TodoTone = "danger" | "warning" | "brand";
 interface TodoItem {
   id: string;
   tone: TodoTone;
-  icon: LucideIcon;
-  /** Text of the count tile: "3", or "100+" when the list was cut. */
+  /** Text of the count: "3", or "100+" when the list was cut. */
   count: string;
   label: string;
   detail: string;
@@ -29,9 +28,9 @@ type TodoSlot =
   | { id: string; status: "item"; item: TodoItem };
 
 const TONE_CLASSES: Record<TodoTone, string> = {
-  danger: "bg-danger-soft text-danger",
-  warning: "bg-warning-soft text-warning",
-  brand: "bg-primary-soft text-brand-700",
+  danger: "text-danger",
+  warning: "text-warning",
+  brand: "text-primary-fg",
 };
 
 /**
@@ -59,7 +58,6 @@ function useTodoSlots(access: HomeAccess): TodoSlot[] {
         item: {
           id: "enrolments",
           tone: "brand",
-          icon: UserPlus,
           count: `${unread.length}${more}`,
           label: unread.length === 1 && !more ? "Nuova iscrizione da leggere" : "Nuove iscrizioni da leggere",
           detail: unread.length === 1 ? latest.body : `L'ultima: ${latest.body}`,
@@ -81,7 +79,6 @@ function useTodoSlots(access: HomeAccess): TodoSlot[] {
         item: {
           id: "documents",
           tone: "danger",
-          icon: CalendarClock,
           count: String(missing),
           label: missing === 1 ? "Documento mancante o scaduto" : "Documenti mancanti o scaduti",
           detail: "Vedi chi deve ancora consegnarli o rinnovarli.",
@@ -103,7 +100,6 @@ function useTodoSlots(access: HomeAccess): TodoSlot[] {
         item: {
           id: "fees",
           tone: "danger",
-          icon: Wallet,
           count: String(overdue),
           label: overdue === 1 ? "Quota scaduta" : "Quote scadute",
           detail: `Valgono ${formatEuro(fees.data?.scadutoCents ?? 0)} in tutto.`,
@@ -127,7 +123,6 @@ function useTodoSlots(access: HomeAccess): TodoSlot[] {
         item: {
           id: "convocations",
           tone: "warning",
-          icon: CalendarCheck,
           count: String(pending),
           label: pending === 1 ? "Convocato senza risposta" : "Convocati senza risposta",
           detail: `Prossima partita: ${match.title}, ${formatDayTitle(when)} alle ${formatTime(match.startsAt)}.`,
@@ -141,26 +136,18 @@ function useTodoSlots(access: HomeAccess): TodoSlot[] {
 }
 
 function TodoRow({ item }: { item: TodoItem }) {
-  const Icon = item.icon;
   return (
     <li>
       <Link
         href={item.href}
         className="group flex min-h-16 items-center gap-4 px-4 py-3 transition-colors duration-150 hover:bg-surface-muted"
       >
-        <span
-          className={cn("flex size-12 shrink-0 flex-col items-center justify-center rounded-md text-lg font-semibold tabular-nums", TONE_CLASSES[item.tone])}
-        >
-          {item.count}
-        </span>
+        <span className={cn("w-10 shrink-0 text-center text-2xl font-semibold tracking-title tabular-nums", TONE_CLASSES[item.tone])}>{item.count}</span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex items-center gap-2 text-base font-semibold text-fg">
-            <Icon aria-hidden="true" className="size-4 shrink-0 text-fg-muted" />
-            {item.label}
-          </span>
+          <span className="text-sm font-semibold text-fg">{item.label}</span>
           <span className="break-words text-sm text-fg-muted">{item.detail}</span>
         </span>
-        <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-fg-subtle transition-transform duration-150 group-hover:translate-x-0.5" />
+        <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-fg-subtle transition-transform duration-150 group-hover:translate-x-0.5" />
       </Link>
     </li>
   );
@@ -169,7 +156,7 @@ function TodoRow({ item }: { item: TodoItem }) {
 function TodoSkeletonRow() {
   return (
     <li className="flex min-h-16 items-center gap-4 px-4 py-3">
-      <Skeleton className="size-12 shrink-0 rounded-md" />
+      <Skeleton className="size-8 shrink-0 rounded-md" />
       <div className="flex flex-1 flex-col gap-2">
         <Skeleton className="h-4 w-1/2" />
         <Skeleton className="h-3.5 w-3/4" />
@@ -197,11 +184,11 @@ export function TodoSection({ access }: { access: HomeAccess }) {
       <div className="overflow-hidden rounded-lg bg-surface shadow-soft">
         {settled ? (
           <div className="flex items-start gap-4 px-4 py-4">
-            <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-md bg-success-soft text-success">
+            <span aria-hidden="true" className="flex w-10 shrink-0 justify-center text-success">
               <Check className="size-6" />
             </span>
             <div className="flex min-w-0 flex-col gap-0.5">
-              <p className="text-base font-semibold text-fg">Tutto in ordine</p>
+              <p className="text-sm font-semibold text-fg">Tutto in ordine</p>
               <p className="text-sm text-fg-muted">{`${clear.join(", ").replace(/^./, (letter) => letter.toLocaleUpperCase("it-IT"))}.`}</p>
             </div>
           </div>

@@ -162,7 +162,8 @@ test.describe("calendario, allenatore", () => {
   test("downloads the calendar as an iCal file", async ({ page }) => {
     await openAs(page, "/calendario", coach);
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Esporta in iCal" }).click();
+    await page.getByRole("button", { name: "Altre azioni" }).click();
+    await page.getByRole("menuitem", { name: "Esporta in iCal" }).click();
     expect((await download).suggestedFilename()).toBe("calendario.ics");
     await expect(page.getByText("Calendario esportato")).toBeVisible();
   });

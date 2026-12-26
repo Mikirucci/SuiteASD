@@ -1,53 +1,17 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  AlertTriangle,
-  Bell,
-  BellRing,
-  CalendarClock,
-  Check,
-  ClipboardList,
-  Clock,
-  FileCheck,
-  FileUp,
-  Handshake,
-  Lock,
-  PauseCircle,
-  Play,
-  Receipt,
-  RefreshCw,
-  ScrollText,
-  Send,
-  SlidersHorizontal,
-  Trophy,
-  Wallet,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { AlertTriangle, Check, Clock, PauseCircle, Play, RefreshCw, ScrollText, SlidersHorizontal } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { AutoChip, Button, Chip, Switch, useToast, type ChipTone } from "@/components/ui";
+import { AutoChip, Chip, DropdownMenuItem, RowLayout, RowMenu, Switch, useToast, type ChipTone } from "@/components/ui";
 import { useApiMutation } from "@/lib/api";
 import { configFieldsOf, summarizeConfig } from "./config";
 import { describeAutomationError, describeResult, describeTrigger, formatDateTime, STATE_LABELS } from "./format";
 import type { Automation, AutomationPatch, AutomationRun, AutomationState } from "./types";
 
-const ICONS: Record<string, LucideIcon> = {
-  "fee-reminders": Wallet,
-  "certificate-reminders": FileCheck,
-  "convocation-dispatch": Send,
-  standings: Trophy,
-  receipts: Receipt,
-  "notifications-dispatch": Bell,
-  "missing-documents": FileUp,
-  "admin-alerts": BellRing,
-  "admin-digest": ClipboardList,
-  "sponsor-expiry": Handshake,
-};
-
 const STATE_CHIPS: Record<AutomationState, { tone: ChipTone; icon: ReactNode }> = {
-  COMPLETED: { tone: "success", icon: <Check strokeWidth={3} /> },
-  WAITING: { tone: "brand", icon: <Clock /> },
+  COMPLETED: { tone: "neutral", icon: <Check strokeWidth={3} /> },
+  WAITING: { tone: "neutral", icon: <Clock /> },
   RUNNING: { tone: "brand", icon: <RefreshCw /> },
   FAILED: { tone: "danger", icon: <AlertTriangle /> },
   DISABLED: { tone: "neutral", icon: <PauseCircle /> },
@@ -64,7 +28,6 @@ export interface AutomationRowProps {
 export function AutomationRow({ automation, canWrite, onConfigure, onShowRuns }: AutomationRowProps) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const Icon = ICONS[automation.key] ?? Zap;
   const stateChip = STATE_CHIPS[automation.state];
   const trigger = describeTrigger(automation);
   const settings = summarizeConfig(automation.key, automation.config);
@@ -109,54 +72,14 @@ export function AutomationRow({ automation, canWrite, onConfigure, onShowRuns }:
   const enabled = requestedEnabled ?? automation.enabled;
   const showSwitch = canWrite && automation.toggleable;
 
+  const canRun = canWrite && automation.runnable && automation.enabled;
+  const facts = [trigger, ...settings].filter((fact): fact is string => fact !== null);
+
   return (
-    <div className="flex flex-col gap-4 p-4 sm:p-6">
-      <div className="flex items-start gap-3">
-        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-fg">
-          <Icon className="size-5" />
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h3 className="text-base font-semibold tracking-title text-fg">{automation.name}</h3>
-            <div className="flex flex-wrap items-center gap-2">
-              {automation.enabled ? <AutoChip /> : null}
-              <Chip tone={stateChip.tone} icon={stateChip.icon}>
-                {STATE_LABELS[automation.state]}
-              </Chip>
-            </div>
-          </div>
-          <p className="text-sm text-fg-muted">{automation.description}</p>
-        </div>
-      </div>
-
-      <dl className="flex flex-col gap-1 text-sm text-fg-muted">
-        {trigger ? (
-          <div className="flex items-start gap-2">
-            <dt className="sr-only">Quando parte</dt>
-            <CalendarClock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            <dd>{trigger}</dd>
-          </div>
-        ) : null}
-        {automation.lastRunAt ? (
-          <div className="flex items-start gap-2">
-            <dt className="sr-only">Ultima esecuzione</dt>
-            <Clock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            <dd>
-              Ultima esecuzione: <time dateTime={automation.lastRunAt}>{formatDateTime(automation.lastRunAt)}</time>
-            </dd>
-          </div>
-        ) : null}
-        {settings.map((line) => (
-          <div key={line} className="flex items-start gap-2">
-            <dt className="sr-only">Impostazione</dt>
-            <SlidersHorizontal aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            <dd>{line}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        {showSwitch ? (
+    <RowLayout
+      className="sm:items-start"
+      trailing={
+        showSwitch ? (
           <Switch
             label="Attiva"
             aria-label={`Attiva ${automation.name}`}
@@ -168,27 +91,49 @@ export function AutomationRow({ automation, canWrite, onConfigure, onShowRuns }:
             }}
           />
         ) : !automation.toggleable ? (
-          <p className="inline-flex min-h-11 items-center gap-2 text-sm text-fg-muted">
-            <Lock aria-hidden="true" className="size-4" />
-            Sempre attiva
-          </p>
-        ) : null}
-        <div className="flex flex-wrap gap-2">
+          <p className="inline-flex min-h-11 items-center text-sm text-fg-muted">Sempre attiva</p>
+        ) : null
+      }
+      end={
+        <RowMenu name={automation.name} loading={runNow.isPending}>
+          {canRun ? (
+            <DropdownMenuItem icon={<Play />} onSelect={() => runNow.mutate()}>
+              Esegui ora
+            </DropdownMenuItem>
+          ) : null}
           {canWrite && configurable ? (
-            <Button variant="secondary" leftIcon={<SlidersHorizontal />} onClick={() => onConfigure(automation)}>
-              Impostazioni<span className="sr-only">: {automation.name}</span>
-            </Button>
+            <DropdownMenuItem icon={<SlidersHorizontal />} onSelect={() => onConfigure(automation)}>
+              Impostazioni
+            </DropdownMenuItem>
           ) : null}
-          {canWrite && automation.runnable && automation.enabled ? (
-            <Button variant="soft" leftIcon={<Play />} loading={runNow.isPending} onClick={() => runNow.mutate()}>
-              Esegui ora<span className="sr-only">: {automation.name}</span>
-            </Button>
-          ) : null}
-          <Button variant="ghost" leftIcon={<ScrollText />} onClick={() => onShowRuns(automation)}>
-            Registro<span className="sr-only">: {automation.name}</span>
-          </Button>
+          <DropdownMenuItem icon={<ScrollText />} onSelect={() => onShowRuns(automation)}>
+            Registro
+          </DropdownMenuItem>
+        </RowMenu>
+      }
+    >
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h3 className="text-sm font-semibold text-fg">{automation.name}</h3>
+          {automation.enabled ? <AutoChip /> : null}
         </div>
+        <p className="text-sm text-fg-muted">{automation.description}</p>
+        <ul aria-label="Come funziona" className="flex flex-wrap gap-x-4 text-sm text-fg-muted">
+          {facts.map((fact) => (
+            <li key={fact}>{fact}</li>
+          ))}
+        </ul>
+        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-muted">
+          <Chip tone={stateChip.tone} icon={stateChip.icon}>
+            {STATE_LABELS[automation.state]}
+          </Chip>
+          {automation.lastRunAt ? (
+            <span>
+              Ultima esecuzione: <time dateTime={automation.lastRunAt}>{formatDateTime(automation.lastRunAt)}</time>
+            </span>
+          ) : null}
+        </p>
       </div>
-    </div>
+    </RowLayout>
   );
 }

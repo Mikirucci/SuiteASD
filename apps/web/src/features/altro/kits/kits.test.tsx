@@ -38,18 +38,18 @@ describe("KitsOverview", () => {
     expect(screen.getByRole("status", { name: "Caricamento delle divise" })).toBeInTheDocument();
 
     const report = await screen.findByRole("region", { name: "Rendiconto delle divise" });
-    expect(within(report).getByText("Capi").parentElement?.parentElement).toHaveTextContent("16");
-    expect(within(report).getByText("Assegnati").parentElement?.parentElement).toHaveTextContent("10");
-    expect(within(report).getByText("In magazzino").parentElement?.parentElement).toHaveTextContent("6");
-    expect(within(report).getByText("Costo").parentElement?.parentElement).toHaveTextContent(/€\s300/);
+    expect(within(report).getByText("Capi").parentElement).toHaveTextContent("16");
+    expect(within(report).getByText("Assegnati").parentElement).toHaveTextContent("10");
+    expect(within(report).getByText("In magazzino").parentElement).toHaveTextContent("6");
+    expect(within(report).getByText("Costo").parentElement).toHaveTextContent(/€\s300/);
 
     const cards = within(screen.getByRole("list", { name: "Capi" })).getAllByRole("listitem");
     expect(cards).toHaveLength(2);
     const [maglia, tuta] = cards as [HTMLElement, HTMLElement];
     expect(within(maglia).getByRole("link", { name: "Maglia gara" })).toHaveAttribute("href", "/altro/divise/Maglia%20gara");
     expect(maglia).toHaveTextContent(/12 capi · costo €\s300/);
-    expect(within(maglia).getByText("capi assegnati").previousElementSibling).toHaveTextContent("9");
-    expect(within(maglia).getByText("capi in magazzino").previousElementSibling).toHaveTextContent("3");
+    expect(within(maglia).getByText("9 assegnati")).toBeInTheDocument();
+    expect(within(maglia).getByText("3 in magazzino")).toBeInTheDocument();
     expect(tuta).not.toHaveTextContent("costo");
     await expectNoA11yViolations(container);
   });
@@ -109,8 +109,8 @@ describe("KitGroupPage", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Maglia gara" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Tutte le divise" })).toHaveAttribute("href", "/altro/divise");
     const report = await screen.findByRole("region", { name: "Rendiconto del capo" });
-    expect(within(report).getByText("Assegnati").parentElement?.parentElement).toHaveTextContent("9");
-    expect(within(report).getByText("In magazzino").parentElement?.parentElement).toHaveTextContent("3");
+    expect(within(report).getByText("Assegnati").parentElement).toHaveTextContent("9");
+    expect(within(report).getByText("In magazzino").parentElement).toHaveTextContent("3");
 
     const pieces = await screen.findByRole("list", { name: "Divise" });
     expect(within(pieces).getByText("Maglia gara · S · n. 7")).toBeInTheDocument();
@@ -146,7 +146,7 @@ describe("KitGroupPage", () => {
     stubApi(groupRoutes({ "GET /kits/groups": () => json(200, { data: [] }), "GET /kits": () => json(200, page([])) }));
     renderWithProviders(<KitGroupPage item="Tuta" />);
     const report = await screen.findByRole("region", { name: "Rendiconto del capo" });
-    expect(within(report).getByText("Capi").parentElement?.parentElement).toHaveTextContent("0");
+    expect(within(report).getByText("Capi").parentElement).toHaveTextContent("0");
     expect(await screen.findByRole("heading", { name: "Nessun capo in magazzino" })).toBeInTheDocument();
   });
 });

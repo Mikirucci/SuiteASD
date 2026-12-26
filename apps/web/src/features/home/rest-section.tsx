@@ -3,8 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Chip, ProgressBar } from "@/components/ui";
-import { useAuth } from "@/features/auth/auth-provider";
+import { Chip } from "@/components/ui";
 import type { AutomationDashboard } from "@/features/automazioni/types";
 import type { Standings } from "@/features/classifiche/types";
 import { useCompetitionScope } from "@/features/classifiche/use-competition-scope";
@@ -12,10 +11,10 @@ import { TYPE_INFO } from "@/features/notifiche/catalog";
 import type { AppNotification } from "@/features/notifiche/types";
 import { useUnreadCount } from "@/hooks/use-unread-count";
 import { useApiQuery } from "@/lib/api";
+import { cn } from "@/lib/cn";
 import { pluralize } from "@/lib/format";
 import { BlockError, LinesSkeleton } from "./block-states";
 import { useHomeAccess } from "./home-queries";
-import { resolveOtherSections, type OtherSection } from "./services";
 
 const SHOWN = 3;
 
@@ -135,71 +134,29 @@ function AutomationsBlock() {
       ) : automations.error ? (
         <BlockError what="le automazioni" onRetry={() => void automations.refetch()} />
       ) : summary ? (
-        <>
-          <p className="text-sm text-fg-muted">
-            {summary.active} su {summary.total} attività gestite in automatico dall&apos;app.
-          </p>
-          <ProgressBar
-            label="Attività gestite dall'app"
-            value={summary.active}
-            max={Math.max(summary.total, 1)}
-            tone="brand"
-            valueText={`${summary.active} su ${summary.total} attive`}
-          />
-        </>
+        <p className="text-sm text-fg-muted">
+          {summary.active} su {summary.total} attività gestite in automatico dall&apos;app.
+        </p>
       ) : null}
     </QuietBlock>
   );
 }
 
-function OtherSections({ sections }: { sections: readonly OtherSection[] }) {
-  return (
-    <nav aria-label="Altre sezioni" className="flex flex-col gap-3 rounded-lg bg-surface p-5 shadow-soft">
-      <h3 className="text-base font-semibold tracking-title text-fg">Altre sezioni</h3>
-      <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-        {sections.map((section) => (
-          <li key={section.id} className="flex flex-col gap-1">
-            <p className="text-sm font-medium text-fg-muted">{section.label}</p>
-            <ul className="flex flex-wrap gap-x-1">
-              {section.items.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={item.href}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-medium text-primary-fg hover:bg-primary-soft"
-                  >
-                    <item.icon aria-hidden="true" className="size-4 shrink-0" />
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
-/** Level 3 of the home: ranking, latest notifications and automations in a quieter register, then the rest of the menu. */
+/** Level 3 of the home: ranking, latest notifications and automations in a quieter register. */
 export function RestSection() {
-  const { me } = useAuth();
   const access = useHomeAccess();
   const blocks = [access.competitions, access.notifications, access.automations].filter(Boolean).length;
-  const sections = resolveOtherSections(me?.permissions ?? []);
-  if (blocks === 0 && sections.length === 0) return null;
+  if (blocks === 0) return null;
   return (
-    <section aria-labelledby="home-rest" className="flex flex-col gap-6">
-      <h2 id="home-rest" className="text-lg font-semibold tracking-title text-fg">
+    <section aria-labelledby="home-rest">
+      <h2 id="home-rest" className="sr-only">
         Il resto
       </h2>
-      {blocks > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {access.competitions ? <StandingsBlock /> : null}
-          {access.notifications ? <NotificationsBlock /> : null}
-          {access.automations ? <AutomationsBlock /> : null}
-        </div>
-      ) : null}
-      {sections.length > 0 ? <OtherSections sections={sections} /> : null}
+      <div className={cn("grid gap-4", blocks > 1 && "md:grid-cols-2", blocks > 2 && "lg:grid-cols-3")}>
+        {access.competitions ? <StandingsBlock /> : null}
+        {access.notifications ? <NotificationsBlock /> : null}
+        {access.automations ? <AutomationsBlock /> : null}
+      </div>
     </section>
   );
 }

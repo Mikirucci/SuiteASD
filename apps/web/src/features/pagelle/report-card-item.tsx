@@ -56,7 +56,7 @@ export function ReportCardItem({ entry, maxima, showStatus, onEdit }: ReportCard
       {stats ? <StatBars stats={stats} maxima={maxima} label={`Statistiche di ${name}`} /> : null}
       {onEdit ? (
         <Button
-          variant="soft"
+          variant="secondary"
           size="sm"
           className="self-start"
           aria-label={evaluation ? `Modifica pagella di ${name}` : `Assegna voto a ${name}`}

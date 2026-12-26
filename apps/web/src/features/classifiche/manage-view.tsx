@@ -5,10 +5,12 @@ import { FileUp, Layers, Pencil, Plus, Settings2, Trash2, Users } from "lucide-r
 import { useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button, IconButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { DataList, DataListRow } from "@/components/ui/data-list";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
+import { RowMenu } from "@/components/ui/row-menu";
 import { useToast } from "@/components/ui/toast";
 import { describeError, useApiMutation } from "@/lib/api";
 import { useAllPages } from "@/lib/use-all-pages";
@@ -61,7 +63,7 @@ const COMPETITION_WORDS = {
 function Section({ title, description, action, children }: { title: string; description: string; action: ReactNode; children: ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold tracking-title text-fg">{title}</h2>
           <p className="text-sm text-fg-muted">{description}</p>
@@ -75,10 +77,14 @@ function Section({ title, description, action, children }: { title: string; desc
 
 function RowActions({ name, onEdit, onDelete }: { name: string; onEdit: () => void; onDelete: () => void }) {
   return (
-    <>
-      <IconButton aria-label={`Modifica ${name}`} icon={<Pencil />} onClick={onEdit} />
-      <IconButton aria-label={`Elimina ${name}`} icon={<Trash2 />} onClick={onDelete} />
-    </>
+    <RowMenu name={name}>
+      <DropdownMenuItem icon={<Pencil />} aria-label={`Modifica ${name}`} onSelect={onEdit}>
+        Modifica
+      </DropdownMenuItem>
+      <DropdownMenuItem icon={<Trash2 />} tone="danger" aria-label={`Elimina ${name}`} onSelect={onDelete}>
+        Elimina
+      </DropdownMenuItem>
+    </RowMenu>
   );
 }
 
@@ -243,17 +249,24 @@ export function ManageView({ scope, kind }: { scope: CompetitionScope; kind?: "T
           title="Squadre del girone"
           description={`${group.name}: le nostre squadre compaiono evidenziate in classifica.`}
           action={
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" leftIcon={<Plus />} onClick={() => setEditor({ type: "own-team" })}>
-                Nostra squadra
-              </Button>
-              <Button variant="secondary" leftIcon={<Plus />} onClick={() => setEditor({ type: "opponent" })}>
-                Squadra avversaria
-              </Button>
-              <Button variant="secondary" leftIcon={<FileUp />} onClick={() => setEditor({ type: "import-matches" })}>
-                Importa partite da file
-              </Button>
-            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="secondary" leftIcon={<Plus />}>
+                  Aggiungi al girone
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem icon={<Users />} onSelect={() => setEditor({ type: "own-team" })}>
+                  Nostra squadra
+                </DropdownMenuItem>
+                <DropdownMenuItem icon={<Users />} onSelect={() => setEditor({ type: "opponent" })}>
+                  Squadra avversaria
+                </DropdownMenuItem>
+                <DropdownMenuItem icon={<FileUp />} onSelect={() => setEditor({ type: "import-matches" })}>
+                  Importa partite da file
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           }
         >
           <DataList

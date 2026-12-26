@@ -9,9 +9,9 @@ import {
   DataList,
   EmptyState,
   LoadMore,
+  PageHeader,
   PillFilter,
   type PillOption,
-  SectionHeading,
   Select,
   useToast,
 } from "@/components/ui";
@@ -97,25 +97,23 @@ export function BachecaPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <SectionHeading
-        as="h1"
+      <PageHeader
         title="Bacheca"
-        description="Avvisi per tutta la società o per una squadra, al posto delle chat caotiche."
+        description="Avvisi per tutta la società o per una squadra."
+        actions={announcements.items && announcements.items.length > 0 ? newButton : undefined}
       />
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
         {canWrite ? <PillFilter label="Filtra per stato" options={STATUS_OPTIONS} value={status} onChange={setStatus} /> : null}
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <Select
-            className="w-full sm:w-72"
-            label="Squadra"
-            options={teamOptions}
-            value={teamId}
-            onChange={(event) => setTeamId(event.target.value)}
-            hint={teams.error ? "Le squadre non sono disponibili al momento." : undefined}
-          />
-          {announcements.items && announcements.items.length > 0 ? newButton : null}
-        </div>
+        <Select
+          className="sm:w-64"
+          label="Squadra"
+          hideLabel
+          options={teamOptions}
+          value={teamId}
+          onChange={(event) => setTeamId(event.target.value)}
+          hint={teams.error ? "Le squadre non sono disponibili al momento." : undefined}
+        />
       </div>
 
       <section aria-labelledby="announcements-title" className="flex flex-col gap-3">

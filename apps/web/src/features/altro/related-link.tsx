@@ -17,7 +17,7 @@ export function RelatedLink({ href, label }: RelatedLinkProps) {
   const canRead = usePermission("ledger:read");
   if (!canRead) return null;
   return (
-    <ButtonLink href={href} variant="ghost" size="sm" className="-ml-3 w-fit">
+    <ButtonLink href={href} variant="ghost" size="sm" className="max-sm:-ml-3">
       {label}
       <ArrowRight aria-hidden="true" className="size-4" />
     </ButtonLink>

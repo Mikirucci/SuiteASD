@@ -56,7 +56,7 @@ export function PlayedMatchesView() {
             />
           }
           renderItem={(match) => (
-            <Link href={`/pagelle/partita/${match.id}`} className="block rounded-lg hover:bg-ink-50">
+            <Link href={`/pagelle/partita/${match.id}`} className="block transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-offset-[-2px]">
               <DataListRow
                 title={matchTitle(match)}
                 subtitle={[

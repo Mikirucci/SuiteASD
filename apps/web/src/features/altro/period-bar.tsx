@@ -97,7 +97,7 @@ function YearGrid({ range, onPick }: { range: DayRange; onPick: (range: DayRange
 }
 
 /**
- * The period the page is about, in the middle of the page: the arrows go to the one before and the one after, and the
+ * The period the page is about: the arrows go to the one before and the one after, and the
  * period between them opens a panel to choose a week, a month, a year or any range. "Azzera filtri" appears when it is
  * not the current year.
  */
@@ -112,9 +112,8 @@ export function PeriodBar({ period }: { period: Period }) {
   };
 
   return (
-    <div className="grid items-center justify-items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
-      <span aria-hidden="true" className="hidden sm:block" />
-      <div role="group" aria-label="Periodo" className="flex w-full max-w-sm items-center gap-2 sm:w-auto sm:max-w-none">
+    <div className="flex flex-wrap items-center gap-2">
+      <div role="group" aria-label="Periodo" className="flex w-full items-center gap-2 sm:w-auto">
         <IconButton variant="secondary" className="shrink-0" aria-label="Periodo precedente" icon={<ChevronLeft />} onClick={() => setRange(shiftRange(range, -1))} />
         <Popover
           open={open}
@@ -127,9 +126,9 @@ export function PeriodBar({ period }: { period: Period }) {
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="touch-target flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-fg sm:min-w-52 sm:flex-none sm:px-5 sm:text-base shadow-soft ring-1 ring-inset ring-line transition-[background-color,box-shadow] duration-150 ease-soft hover:bg-ink-50 hover:shadow-raised"
+              className="touch-target flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-md bg-surface px-4 text-sm font-semibold text-fg shadow-soft transition-colors duration-150 ease-soft hover:bg-surface-muted sm:min-w-52 sm:flex-none"
             >
-              <CalendarDays aria-hidden="true" className="size-5 shrink-0 text-brand-700" />
+              <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-fg-muted" />
               <span aria-live="polite" className="truncate">
                 {formatPeriod(range)}
               </span>
@@ -163,12 +162,10 @@ export function PeriodBar({ period }: { period: Period }) {
         <IconButton variant="secondary" className="shrink-0" aria-label="Periodo successivo" icon={<ChevronRight />} onClick={() => setRange(shiftRange(range, 1))} />
       </div>
       {changed ? (
-        <Button variant="ghost" leftIcon={<RotateCcw />} onClick={reset} className="sm:justify-self-start">
+        <Button variant="ghost" leftIcon={<RotateCcw />} onClick={reset}>
           Azzera filtri
         </Button>
-      ) : (
-        <span aria-hidden="true" className="hidden sm:block" />
-      )}
+      ) : null}
     </div>
   );
 }

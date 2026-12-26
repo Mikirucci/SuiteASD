@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
 import { Alert, Button, Card, Skeleton } from "@/components/ui";
@@ -15,7 +15,7 @@ function PanelLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link
       href={href}
-      className="touch-target group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-brand-700 underline-offset-4 hover:underline"
+      className="touch-target group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary-fg underline-offset-4 hover:underline"
     >
       {children}
       <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-150 ease-soft group-hover:translate-x-0.5" />
@@ -105,17 +105,16 @@ export function TeamFees({ teamId }: { teamId: string }) {
       ) : query.error ? (
         <PanelError error={query.error} onRetry={() => void query.refetch()} />
       ) : summary && hasFees ? (
-        <dl className="divide-y divide-line">
-          <div className="pb-3">
+        <dl className="grid grid-cols-2 gap-6">
+          <div>
             <dt className="text-sm font-medium text-fg-muted">Incassato</dt>
-            <dd className="mt-1 text-2xl font-semibold tracking-title text-success">{formatEuro(summary.incassatoCents)}</dd>
+            <dd className="mt-1 text-2xl font-semibold tracking-title tabular-nums text-fg">{formatEuro(summary.incassatoCents)}</dd>
           </div>
-          <div className="pt-3">
+          <div>
             <dt className="text-sm font-medium text-fg-muted">Da incassare</dt>
             <dd className="mt-1 text-2xl font-semibold tracking-title text-fg">{formatEuro(summary.daIncassareCents)}</dd>
             {summary.scadutoCents > 0 ? (
-              <dd className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-danger">
-                <AlertTriangle aria-hidden="true" className="size-4 shrink-0" />
+              <dd className="mt-1 text-sm font-medium text-danger">
                 di cui scaduto {formatEuro(summary.scadutoCents)}
               </dd>
             ) : null}

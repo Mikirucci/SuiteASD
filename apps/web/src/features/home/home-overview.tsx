@@ -4,10 +4,11 @@ import { Compass } from "lucide-react";
 import { EmptyState, Reveal, SectionHeading } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
 import { describeRoles } from "@/features/shell/role-labels";
+import { ADMIN_ITEMS, filterItems } from "@/features/shell/nav-items";
 import { GettingStarted } from "./getting-started";
 import { useHomeAccess, useMembersSummary } from "./home-queries";
 import { RestSection } from "./rest-section";
-import { resolveOtherSections, resolveServices } from "./services";
+import { resolveServices } from "./services";
 import { ServicesSection } from "./services-section";
 import { TodoSection } from "./todo-section";
 
@@ -23,29 +24,33 @@ export function HomeOverview() {
   const summary = useMembersSummary(access.setup);
   if (!me) return null;
 
-  const greeting = `Ciao ${me.user.firstName}, buon lavoro.`;
+  const greeting = `Ciao ${me.user.firstName}`;
   const roles = `Accesso come ${describeRoles(me.roles).toLowerCase()}.`;
   const emptySociety = access.setup && summary.data !== undefined && (summary.data.squadre === 0 || summary.data.tesserati === 0);
 
   const header = (description: string) => (
-    <SectionHeading as="h1" label={me.society.name} title={greeting} description={`${roles} ${description}`.trim()} />
+    <SectionHeading as="h1" title={greeting} description={`${roles} ${description}`.trim()} />
   );
 
-  const permissions = me.permissions;
   const hasSomethingToShow =
-    resolveServices(permissions).length > 0 ||
-    resolveOtherSections(permissions).length > 0 ||
+    resolveServices(me.permissions).length > 0 ||
     access.competitions ||
     access.notifications ||
     access.automations;
   if (!hasSomethingToShow) {
+    // Staff with only the logistics, for instance: nothing to sum up here, but the menu is not empty
+    const menuOnly = filterItems(ADMIN_ITEMS, me.permissions).some((item) => item.id !== "home");
     return (
       <div className="flex flex-col gap-8">
         {header("")}
         <EmptyState
           icon={Compass}
-          title="Non ci sono ancora sezioni per te"
-          description="Il tuo ruolo non apre nessuna sezione dell'amministrazione. Chiedi a chi gestisce la società di aggiornare i tuoi accessi."
+          title={menuOnly ? "Scegli una sezione dal menu" : "Non ci sono ancora sezioni per te"}
+          description={
+            menuOnly
+              ? "Nel menu trovi tutto quello che il tuo ruolo può aprire."
+              : "Il tuo ruolo non apre nessuna sezione dell'amministrazione. Chiedi a chi gestisce la società di aggiornare i tuoi accessi."
+          }
         />
       </div>
     );
@@ -64,7 +69,7 @@ export function HomeOverview() {
 
   return (
     <div className="flex flex-col gap-8">
-      {header("Prima ciò che richiede attenzione, poi i servizi di ogni giorno.")}
+      {header("")}
       {access.setup && summary.data ? <GettingStarted summary={summary.data} mode="strip" /> : null}
       <TodoSection access={access} />
       <ServicesSection />

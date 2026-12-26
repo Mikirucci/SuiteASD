@@ -5,25 +5,15 @@ export function genderLabelOf(team: Pick<Team, "gender">): string | null {
   return isTeamGender(team.gender) ? TEAM_GENDER_LABEL[team.gender] : null;
 }
 
-/** Colour of a team in the cards and in the gender filter; the gender is always written next to it. */
-export interface TeamTone {
-  /** Solid background of the stripe on the card. */
-  tile: string;
-  /** Tinted chip with the gender label. */
-  chip: string;
-  /** Small dot of the filter pill. */
-  dot: string;
-}
-
-const TEAM_TONES: Record<TeamGender | "NONE", TeamTone> = {
-  FEMALE: { tile: "bg-avatar-rose", chip: "bg-avatar-rose/10 text-avatar-rose", dot: "bg-avatar-rose" },
-  MALE: { tile: "bg-avatar-blue", chip: "bg-avatar-blue/10 text-avatar-blue", dot: "bg-avatar-blue" },
-  MIXED: { tile: "bg-avatar-emerald", chip: "bg-avatar-emerald/10 text-avatar-emerald", dot: "bg-avatar-emerald" },
-  NONE: { tile: "bg-ink-700", chip: "bg-ink-100 text-ink-700", dot: "bg-ink-700" },
+const GENDER_DOTS: Record<TeamGender, string> = {
+  FEMALE: "bg-avatar-rose",
+  MALE: "bg-avatar-blue",
+  MIXED: "bg-avatar-emerald",
 };
 
-export function toneOfGender(gender: string | null): TeamTone {
-  return isTeamGender(gender) ? TEAM_TONES[gender] : TEAM_TONES.NONE;
+/** Colour of the small dot next to the gender of a team, which is always written too. */
+export function dotOfGender(gender: TeamGender): string {
+  return GENDER_DOTS[gender];
 }
 
 const startFormat = new Intl.DateTimeFormat("it-IT", {

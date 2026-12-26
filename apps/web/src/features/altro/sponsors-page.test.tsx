@@ -24,7 +24,7 @@ function routes(extra: Parameters<typeof stubApi>[0] = {}) {
   };
 }
 
-const tile = (label: string) => within(screen.getByRole("region", { name: "Riepilogo degli sponsor" })).getByText(label).parentElement?.parentElement;
+const tile = (label: string) => within(screen.getByRole("region", { name: "Riepilogo degli sponsor" })).getByText(label).parentElement;
 
 beforeEach(() => {
   auth.permissions = ["sponsors:read", "sponsors:write"];

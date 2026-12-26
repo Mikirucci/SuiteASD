@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Card, Checkbox, DataBoundary, Dialog, DialogClose, DialogContent, Input, useToast } from "@/components/ui";
+import { Alert, Button, Checkbox, DataBoundary, Dialog, DialogClose, DialogContent, Input, SettingsSection, useToast } from "@/components/ui";
 import { usePermission } from "@/hooks/use-permission";
 import { ApiError, describeError } from "@/lib/api";
 import { formatInstantDay } from "@/lib/format";
@@ -94,10 +94,7 @@ export function CloseSocietySection({ societyName }: { societyName: string }) {
   const state = offboarding.data;
 
   return (
-    <Card as="section" aria-labelledby="close-society-title" className="flex flex-col gap-4">
-      <h2 id="close-society-title" className="text-lg font-semibold tracking-title text-fg">
-        Chiudi la società
-      </h2>
+    <SettingsSection title="Chiudi la società">
       <DataBoundary
         isLoading={offboarding.isLoading}
         error={offboarding.error}
@@ -142,7 +139,7 @@ export function CloseSocietySection({ societyName }: { societyName: string }) {
               <p>Prima di chiudere scarica gli elenchi dei tesserati e il bilancio: dopo non si recuperano.</p>
             </div>
             <div>
-              <Button variant="danger" onClick={() => setAsking(true)}>
+              <Button variant="secondary" className="text-danger" onClick={() => setAsking(true)}>
                 Chiudi la società
               </Button>
             </div>
@@ -150,6 +147,6 @@ export function CloseSocietySection({ societyName }: { societyName: string }) {
         )}
       </DataBoundary>
       {asking ? <CloseDialog societyName={societyName} onClose={() => setAsking(false)} /> : null}
-    </Card>
+    </SettingsSection>
   );
 }

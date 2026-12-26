@@ -135,10 +135,10 @@ describe("TypeDetailPage", () => {
     expect(screen.getByRole("link", { name: "Tutte le scadenze" })).toHaveAttribute("href", "/scadenze");
 
     const report = screen.getByRole("region", { name: "Rendiconto del documento" });
-    expect(within(report).getByText("In regola").parentElement?.parentElement).toHaveTextContent("1 persona");
-    expect(within(report).getByText("In scadenza").parentElement?.parentElement).toHaveTextContent("1 persona");
-    expect(within(report).getByText("Scaduti").parentElement?.parentElement).toHaveTextContent("1 persona");
-    expect(within(report).getByText("Mancanti").parentElement?.parentElement).toHaveTextContent("2 persone");
+    expect(within(report).getByText("In regola").parentElement).toHaveTextContent("1 persona");
+    expect(within(report).getByText("In scadenza").parentElement).toHaveTextContent("1 persona");
+    expect(within(report).getByText("Scaduti").parentElement).toHaveTextContent("1 persona");
+    expect(within(report).getByText("Mancanti").parentElement).toHaveTextContent("2 persone");
 
     const people = within(screen.getByRole("list", { name: "Persone del documento" })).getAllByRole("listitem");
     expect(people.map((item) => within(item).getByText(/^[A-Z][a-z]+ [A-Z][a-z]+$/).textContent)).toEqual([
@@ -169,7 +169,7 @@ describe("TypeDetailPage", () => {
     await waitFor(() => expect(calls.some((call) => call.query.get("status") === "EXPIRING")).toBe(true));
     await waitFor(() => expect(screen.queryByText("Anna Ferri")).not.toBeInTheDocument());
     expect(screen.getByText("Giulia Rossi")).toBeInTheDocument();
-    expect(within(screen.getByRole("region", { name: "Rendiconto del documento" })).getByText("Mancanti").parentElement?.parentElement).toHaveTextContent("2 persone");
+    expect(within(screen.getByRole("region", { name: "Rendiconto del documento" })).getByText("Mancanti").parentElement).toHaveTextContent("2 persone");
 
     await userEvent.click(screen.getByRole("button", { name: "Tutti" }));
     await userEvent.selectOptions(screen.getByLabelText("Squadra"), "td");

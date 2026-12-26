@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { team } from "@/features/tesserati/test-support";
 import { expectNoA11yViolations } from "@/test/a11y";
 import { json, page, problem, renderWithProviders, stubApi } from "@/test/stub-api";
+import { menuOfRow, pickFromRow } from "@/test/row-menu";
 import { PromotionsPage } from "./promotions-page";
 import { ARCHIVED, DRAFT, PROMOTION } from "./test-support";
 
@@ -74,12 +75,10 @@ describe("PromotionsPage", () => {
     renderWithProviders(<PromotionsPage />);
     const [published, draft, archived] = within(await screen.findByRole("list", { name: "Convenzioni" })).getAllByRole("listitem");
 
-    expect(within(published!).getByRole("button", { name: "Archivia" })).toBeInTheDocument();
-    expect(within(published!).queryByRole("button", { name: "Elimina" })).not.toBeInTheDocument();
+    expect(await menuOfRow(published!)).toEqual(["Modifica", "Archivia"]);
     expect(within(draft!).getByRole("button", { name: "Pubblica" })).toBeInTheDocument();
-    expect(within(draft!).getByRole("button", { name: "Elimina" })).toBeInTheDocument();
-    expect(within(archived!).getByRole("button", { name: "Pubblica di nuovo" })).toBeInTheDocument();
-    expect(within(archived!).queryByRole("button", { name: "Modifica" })).not.toBeInTheDocument();
+    expect(await menuOfRow(draft!)).toEqual(["Modifica", "Elimina"]);
+    expect(await menuOfRow(archived!)).toEqual(["Pubblica di nuovo"]);
   });
 
   it("asks before publishing, telling that the recipients are notified, then publishes", async () => {
@@ -135,12 +134,12 @@ describe("PromotionsPage", () => {
     renderWithProviders(<PromotionsPage />);
     const [published, draft] = within(await screen.findByRole("list", { name: "Convenzioni" })).getAllByRole("listitem");
 
-    await userEvent.click(within(published!).getByRole("button", { name: "Archivia" }));
+    await pickFromRow(published!, "Archivia");
     await userEvent.click(within(await screen.findByRole("dialog", { name: "Archiviare la convenzione?" })).getByRole("button", { name: "Archivia" }));
     await waitFor(() => expect(api.count("POST /promotions/p-fisio/archive")).toBe(1));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 
-    await userEvent.click(within(draft!).getByRole("button", { name: "Elimina" }));
+    await pickFromRow(draft!, "Elimina");
     await userEvent.click(within(await screen.findByRole("dialog", { name: "Eliminare la bozza?" })).getByRole("button", { name: "Elimina" }));
     await waitFor(() => expect(api.count("DELETE /promotions/p-bozza")).toBe(1));
   });
@@ -183,7 +182,7 @@ describe("PromotionsPage", () => {
     renderWithProviders(<PromotionsPage />);
     const published = within(await screen.findByRole("list", { name: "Convenzioni" })).getAllByRole("listitem")[0]!;
 
-    await userEvent.click(within(published).getByRole("button", { name: "Modifica" }));
+    await pickFromRow(published, "Modifica");
     const dialog = await screen.findByRole("dialog", { name: "Modifica la convenzione" });
     expect(within(dialog).getByLabelText(/^Titolo della convenzione/)).toHaveValue("Fisioterapia scontata");
     expect(within(dialog).getByRole("checkbox", { name: "Squadra Under 16" })).toBeChecked();
@@ -203,6 +202,6 @@ describe("PromotionsPage", () => {
 
     expect(screen.queryByRole("button", { name: "Nuova convenzione" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Pubblica" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Modifica" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Altre azioni di/ })).not.toBeInTheDocument();
   });
 });

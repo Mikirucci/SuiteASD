@@ -8,22 +8,21 @@ async function settle(page: Page): Promise<void> {
 }
 
 test.describe("pagamenti, segreteria", () => {
-  test("shows the report and one card per plan with the three previews, without accessibility violations", async ({ page }) => {
+  test("shows the report and one card per plan with the state of its people, without accessibility violations", async ({ page }) => {
     await mockQuoteApi(page);
     await page.goto("/quote");
 
     await expect(page.getByRole("heading", { level: 1, name: "Pagamenti" })).toBeVisible();
     const report = page.getByRole("region", { name: "Rendiconto" });
-    await expect(report.getByText("Incassato", { exact: true }).locator("../..")).toContainText(/€\s60/);
-    await expect(report.getByText("Da incassare", { exact: true }).locator("../..")).toContainText(/€\s180/);
+    await expect(report.getByText("Incassato", { exact: true }).locator("..")).toContainText(/€\s60/);
+    await expect(report.getByText("Da incassare", { exact: true }).locator("..")).toContainText(/€\s180/);
     await expect(page.getByText("Promemoria inviati")).toHaveCount(0);
 
     const card = page.getByRole("list", { name: "Piani", exact: true }).getByRole("listitem");
     await expect(card).toHaveCount(1);
     await expect(card.getByRole("link", { name: "Quota novembre" })).toHaveAttribute("href", "/quote/p-nov");
-    await expect(card.getByText("persone in regola").locator("xpath=preceding-sibling::span[1]")).toHaveText("1");
-    await expect(card.getByText("persone in attesa").locator("xpath=preceding-sibling::span[1]")).toHaveText("2");
-    await expect(card.getByText("persone con quote scadute").locator("xpath=preceding-sibling::span[1]")).toHaveText("1");
+    await expect(card).toContainText(/€\s60 incassati su €\s240/);
+    for (const count of ["1 in regola", "2 in attesa", "1 scaduta"]) await expect(card.getByText(count)).toBeVisible();
 
     // the main page is only the overview: no list of names, no filters
     await expect(page.getByRole("list", { name: "Quote", exact: true })).toHaveCount(0);
@@ -41,8 +40,8 @@ test.describe("pagamenti, segreteria", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: "Quota novembre" })).toBeVisible();
     const report = page.getByRole("region", { name: "Rendiconto del piano" });
-    await expect(report.getByText("Incassato", { exact: true }).locator("../..")).toContainText(/€\s60/);
-    await expect(report.getByText("Quote scadute", { exact: true }).locator("../..")).toContainText("1 persona");
+    await expect(report.getByText("Incassato", { exact: true }).locator("..")).toContainText(/€\s60/);
+    await expect(report.getByText("Quote scadute", { exact: true }).locator("..")).toContainText("1 persona");
 
     const people = page.getByRole("list", { name: "Persone del piano" }).getByRole("listitem");
     await expect(people).toHaveCount(4);
@@ -55,7 +54,7 @@ test.describe("pagamenti, segreteria", () => {
     await page.getByRole("button", { name: "Scaduta", exact: true }).click();
     await expect(people).toHaveCount(1);
     await expect(people).toContainText("Marta Bianchi");
-    await expect(report.getByText("In attesa", { exact: true }).locator("../..")).toContainText("2 persone");
+    await expect(report.getByText("In attesa", { exact: true }).locator("..")).toContainText("2 persone");
 
     await page.getByRole("button", { name: "Tutti", exact: true }).click();
     await page.getByLabel("Squadra").selectOption({ label: "U16" });
@@ -105,7 +104,7 @@ test.describe("pagamenti, segreteria", () => {
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
     const report = page.getByRole("region", { name: "Rendiconto del piano" });
-    await expect(report.getByText("Incassato", { exact: true }).locator("../..")).toContainText(/€\s120/);
+    await expect(report.getByText("Incassato", { exact: true }).locator("..")).toContainText(/€\s120/);
     await expect(page.getByRole("list", { name: "Persone del piano" }).getByRole("listitem").filter({ hasText: "Chiara Neri" })).toContainText("In regola");
   });
 
@@ -132,14 +131,6 @@ test.describe("pagamenti, segreteria", () => {
     });
   });
 
-  test("names the icons of a plan on hover", async ({ page }) => {
-    await mockQuoteApi(page);
-    await page.goto("/quote");
-    await settle(page);
-
-    await page.getByRole("list", { name: "Piani" }).getByText("persone in regola").locator("..").hover();
-    await expect(page.getByRole("tooltip")).toHaveText("persone in regola");
-  });
 });
 
 test.describe("pagamenti, genitore", () => {
@@ -191,7 +182,8 @@ test.describe("pagamenti su telefono", () => {
     expect(await overflow()).toBeLessThanOrEqual(0);
     expect(await auditAccessibility(page)).toEqual([]);
 
-    const row = page.getByRole("button", { name: /Marta Bianchi/ });
+    // The button of the row is stretched over all of it: the target is the row
+    const row = page.getByRole("list", { name: "Persone del piano" }).getByRole("listitem").filter({ has: page.getByRole("button", { name: /Marta Bianchi/ }) });
     const box = await row.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   });

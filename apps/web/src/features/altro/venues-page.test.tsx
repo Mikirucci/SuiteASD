@@ -33,7 +33,7 @@ function routes(extra: Parameters<typeof stubApi>[0] = {}) {
   };
 }
 
-const tile = (label: string) => within(screen.getByRole("region", { name: "Riepilogo delle palestre" })).getByText(label).parentElement?.parentElement;
+const tile = (label: string) => within(screen.getByRole("region", { name: "Riepilogo delle palestre" })).getByText(label).parentElement;
 /** The text of a figure with its no-break space turned into an ordinary one. */
 const plain = (text: string | null | undefined): string => (text ?? "").replace(/\s/g, " ");
 

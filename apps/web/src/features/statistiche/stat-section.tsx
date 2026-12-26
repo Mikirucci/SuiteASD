@@ -21,9 +21,7 @@ export function StatSection({ title, hint, action, className, children }: StatSe
           <h2 id={headingId} className="text-lg font-semibold tracking-title text-fg">
             {title}
           </h2>
-          <p className="mt-1 text-sm text-fg-muted">
-            <span className="font-medium text-fg">Come leggere.</span> {hint}
-          </p>
+          <p className="mt-1 text-sm text-fg-muted">{hint}</p>
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </header>

@@ -34,10 +34,10 @@ describe("Uscite", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Uscite" })).toBeInTheDocument();
 
     const tiles = await screen.findByRole("region", { name: "Rendiconto delle uscite" });
-    expect(within(tiles).getByText("Spese del periodo").parentElement?.parentElement).toHaveTextContent(/€\s805.*3 spese/);
-    expect(within(tiles).getByText("Registrate qui").parentElement?.parentElement).toHaveTextContent(/€\s760/);
-    expect(within(tiles).getByText("Da altre sezioni").parentElement?.parentElement).toHaveTextContent(/€\s45/);
-    expect(within(tiles).getByText("Categorie").parentElement?.parentElement).toHaveTextContent("2");
+    expect(within(tiles).getByText("Spese del periodo").parentElement).toHaveTextContent(/€\s805.*3 spese/);
+    expect(within(tiles).getByText("Registrate qui").parentElement).toHaveTextContent(/€\s760/);
+    expect(within(tiles).getByText("Da altre sezioni").parentElement).toHaveTextContent(/€\s45/);
+    expect(within(tiles).getByText("Categorie").parentElement).toHaveTextContent("2");
 
     // the sections that write the costs by themselves, one click away
     const sources = within(screen.getByRole("list", { name: "Sezioni collegate" }));
@@ -159,9 +159,9 @@ describe("Entrate", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Entrate" })).toBeInTheDocument();
 
     const tiles = await screen.findByRole("region", { name: "Rendiconto delle entrate" });
-    expect(within(tiles).getByText("Entrate del periodo").parentElement?.parentElement).toHaveTextContent(/€\s2240.*3 entrate/);
-    expect(within(tiles).getByText("Registrate qui").parentElement?.parentElement).toHaveTextContent(/€\s500/);
-    expect(within(tiles).getByText("Da altre sezioni").parentElement?.parentElement).toHaveTextContent(/€\s1740/);
+    expect(within(tiles).getByText("Entrate del periodo").parentElement).toHaveTextContent(/€\s2240.*3 entrate/);
+    expect(within(tiles).getByText("Registrate qui").parentElement).toHaveTextContent(/€\s500/);
+    expect(within(tiles).getByText("Da altre sezioni").parentElement).toHaveTextContent(/€\s1740/);
 
     const sources = within(screen.getByRole("list", { name: "Sezioni collegate" }));
     expect(sources.getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([

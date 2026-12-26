@@ -46,7 +46,7 @@ export function AcceptanceRegister() {
         skeletonRows={3}
         empty={<EmptyState icon={FileCheck2} title="Registro vuoto" description="Le conferme compaiono qui appena qualcuno le dà." />}
         renderItem={(entry) => (
-          <div className="flex flex-col gap-0.5 p-4">
+          <div className="flex flex-col gap-1 px-4 py-3 sm:px-5">
             <p className="text-sm font-semibold text-fg">{entry.userName ?? "Persona rimossa"}</p>
             <p className="text-sm text-fg-muted">{detailsOf(entry, titles)}</p>
             <p className="text-xs text-fg-muted">

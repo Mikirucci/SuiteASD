@@ -1,57 +1,80 @@
-import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import type { CountTone } from "./tone-count";
+import { Skeleton } from "./skeleton";
 
-const VALUE_CLASSES: Record<CountTone | "default", string> = {
+/** Columns of the strip for each number of figures: always whole rows, so no empty cell shows. */
+const COLUMNS: Readonly<Record<number, string>> = {
+  2: "grid-cols-2",
+  3: "sm:grid-cols-3",
+  4: "grid-cols-2 lg:grid-cols-4",
+  5: "grid-cols-2 lg:grid-cols-5 max-lg:[&>:last-child]:col-span-2",
+};
+
+// gap-px over the line colour draws the dividers, whatever the number of columns
+const GROUP_CLASSES = "grid gap-px overflow-hidden rounded-lg bg-line shadow-soft";
+
+export interface StatGroupProps {
+  /** Accessible name of the figures. */
+  label: string;
+  /** From two to five StatTile. */
+  children: ReactNode;
+}
+
+/** The figures to read first on a page: one surface split by hairlines, not a row of cards. */
+export function StatGroup({ label, children }: StatGroupProps) {
+  return (
+    <section aria-label={label} className={cn(GROUP_CLASSES, COLUMNS[Children.toArray(children).length])}>
+      {children}
+    </section>
+  );
+}
+
+/** Same surface as StatGroup while the figures load. */
+export function StatGroupSkeleton({ label, count = 4 }: { label: string; count?: number }) {
+  return (
+    <div role="status" aria-busy="true" aria-label={label} className={cn(GROUP_CLASSES, COLUMNS[count])}>
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="flex flex-col gap-2 bg-surface p-4 sm:p-5">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-7 w-24 max-w-full" />
+          <Skeleton className="h-4 w-28 max-w-full" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const VALUE_CLASSES = {
   default: "text-fg",
-  success: "text-success",
   warning: "text-warning",
   danger: "text-danger",
-  brand: "text-brand-700",
-};
-
-const ICON_CLASSES: Record<CountTone | "default", string> = {
-  default: "bg-ink-100 text-ink-700",
-  success: "bg-success-soft text-success",
-  warning: "bg-warning-soft text-warning",
-  danger: "bg-danger-soft text-danger",
-  brand: "bg-primary-soft text-brand-700",
-};
+} as const;
 
 export interface StatTileProps {
   label: string;
   value: ReactNode;
-  /** What the number counts ("documenti"), written small next to it in the same colour. */
+  /** What the number counts ("documenti"), written small next to it. */
   unit?: string;
   note?: ReactNode;
-  tone?: CountTone | "default";
-  icon?: LucideIcon;
-  className?: string;
+  /** Colour only for a figure that asks for something: a number that is fine stays neutral. */
+  tone?: keyof typeof VALUE_CLASSES;
 }
 
-/** One figure of a report: label, big value, an optional note. Sits in a grid with its siblings, never inside a Card. */
-export function StatTile({ label, value, unit, note, tone = "default", icon: Icon, className }: StatTileProps) {
+/** One figure of a StatGroup: label, big value, an optional note. */
+export function StatTile({ label, value, unit, note, tone = "default" }: StatTileProps) {
   return (
-    <div className={cn("flex flex-col gap-2 rounded-lg bg-surface p-5 shadow-soft", className)}>
-      <div className="flex items-center gap-2">
-        {Icon ? (
-          <span aria-hidden="true" className={cn("flex size-7 shrink-0 items-center justify-center rounded-full", ICON_CLASSES[tone])}>
-            <Icon className="size-4" />
-          </span>
-        ) : null}
-        <p className="text-xs font-semibold text-fg-muted">{label}</p>
-      </div>
-      <p className={cn("flex items-baseline gap-2 text-2xl font-semibold tracking-title", VALUE_CLASSES[tone])}>
+    <div className="flex min-w-0 flex-col gap-1 bg-surface p-4 sm:p-5">
+      <p className="text-sm font-medium text-fg-muted">{label}</p>
+      <p className={cn("flex flex-wrap items-baseline gap-x-2 text-2xl font-semibold tracking-title tabular-nums", VALUE_CLASSES[tone])}>
         {value}
         {unit ? (
           <>
             {" "}
-            <span className="text-sm font-medium tracking-normal">{unit}</span>
+            <span className="text-sm font-normal tracking-normal text-fg-muted">{unit}</span>
           </>
         ) : null}
       </p>
-      {note ? <div className="text-sm text-fg-muted">{note}</div> : null}
+      {note ? <div className="break-words text-sm text-fg-muted">{note}</div> : null}
     </div>
   );
 }

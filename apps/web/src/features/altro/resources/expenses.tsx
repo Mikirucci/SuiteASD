@@ -103,10 +103,9 @@ export const expensesConfig: ResourceConfig<LedgerEntry> = {
     return {
       title: entry.description ?? entry.category,
       lines: [[entry.category, entry.supplier].filter(Boolean).join(" · "), formatDay(entry.occurredOn)],
-      // The colour is the one of the category in the summary above the list
       leading: <CategoryTile category={entry.category} />,
-      status: entry.source ? <Badge variant="warning">{SOURCES[entry.source].label}</Badge> : <Badge variant="success">Registrata qui</Badge>,
-      figure: <span className="ml-auto text-base font-semibold text-fg">− {formatEuro(entry.amountCents)}</span>,
+      status: entry.source ? <Badge>{SOURCES[entry.source].label}</Badge> : <Badge variant="neutral">Registrata qui</Badge>,
+      figure: <>− {formatEuro(entry.amountCents)}</>,
     };
   },
 };

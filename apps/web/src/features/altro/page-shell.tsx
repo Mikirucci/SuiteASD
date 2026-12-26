@@ -1,31 +1,19 @@
-import { ChevronLeft } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { SectionHeading } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 
 export interface PageShellProps {
   title: string;
   description: string;
-  /** A way to the movements this section produces (see RelatedLink), under the heading. */
-  related?: ReactNode;
+  /** Next to the heading: a way to the movements this section produces (see RelatedLink) or an action on the whole page. */
+  actions?: ReactNode;
   children: ReactNode;
 }
 
-/** Frame of a secondary module: way back to the hub, then the page title and the content. */
-export function PageShell({ title, description, related, children }: PageShellProps) {
+/** Frame of a section of the club: the title, one line on what it holds, then the content. */
+export function PageShell({ title, description, actions, children }: PageShellProps) {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <Link
-          href="/altro"
-          className="-ml-2 inline-flex min-h-11 w-fit items-center gap-1 rounded-md px-2 text-sm font-medium text-primary-fg hover:bg-primary-soft"
-        >
-          <ChevronLeft aria-hidden="true" className="size-4" />
-          Altro
-        </Link>
-        <SectionHeading as="h1" title={title} description={description} />
-        {related}
-      </div>
+      <PageHeader title={title} description={description} actions={actions} />
       {children}
     </div>
   );

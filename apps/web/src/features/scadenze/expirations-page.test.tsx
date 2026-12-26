@@ -102,21 +102,18 @@ describe("ExpirationsPage for staff: the document types", () => {
     const { container } = renderScreen(<ExpirationsPage />);
 
     const report = await screen.findByRole("region", { name: "Rendiconto dei documenti" });
-    expect(within(report).getByText("In regola").parentElement?.parentElement).toHaveTextContent("12 documenti");
-    expect(within(report).getByText("In scadenza").parentElement?.parentElement).toHaveTextContent("3 documenti");
-    expect(within(report).getByText("Scaduti").parentElement?.parentElement).toHaveTextContent("1 documento");
-    expect(within(report).getByText("Mancanti").parentElement?.parentElement).toHaveTextContent("2 documenti");
+    expect(within(report).getByText("In regola").parentElement).toHaveTextContent("12 documenti");
+    expect(within(report).getByText("In scadenza").parentElement).toHaveTextContent("3 documenti");
+    expect(within(report).getByText("Scaduti").parentElement).toHaveTextContent("1 documento");
+    expect(within(report).getByText("Mancanti").parentElement).toHaveTextContent("2 documenti");
 
     const cards = within(await screen.findByRole("list", { name: "Documenti" })).getAllByRole("listitem");
     expect(cards).toHaveLength(2);
     const [certificate, form] = cards as [HTMLElement, HTMLElement];
     expect(within(certificate).getByRole("link", { name: "Certificato medico" })).toHaveAttribute("href", "/scadenze/type-MEDICAL_CERTIFICATE");
-    expect(certificate).toHaveTextContent("Con scadenza · Richiesto a tutti · valido 365 giorni");
-    expect(within(certificate).getByText("persone in regola").previousElementSibling).toHaveTextContent("12");
-    expect(within(certificate).getByText("persone con il documento in scadenza").previousElementSibling).toHaveTextContent("3");
-    // expired and missing share the red preview
-    expect(within(certificate).getByText("persone con il documento scaduto o mancante").previousElementSibling).toHaveTextContent("3");
-    expect(within(form).getByText("persone in regola").previousElementSibling).toHaveTextContent("0");
+    expect(certificate).toHaveTextContent("Richiesto a tutti, con scadenza, valido 365 giorni");
+    for (const count of ["12 in regola", "3 in scadenza"]) expect(within(certificate).getByText(count)).toBeInTheDocument();
+    expect(form).not.toHaveTextContent("in regola");
     await expectNoA11yViolations(container);
   });
 
@@ -139,27 +136,20 @@ describe("ExpirationsPage for staff: the document types", () => {
     expect(api.calls.some((call) => call.path === "/documents/expirations")).toBe(false);
   });
 
-  it("writes each total as a coloured number with its unit beside it, and nothing underneath", async () => {
+  it("writes each total as a number with its unit beside it, and nothing underneath", async () => {
     standardApi();
     renderScreen(<ExpirationsPage />);
     const report = await screen.findByRole("region", { name: "Rendiconto dei documenti" });
-    const tones = { "In regola": "text-success", "In scadenza": "text-warning", Scaduti: "text-danger", Mancanti: "text-danger" } as const;
+    // Colour only where somebody has to act: what is in order stays in the colour of the text
+    const tones = { "In regola": "text-fg", "In scadenza": "text-warning", Scaduti: "text-danger", Mancanti: "text-danger" } as const;
     for (const [label, tone] of Object.entries(tones)) {
-      const tile = within(report).getByText(label).parentElement?.parentElement;
+      const tile = within(report).getByText(label).parentElement;
       const figure = tile?.lastElementChild;
       expect(figure, label).toHaveClass(tone);
       // the unit lives inside the same coloured line: no subtitle element follows it
       expect(figure?.querySelector("span"), label).toHaveTextContent(/^documen(to|ti)$/);
       expect(tile?.children, label).toHaveLength(2);
     }
-  });
-
-  it("names the three previews of a card on hover", async () => {
-    standardApi();
-    renderScreen(<ExpirationsPage />);
-    const [certificate] = within(await screen.findByRole("list", { name: "Documenti" })).getAllByRole("listitem");
-    await userEvent.hover(within(certificate!).getByText("persone in regola").parentElement!);
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("persone in regola");
   });
 
   it("explains that an expired certificate makes the athlete not callable", async () => {

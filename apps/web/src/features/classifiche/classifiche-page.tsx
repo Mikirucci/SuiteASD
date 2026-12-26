@@ -49,7 +49,7 @@ export function ClassifichePage() {
       <SectionHeading
         as="h1"
         title="Classifiche"
-        description={canWrite ? "Inserisci il risultato di una partita: punti, posizioni e quozienti si ricalcolano subito." : "Posizioni e risultati, aggiornati a ogni partita."}
+        description={canWrite ? "Inserisci un risultato: la classifica si aggiorna da sola." : "Posizioni e risultati, aggiornati a ogni partita."}
       />
 
       {loadError ? (

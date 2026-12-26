@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { Pencil } from "lucide-react";
 import { describe, expect, it } from "vitest";
 import { IconButton } from "./button";
-import { ToneCount } from "./tone-count";
 import { Tooltip } from "./tooltip";
 
 describe("Tooltip", () => {
@@ -41,19 +40,5 @@ describe("Tooltip", () => {
     );
     await userEvent.hover(screen.getByText("€ 60"));
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Quote incassate");
-  });
-});
-
-describe("ToneCount", () => {
-  it("tells what the number counts when only the icon is shown", async () => {
-    render(<ToneCount tone="success" icon={Pencil} count={3} label="persone in regola" />);
-    await userEvent.hover(screen.getByText("3"));
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("persone in regola");
-  });
-
-  it("needs no name tag when the label is written next to it", async () => {
-    render(<ToneCount tone="success" icon={Pencil} count={3} label="persone in regola" showLabel />);
-    await userEvent.hover(screen.getByText("3"));
-    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 });

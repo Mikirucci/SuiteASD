@@ -6,7 +6,6 @@ import { useState, type ReactNode } from "react";
 import { Button, ConfirmDialog, DataList, EmptyState, Input, LoadMore, Select, useToast } from "@/components/ui";
 import { AttachmentsDialog, type AttachmentsTarget } from "@/features/attachments/attachments-dialog";
 import { usePermission } from "@/hooks/use-permission";
-import { cn } from "@/lib/cn";
 import { useCursorQuery } from "@/lib/use-cursor-query";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { describeError, useApiMutation, type QueryParams } from "@/lib/api";
@@ -15,7 +14,7 @@ import { ResourceFormDialog, type ResourceDialogState } from "./resource-form-di
 import { ResourceRow } from "./resource-row";
 import type { FormValues, ResourceConfig } from "./types";
 
-const DEFAULT_PAGE_SIZE = 25;
+const PAGE_SIZE = 25;
 
 export interface ResourceViewProps<T extends { id: string }> {
   config: ResourceConfig<T>;
@@ -26,14 +25,8 @@ export interface ResourceViewProps<T extends { id: string }> {
   /** True when `toolbarExtra` narrows the list: the empty state then offers to clear the filters. */
   extraFiltersActive?: boolean;
   onResetExtraFilters?: () => void;
-  /** `grid` lays the records out as cards side by side instead of a stack of rows. */
-  layout?: "list" | "grid";
-  /** Cards per row from the `xl` breakpoint up, for a grid whose cards carry long lines (emails). */
-  columns?: 2 | 3;
   /** Fields of a new record filled in advance. */
   createPresets?: FormValues;
-  /** Records per page; a grid reads better with a number that fills whole rows (12 for two or three columns). */
-  pageSize?: number;
 }
 
 /**
@@ -46,10 +39,7 @@ export function ResourceView<T extends { id: string }>({
   toolbarExtra,
   extraFiltersActive = false,
   onResetExtraFilters,
-  layout = "list",
-  columns = 3,
   createPresets,
-  pageSize = DEFAULT_PAGE_SIZE,
 }: ResourceViewProps<T>) {
   const { copy, filter } = config;
   const canWrite = usePermission(config.writePermission);
@@ -63,7 +53,7 @@ export function ResourceView<T extends { id: string }>({
   const [extraFor, setExtraFor] = useState<T | null>(null);
   const q = useDebouncedValue(search.trim());
 
-  const query: QueryParams = { ...extraQuery, q: q || undefined, ...(filter && filterValue ? { [filter.param]: filterValue } : {}), limit: pageSize };
+  const query: QueryParams = { ...extraQuery, q: q || undefined, ...(filter && filterValue ? { [filter.param]: filterValue } : {}), limit: PAGE_SIZE };
   const list = useCursorQuery<T>([config.key, query], config.path, query);
 
   const remove = useApiMutation((item: T, client) => client.delete<void>(`${config.path}/${item.id}`), {
@@ -137,7 +127,6 @@ export function ResourceView<T extends { id: string }>({
 
       <DataList
         label={copy.plural}
-        className={layout === "grid" ? cn("grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2", columns === 3 && "xl:grid-cols-3") : undefined}
         items={list.items}
         getKey={(item) => item.id}
         renderItem={(item) => {
@@ -146,7 +135,6 @@ export function ResourceView<T extends { id: string }>({
             <ResourceRow
               content={config.row(item)}
               name={config.nameOf(item)}
-              stacked={layout === "grid"}
               onOpen={config.openOnClick ? () => setForm({ mode: "edit", item, readOnly: !editable }) : undefined}
               onEdit={editable && !config.openOnClick ? () => setForm({ mode: "edit", item }) : undefined}
               onDelete={editable && !config.openOnClick ? () => askToDelete(item) : undefined}

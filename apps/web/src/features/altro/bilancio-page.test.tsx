@@ -18,7 +18,7 @@ vi.mock("next/navigation", async () => (await import("@/test/fake-navigation")).
 const year = new Date().getFullYear();
 type Api = ReturnType<typeof stubApi>;
 const queryOf = (api: Api, path: string) => api.calls.filter((call) => call.path === path).at(-1)?.query;
-const tile = (label: string) => within(screen.getByRole("region", { name: "Riepilogo del periodo" })).getByText(label).parentElement?.parentElement;
+const tile = (label: string) => within(screen.getByRole("region", { name: "Riepilogo del periodo" })).getByText(label).parentElement;
 const ready = () => screen.findByRole("region", { name: "Riepilogo del periodo" });
 
 beforeEach(() => {

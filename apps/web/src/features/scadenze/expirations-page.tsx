@@ -1,14 +1,15 @@
 "use client";
 
-import { AlertTriangle, CalendarCheck, Check, Clock, FileX } from "lucide-react";
+import { CalendarCheck } from "lucide-react";
 import { useMemo } from "react";
 import { Alert } from "@/components/ui/alert";
 import { DataBoundary } from "@/components/ui/data-boundary";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { Skeleton } from "@/components/ui/skeleton";
-import { StatTile } from "@/components/ui/stat-tile";
+import { RowList } from "@/components/ui/row-list";
+import { Skeleton, SkeletonRows } from "@/components/ui/skeleton";
+import { StatGroup, StatGroupSkeleton, StatTile } from "@/components/ui/stat-tile";
 import { useDocumentTypes } from "@/features/tesserati/api";
 import { parseDateOnly } from "@/features/tesserati/document-format";
 import { usePermission } from "@/hooks/use-permission";
@@ -16,7 +17,7 @@ import { describeError } from "@/lib/api";
 import { pluralWord } from "@/lib/format";
 import { useExpirations, useTypeReport } from "./api";
 import { ExpirationList } from "./expiration-list";
-import { TypeCard, type TypeCardStats } from "./type-card";
+import { TypeRow, type TypeRowStats } from "./type-row";
 import type { ExpirationFilters, TypeReportEntry } from "./types";
 
 const NO_FILTERS: ExpirationFilters = { teamId: "", documentTypeId: "" };
@@ -43,13 +44,13 @@ const NOT_CONVOCABLE_NOTICE = (
   </Alert>
 );
 
-/** Documents of the society for staff: the totals, then one card per document type. */
+/** Documents of the society for staff: the totals, then one row per document type. */
 function DocumentsOverview() {
   const types = useDocumentTypes();
   const report = useTypeReport();
   const entries = new Map((report.data?.data ?? []).map((entry) => [entry.documentTypeId, entry]));
   const total = (pick: (entry: TypeReportEntry) => number) => (report.data?.data ?? []).reduce((sum, entry) => sum + pick(entry), 0);
-  const statsOf = (typeId: string): TypeCardStats => {
+  const statsOf = (typeId: string): TypeRowStats => {
     if (report.isLoading) return { state: "loading" };
     if (report.error) return { state: "error" };
     return entries.get(typeId) ?? { validPeople: 0, expiringPeople: 0, expiredPeople: 0, missingPeople: 0 };
@@ -57,31 +58,32 @@ function DocumentsOverview() {
   const documents = (count: number) => pluralWord(count, "documento", "documenti");
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
+      {report.isLoading ? <StatGroupSkeleton label="Caricamento del rendiconto" /> : null}
       {report.data ? (
-        <section aria-label="Rendiconto dei documenti" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatTile label="In regola" tone="success" icon={Check} value={total((entry) => entry.validPeople)} unit={documents(total((entry) => entry.validPeople))} />
-          <StatTile label="In scadenza" tone="warning" icon={Clock} value={total((entry) => entry.expiringPeople)} unit={documents(total((entry) => entry.expiringPeople))} />
-          <StatTile label="Scaduti" tone="danger" icon={AlertTriangle} value={total((entry) => entry.expiredPeople)} unit={documents(total((entry) => entry.expiredPeople))} />
-          <StatTile label="Mancanti" tone="danger" icon={FileX} value={total((entry) => entry.missingPeople)} unit={documents(total((entry) => entry.missingPeople))} />
-        </section>
+        <StatGroup label="Rendiconto dei documenti">
+          <StatTile label="In regola" value={total((entry) => entry.validPeople)} unit={documents(total((entry) => entry.validPeople))} />
+          <StatTile label="In scadenza" tone={total((entry) => entry.expiringPeople) > 0 ? "warning" : "default"} value={total((entry) => entry.expiringPeople)} unit={documents(total((entry) => entry.expiringPeople))} />
+          <StatTile label="Scaduti" tone={total((entry) => entry.expiredPeople) > 0 ? "danger" : "default"} value={total((entry) => entry.expiredPeople)} unit={documents(total((entry) => entry.expiredPeople))} />
+          <StatTile label="Mancanti" tone={total((entry) => entry.missingPeople) > 0 ? "danger" : "default"} value={total((entry) => entry.missingPeople)} unit={documents(total((entry) => entry.missingPeople))} />
+        </StatGroup>
       ) : null}
 
       <section aria-labelledby="types-heading" className="flex flex-col gap-4">
         <h2 id="types-heading" className="text-lg font-semibold tracking-title text-fg">
           Documenti
         </h2>
-        {types.isLoading ? <PageSkeleton /> : null}
+        {types.isLoading ? <SkeletonRows label="Caricamento dei documenti" /> : null}
         {types.error ? <ErrorState title="Documenti non disponibili" message={describeError(types.error)} onRetry={() => void types.refetch()} /> : null}
         {types.data && types.data.data.length === 0 ? (
           <EmptyState icon={CalendarCheck} title="Nessun tipo di documento" description="I tipi di documento della società compaiono qui, ognuno con chi è in regola e chi no." />
         ) : null}
         {types.data && types.data.data.length > 0 ? (
-          <ul aria-label="Documenti" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <RowList label="Documenti">
             {types.data.data.map((type) => (
-              <TypeCard key={type.id} type={type} stats={statsOf(type.id)} />
+              <TypeRow key={type.id} type={type} stats={statsOf(type.id)} />
             ))}
-          </ul>
+          </RowList>
         ) : null}
       </section>
 
@@ -138,7 +140,7 @@ function OwnExpirations() {
   );
 }
 
-/** Module 02: for staff the document types as cards (people inside), for athletes and guardians their own expiries. */
+/** Module 02: for staff the document types (people inside), for athletes and guardians their own expiries. */
 export function ExpirationsPage() {
   const canReadAll = usePermission("documents:read");
   return (
@@ -148,7 +150,7 @@ export function ExpirationsPage() {
         title="Scadenze e documenti"
         description={
           canReadAll
-            ? "Un documento per volta: apri una card per vedere chi è in regola, chi sta per scadere e chi è in ritardo."
+            ? "Chi è in regola, chi sta per scadere e chi manca, documento per documento."
             : "Le scadenze dei tuoi documenti e di quelli dei tuoi figli."
         }
       />

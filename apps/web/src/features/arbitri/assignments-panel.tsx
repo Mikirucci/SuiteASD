@@ -1,18 +1,20 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, ClipboardList, Clock, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Check, ClipboardList, Clock, Pencil, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
 import { useState } from "react";
 import {
   Button,
   Chip,
   ConfirmDialog,
   DataList,
+  DropdownMenuItem,
   EmptyState,
-  IconButton,
   LoadMore,
   PillFilter,
   type PillOption,
+  RowLayout,
+  RowMenu,
   Select,
   useToast,
 } from "@/components/ui";
@@ -66,34 +68,49 @@ function AssignmentRow({ assignment, canWrite, onFee, onDelete, onReimburse, bus
   const { match } = assignment;
   const title = matchTitle(assignment);
   const where = [match.competitionName, match.groupName, match.round === null ? null : `giornata ${match.round}`].filter(Boolean).join(", ");
+  const reimbursed = assignment.reimbursedAt !== null;
   return (
-    <div className="flex flex-col gap-3 p-3 sm:p-4">
-      <div className="flex flex-col gap-1">
-        <p className="break-words text-sm font-semibold text-fg">{title}</p>
-        <p className="break-words text-xs text-fg-muted">
-          {where}
-          {match.date ? ` · ${formatMatchDate(match.date)}` : ""}
-        </p>
-        <p className="text-sm text-fg">
-          Arbitro: <span className="font-medium">{assignment.refereeName}</span>
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {assignment.feeCents !== null ? <span className="text-base font-semibold tabular-nums text-fg">{formatEuro(assignment.feeCents)}</span> : null}
-        {refundChip(assignment)}
-      </div>
-      {canWrite ? (
-        <div className="flex flex-wrap items-center gap-1 border-t border-line pt-3">
+    <RowLayout
+      trailing={
+        <>
+          {refundChip(assignment)}
           {assignment.feeCents !== null ? (
-            <Button variant="soft" loading={busy} onClick={() => onReimburse(assignment, assignment.reimbursedAt === null)}>
-              {assignment.reimbursedAt === null ? "Segna come rimborsato" : "Annulla il rimborso"}
+            <span className="text-base font-semibold tabular-nums text-fg sm:min-w-20 sm:text-right">{formatEuro(assignment.feeCents)}</span>
+          ) : null}
+          {canWrite && assignment.feeCents !== null && !reimbursed ? (
+            <Button variant="secondary" size="sm" loading={busy} onClick={() => onReimburse(assignment, true)}>
+              Segna come rimborsato
             </Button>
           ) : null}
-          <IconButton aria-label={`Modifica il compenso, ${title}`} icon={<Pencil />} onClick={() => onFee(assignment)} />
-          <IconButton aria-label={`Elimina la designazione, ${title}`} icon={<Trash2 />} onClick={() => onDelete(assignment)} />
-        </div>
-      ) : null}
-    </div>
+        </>
+      }
+      end={
+        canWrite ? (
+          <RowMenu name={title}>
+            <DropdownMenuItem icon={<Pencil />} aria-label={`Modifica il compenso, ${title}`} onSelect={() => onFee(assignment)}>
+              Modifica il compenso
+            </DropdownMenuItem>
+            {reimbursed ? (
+              <DropdownMenuItem icon={<RotateCcw />} disabled={busy} onSelect={() => onReimburse(assignment, false)}>
+                Annulla il rimborso
+              </DropdownMenuItem>
+            ) : null}
+            <DropdownMenuItem icon={<Trash2 />} tone="danger" aria-label={`Elimina la designazione, ${title}`} onSelect={() => onDelete(assignment)}>
+              Elimina
+            </DropdownMenuItem>
+          </RowMenu>
+        ) : null
+      }
+    >
+      <p className="break-words text-sm font-semibold text-fg">{title}</p>
+      <p className="break-words text-sm text-fg-muted">
+        {where}
+        {match.date ? ` · ${formatMatchDate(match.date)}` : ""}
+      </p>
+      <p className="break-words text-sm text-fg-muted">
+        Arbitro: <span className="font-medium text-fg">{assignment.refereeName}</span>
+      </p>
+    </RowLayout>
   );
 }
 
@@ -178,11 +195,11 @@ export function AssignmentsPanel({ canWrite, referees, refereesFailed }: Assignm
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
-        <PillFilter label="Filtra per rimborso" options={REIMBURSED_OPTIONS} value={reimbursed} onChange={setReimbursed} />
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <Select
             className="w-full sm:w-72"
             label="Arbitro"
+            hideLabel
             options={[{ value: "", label: "Tutti gli arbitri" }, ...referees.map((referee) => ({ value: referee.id, label: `${referee.firstName} ${referee.lastName}` }))]}
             value={refereeId}
             onChange={(event) => setRefereeId(event.target.value)}
@@ -190,6 +207,7 @@ export function AssignmentsPanel({ canWrite, referees, refereesFailed }: Assignm
           />
           {assignments.items && assignments.items.length > 0 ? newButton : null}
         </div>
+        <PillFilter label="Filtra per rimborso" options={REIMBURSED_OPTIONS} value={reimbursed} onChange={setReimbursed} />
       </div>
 
       <DataList

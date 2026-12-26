@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowLeft, Lock, Users } from "lucide-react";
+import { Lock, Users } from "lucide-react";
 import { useState } from "react";
 import {
-  ButtonLink,
+  BackLink,
   DataBoundary,
   EmptyState,
-  SectionHeading,
+  PageHeader,
   Select,
   Tabs,
   TabsContent,
@@ -27,18 +27,8 @@ export function PresenzePage() {
   const teamId = chosenTeamId ?? teamList[0]?.id ?? null;
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-4">
-        <ButtonLink href="/calendario" variant="ghost" className="self-start">
-          <ArrowLeft aria-hidden="true" />
-          Calendario
-        </ButtonLink>
-        <SectionHeading
-          as="h1"
-          title="Presenze"
-          description="Segna chi è in palestra con un tocco. Lo storico e la percentuale di ogni atleta si aggiornano da soli."
-        />
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader back={<BackLink href="/calendario">Calendario</BackLink>} title="Presenze" description="Segna chi è in palestra con un tocco." />
       {access.canSeeAttendance ? (
         <DataBoundary
           isLoading={teams.isLoading}

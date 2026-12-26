@@ -1,8 +1,8 @@
 "use client";
 
-import { Coins, Package, Plus, Shirt, UserCheck } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useState } from "react";
-import { Button, EmptyState, ErrorState, Skeleton, StatTile } from "@/components/ui";
+import { Button, EmptyState, ErrorState, RowList, SkeletonRows, StatGroup, StatGroupSkeleton, StatTile } from "@/components/ui";
 import { usePermission } from "@/hooks/use-permission";
 import { describeError } from "@/lib/api";
 import { formatEuro, pluralize } from "@/lib/format";
@@ -10,32 +10,22 @@ import { ResourceFormDialog, type ResourceDialogState } from "../crud/resource-f
 import { kitsConfig } from "../resources/kits";
 import type { Kit } from "../types";
 import { useKitGroups } from "./api";
-import { KitGroupCard } from "./kit-group-card";
+import { KitGroupRow } from "./kit-group-row";
 
-function OverviewSkeleton() {
-  return (
-    <div role="status" aria-busy="true" aria-label="Caricamento delle divise" className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((index) => (
-          <Skeleton key={index} className="h-28 rounded-lg" />
-        ))}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {[0, 1, 2].map((index) => (
-          <Skeleton key={index} className="h-36 rounded-lg" />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** The wardrobe of the society: totals on top, then one card for each item. The pieces, with search and filters, are inside each card. */
+/** The wardrobe of the society: totals on top, then one row for each item. The pieces, with search and filters, are inside each of them. */
 export function KitsOverview() {
   const canWrite = usePermission(kitsConfig.writePermission);
   const groups = useKitGroups();
   const [form, setForm] = useState<ResourceDialogState<Kit> | null>(null);
 
-  if (groups.isLoading) return <OverviewSkeleton />;
+  if (groups.isLoading) {
+    return (
+      <div className="flex flex-col gap-6">
+        <StatGroupSkeleton label="Caricamento delle divise" />
+        <SkeletonRows rows={3} label="Caricamento dei capi" />
+      </div>
+    );
+  }
   if (groups.error || !groups.data) {
     return <ErrorState title="Divise non disponibili" message={describeError(groups.error)} onRetry={() => void groups.refetch()} />;
   }
@@ -49,14 +39,14 @@ export function KitsOverview() {
   ) : undefined;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       {list.length > 0 ? (
-        <section aria-label="Rendiconto delle divise" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatTile label="Capi" icon={Shirt} value={sum((group) => group.total)} note={pluralize(list.length, "tipo di capo", "tipi di capo")} />
-          <StatTile label="Assegnati" tone="success" icon={UserCheck} value={sum((group) => group.assigned)} note="in mano ai tesserati" />
-          <StatTile label="In magazzino" tone="brand" icon={Package} value={sum((group) => group.inStock)} note="pronti da consegnare" />
-          <StatTile label="Costo" icon={Coins} value={formatEuro(sum((group) => group.totalCostCents))} note="registrato nel bilancio" />
-        </section>
+        <StatGroup label="Rendiconto delle divise">
+          <StatTile label="Capi" value={sum((group) => group.total)} note={pluralize(list.length, "tipo di capo", "tipi di capo")} />
+          <StatTile label="Assegnati" value={sum((group) => group.assigned)} note="in mano ai tesserati" />
+          <StatTile label="In magazzino" value={sum((group) => group.inStock)} note="pronti da consegnare" />
+          <StatTile label="Costo" value={formatEuro(sum((group) => group.totalCostCents))} note="registrato nel bilancio" />
+        </StatGroup>
       ) : null}
 
       <section aria-labelledby="kit-groups-heading" className="flex flex-col gap-4">
@@ -69,11 +59,11 @@ export function KitsOverview() {
         {list.length === 0 ? (
           <EmptyState icon={kitsConfig.icon} title={kitsConfig.copy.emptyTitle} description={kitsConfig.copy.emptyDescription} action={newButton} />
         ) : (
-          <ul aria-label="Capi" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <RowList label="Capi">
             {list.map((group) => (
-              <KitGroupCard key={group.item} group={group} />
+              <KitGroupRow key={group.item} group={group} />
             ))}
-          </ul>
+          </RowList>
         )}
       </section>
 

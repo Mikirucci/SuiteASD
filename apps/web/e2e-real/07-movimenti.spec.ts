@@ -25,9 +25,9 @@ test.describe("uscite e bilancio sul backend reale", () => {
     const tiles = page.getByRole("region", { name: "Rendiconto delle uscite" });
     const { money } = society;
     const booked = money.venueCostCents + money.tripCostCents + money.refereeFeeCents;
-    await expect(tiles.getByText("Spese del periodo").locator("../..")).toContainText(euro(money.manualExpense.cents + booked));
-    await expect(tiles.getByText("Registrate qui").locator("../..")).toContainText(euro(money.manualExpense.cents));
-    await expect(tiles.getByText("Da altre sezioni").locator("../..")).toContainText(euro(booked));
+    await expect(tiles.getByText("Spese del periodo").locator("..")).toContainText(euro(money.manualExpense.cents + booked));
+    await expect(tiles.getByText("Registrate qui").locator("..")).toContainText(euro(money.manualExpense.cents));
+    await expect(tiles.getByText("Da altre sezioni").locator("..")).toContainText(euro(booked));
 
     // one card per category
     const cards = page.getByRole("list", { name: "Categorie", exact: true });
@@ -120,7 +120,7 @@ test.describe("uscite e bilancio sul backend reale", () => {
 
   test("il bilancio legge le stesse uscite delle uscite, e lo stesso vale per le entrate", async ({ page }) => {
     const figure = async (region: string, label: string): Promise<string> => {
-      const text = await page.getByRole("region", { name: region }).getByText(label, { exact: true }).locator("../..").innerText();
+      const text = await page.getByRole("region", { name: region }).getByText(label, { exact: true }).locator("..").innerText();
       return /€\s?([\d.]+)/.exec(text)?.[1] ?? "";
     };
     await loginAs(page, society.people.admin, "/altro/uscite");
