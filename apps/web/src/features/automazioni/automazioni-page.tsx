@@ -35,10 +35,7 @@ export function AutomazioniPage() {
     <div className="flex flex-col gap-8">
       <SectionHeading
         as="h1"
-        index={8}
-        label="Gestione delegata"
-        title="Tu pensi alla squadra. Al resto, l'app."
-        highlight="l'app."
+        title="Automazioni"
         description="Promemoria, convocazioni, ricevute e avvisi partono da soli. Qui vedi cosa fa l'app per te, cambi le soglie e controlli ogni esecuzione."
       />
       {canRead ? (

@@ -31,7 +31,7 @@ describe("Uscite", () => {
   it("shows the totals of the year, the sections that feed it and one card per category", async () => {
     const api = stubApi(ledgerRoutes());
     const { container } = renderWithProviders(<LedgerOverviewPage kind="EXPENSE" />);
-    expect(await screen.findByRole("heading", { level: 1, name: /Dove vanno i soldi\./ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Uscite" })).toBeInTheDocument();
 
     const tiles = await screen.findByRole("region", { name: "Rendiconto delle uscite" });
     expect(within(tiles).getByText("Spese del periodo").parentElement?.parentElement).toHaveTextContent(/€\s805.*3 spese/);
@@ -156,7 +156,7 @@ describe("Entrate", () => {
   it("shows where the money comes from: the totals, the sections that feed it and one card per category", async () => {
     const api = stubApi(ledgerRoutes());
     const { container } = renderWithProviders(<LedgerOverviewPage kind="INCOME" />);
-    expect(await screen.findByRole("heading", { level: 1, name: /Da dove arrivano i soldi\./ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Entrate" })).toBeInTheDocument();
 
     const tiles = await screen.findByRole("region", { name: "Rendiconto delle entrate" });
     expect(within(tiles).getByText("Entrate del periodo").parentElement?.parentElement).toHaveTextContent(/€\s2240.*3 entrate/);

@@ -8,7 +8,8 @@ export { Card, CardHeader, type CardHeaderProps, type CardPadding, type CardProp
 export { Checkbox, type CheckboxProps } from "./checkbox";
 export { AutoChip, Chip, PaymentChip, type ChipProps, type ChipTone, type PaymentStatus } from "./chip";
 export { ConfirmDialog, type ConfirmDialogProps } from "./confirm-dialog";
-export { DataBoundary,type DataBoundaryProps } from "./data-boundary";
+export { CourtLines } from "./court-lines";
+export { DataBoundary, type DataBoundaryProps } from "./data-boundary";
 export { DataList, DataListRow, type DataListProps, type DataListRowProps } from "./data-list";
 export { DataTable, type DataTableColumn, type DataTableProps } from "./data-table";
 export { Dialog, DialogClose, DialogContent, DialogTrigger, type DialogContentProps } from "./dialog";
@@ -27,8 +28,9 @@ export { ProgressBar, type ProgressBarProps, type ProgressTone } from "./progres
 export { ProgressRing, formatGrade, gradeTone, type ProgressRingProps, type RingTone } from "./progress-ring";
 export { Reveal, type RevealProps } from "./reveal";
 export { InfoGroup, InfoRow, InfoRows, type InfoGroupProps } from "./info-list";
+export { SettingsSection, type SettingsSectionProps } from "./settings-section";
 export { SiteFooter } from "./site-footer";
-export { SectionHeading, Highlight, type SectionHeadingProps } from "./section-heading";
+export { SectionHeading, type SectionHeadingProps } from "./section-heading";
 export { Select, type SelectOption, type SelectProps } from "./select";
 export { Skeleton, SkeletonRows } from "./skeleton";
 export { StatusMark, type StatusMarkProps, type StatusMarkState } from "./status-mark";

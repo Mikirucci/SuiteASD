@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { KeyRound, LinkIcon } from "lucide-react";
+import { LinkIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -100,7 +100,7 @@ export function ResetPasswordForm() {
           {...register("newPassword")}
         />
         <PasswordInput label="Ripeti la password" autoComplete="new-password" required error={errors.confirmPassword?.message} {...register("confirmPassword")} />
-        <Button type="submit" size="lg" fullWidth loading={isSubmitting} leftIcon={<KeyRound />}>
+        <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
           Salva la nuova password
         </Button>
       </form>

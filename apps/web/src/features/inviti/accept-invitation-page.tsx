@@ -7,9 +7,10 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Alert, Button, Checkbox, EmptyState, ErrorState, Input, SectionHeading, Skeleton } from "@/components/ui";
+import { Alert, Button, Checkbox, EmptyState, ErrorState, Input, Skeleton } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
 import { hasAdministration } from "@/features/auth/areas";
+import { AuthHeading } from "@/features/auth/auth-frame";
 import { PasswordInput } from "@/features/auth/password-input";
 import { isOutdated, OUTDATED_MESSAGE, TEXTS_UNAVAILABLE_MESSAGE, useLegalPages, useReloadLegalPages, versionOf } from "@/features/legal/api";
 import { LegalLink } from "@/features/legal/legal-link";
@@ -146,12 +147,9 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
 
   if (challenge) {
     return (
-      <div className="flex flex-col gap-6">
-        <SectionHeading
-          as="h1"
-          label="Invito"
+      <div>
+        <AuthHeading
           title="Ancora un passaggio."
-          highlight="un passaggio."
           description={`Il tuo account usa la verifica in due passaggi: scrivi il codice dell'app per entrare in ${info.society.name}.`}
         />
         <TwoFactorStep
@@ -169,12 +167,9 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <SectionHeading
-        as="h1"
-        label="Invito"
+    <div>
+      <AuthHeading
         title={`Sei stato invitato da ${info.society.name} come ${ROLE_LABELS[info.role].toLowerCase()}.`}
-        highlight={info.society.name}
         description={
           info.maskedEmail
             ? `L'invito è per ${info.maskedEmail}. Scegli una password per entrare. Se hai già un account, scrivi la password che usi di solito.`
@@ -196,7 +191,7 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
           />
         ) : null}
         <fieldset className="flex flex-col gap-4">
-          <legend className="mb-3 text-xs font-semibold uppercase tracking-label text-fg-muted">Chi sei</legend>
+          <legend className="mb-3 text-xs font-semibold text-fg-muted">Chi sei</legend>
           <p className="-mt-1 text-sm text-fg-muted">Solo se non hai ancora un account.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Input label="Nome" autoComplete="given-name" error={errors.firstName?.message} {...register("firstName")} />

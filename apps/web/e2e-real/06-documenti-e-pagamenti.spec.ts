@@ -98,11 +98,14 @@ test.describe("società nuova: documento, pagamento segnalato, ricevuta", () => 
     await page.getByRole("button", { name: "Completa l'iscrizione" }).click();
     await expect(page).toHaveURL(/\/area-personale$/);
 
-    // The two squares of the home: what to hand in and what to pay
+    // The home: what to hand in, what to pay, and the appointments (or that there are none yet)
     await expect(page.getByRole("region", { name: "Documenti" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Pagamenti" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Questa settimana", exact: true })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Dopo questa settimana" })).toBeVisible();
+    await expect(
+      page
+        .getByRole("link", { name: "Vedi tutto il calendario" })
+        .or(page.getByRole("heading", { name: "Nessun appuntamento in programma" })),
+    ).toBeVisible();
   });
 
   test("Marco carica il certificato: una riga sola, senza il pulsante generale, con il file apribile", async ({ page }) => {

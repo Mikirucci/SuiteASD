@@ -40,7 +40,7 @@ describe("ArbitriPage designations", () => {
     installFakeApi(ROUTES);
     const { container } = renderWithQuery(<ArbitriPage />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Designazioni e rimborsi, sotto controllo." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Arbitri" })).toBeInTheDocument();
     const list = await screen.findByRole("list", { name: "Designazioni" });
     const open = within(list).getAllByRole("listitem")[0];
     expect(open).toHaveTextContent("Aquile Volley - Delfini Volley");

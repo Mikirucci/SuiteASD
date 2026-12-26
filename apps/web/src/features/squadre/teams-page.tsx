@@ -90,9 +90,7 @@ export function TeamsPage() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        label="Squadre"
-        title="Le squadre della società."
-        highlight="squadre"
+        title="Squadre"
         description="Apri una squadra per vedere i tesserati, i prossimi appuntamenti e le quote. Per aggiungere i tesserati manda il link d'iscrizione: gli atleti entrano nella squadra giusta da soli."
       />
 

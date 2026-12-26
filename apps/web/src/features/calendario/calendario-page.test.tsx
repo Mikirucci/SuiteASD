@@ -30,7 +30,7 @@ describe("CalendarioPage week view", () => {
     const { container } = renderWithProviders(<CalendarioPage />);
 
     expect(screen.getByRole("status", { name: "Caricamento degli eventi" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: /Partite e convocazioni, già organizzate\./ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Calendario" })).toBeInTheDocument();
     expect(screen.getByText("9 – 15 novembre 2026")).toBeInTheDocument();
 
     const list = await screen.findByRole("list", { name: "Eventi del giorno" });

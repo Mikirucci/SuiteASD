@@ -16,10 +16,7 @@ export function ActionsSection() {
   return (
     <ShowcaseSection
       id="azioni"
-      index={2}
-      label="Azioni"
-      title="Pulsanti con ogni stato visibile."
-      highlight="ogni stato"
+      title="Azioni"
       description="Normale, disabilitato e in caricamento. Hover, premuto e focus da tastiera si vedono provandoli."
     >
       <div className="grid gap-8">

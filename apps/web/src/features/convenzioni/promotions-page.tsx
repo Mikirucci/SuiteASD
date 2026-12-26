@@ -184,9 +184,7 @@ export function PromotionsPage() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        label="Convenzioni"
-        title="Le convenzioni con i partner."
-        highlight="convenzioni"
+        title="Convenzioni"
         description="Crea la card di un accordo, scegli a chi è rivolta e pubblicala: chi la riceve la trova nella sua area e ne viene avvisato."
       />
       {canWrite ? <SocietyLogoPanel logoUrl={logoUrl} /> : null}

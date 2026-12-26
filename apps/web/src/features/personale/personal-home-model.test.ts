@@ -4,13 +4,14 @@ import { at, makeConvocation, makeEvent, SARA, TEAM_U16, TEAM_SERIE_D } from "@/
 import { indicator } from "@/features/tesserati/test-support";
 import type { Subject } from "./subjects";
 import type { Fee } from "@/features/quote/types";
+import { feeSummary } from "@/features/quote/format";
 import {
   AFTER_WEEK_SHOWN,
   answerState,
   buildAppointmentRows,
-  feeSummary,
   homeWindow,
   nearestExpiry,
+  nextAppointment,
   splitByWeek,
   type SubjectProfile,
 } from "./personal-home-model";
@@ -209,5 +210,26 @@ describe("feeSummary", () => {
   it("has nothing to report when everything is paid", () => {
     const summary = feeSummary([fee({ status: "PAID" })]);
     expect(summary).toMatchObject({ dueCount: 0, dueCents: 0, overdueCount: 0, claimedCount: 0, next: null });
+  });
+});
+
+describe("nextAppointment", () => {
+  const now = at(11, 12, 10);
+  const later = makeEvent({ id: "ev-later", startsAt: at(11, 14, 20, 30), team: TEAM_U16 });
+
+  it("skips what already started or was cancelled", () => {
+    const started = makeEvent({ id: "ev-started", startsAt: at(11, 12, 8), team: TEAM_U16 });
+    const cancelled = makeEvent({ id: "ev-off", startsAt: at(11, 13, 19), team: TEAM_U16, status: "CANCELLED" });
+    const rows = buildAppointmentRows([started, cancelled, later], [], [profile(SARA_SUBJECT, [TEAM_U16.id])]);
+    expect(nextAppointment(rows, new Date(now)).map((row) => row.event.id)).toEqual(["ev-later"]);
+  });
+
+  it("keeps together everybody who has the same event", () => {
+    const rows = buildAppointmentRows([later], [], [profile(SARA_SUBJECT, [TEAM_U16.id]), profile(ANNA_SUBJECT, [TEAM_U16.id])]);
+    expect(nextAppointment(rows, new Date(now)).map((row) => row.subject?.name)).toEqual(["Sara Conti", "Anna Conti"]);
+  });
+
+  it("is empty when nothing is coming", () => {
+    expect(nextAppointment([], new Date(now))).toEqual([]);
   });
 });

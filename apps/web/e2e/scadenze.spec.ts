@@ -120,7 +120,7 @@ test.describe("Certificati e scadenze (02)", () => {
     await page.goto("/scadenze");
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "Scadenze sotto controllo. In automatico." }),
+      page.getByRole("heading", { level: 1, name: "Scadenze e documenti" }),
     ).toBeVisible();
     await expect(page.getByRole("heading", { name: "Prossime scadenze" })).toHaveCount(0);
     await expect(page.getByRole("list", { name: "Scadenze dei documenti nei prossimi mesi" })).toHaveCount(0);

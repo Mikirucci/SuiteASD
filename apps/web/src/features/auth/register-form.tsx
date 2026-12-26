@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, BellRing, Link2, Rocket, Users, type LucideIcon } from "lucide-react";
+import { BellRing, Link2, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useForm, useWatch, type Path } from "react-hook-form";
@@ -40,16 +40,14 @@ function stepOfField(field: Path<RegisterValues>): number {
 
 function AfterRegistration() {
   return (
-    <section aria-labelledby="after-registration" className="mt-8 border-t border-line pt-6">
+    <section aria-labelledby="after-registration" className="mt-10 border-t border-line pt-6">
       <h2 id="after-registration" className="text-sm font-semibold text-fg">
         Cosa succede dopo
       </h2>
       <ul aria-labelledby="after-registration" className="mt-4 flex flex-col gap-4">
         {AFTER_REGISTRATION.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex items-start gap-3">
-            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-fg">
-              <Icon className="size-4" />
-            </span>
+            <Icon aria-hidden="true" className="size-5 shrink-0 text-fg-subtle" />
             <p className="min-w-0 text-sm text-fg-muted">
               <span className="block font-medium text-fg">{title}</span>
               {text}
@@ -164,7 +162,7 @@ export function RegisterForm() {
               error={errors.societyName?.message}
               {...register("societyName")}
             />
-            <Button type="submit" size="lg" fullWidth rightIcon={<ArrowRight />}>
+            <Button type="submit" size="lg" fullWidth>
               Continua
             </Button>
           </>
@@ -243,10 +241,10 @@ export function RegisterForm() {
               </p>
             </fieldset>
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
-              <Button variant="ghost" size="lg" leftIcon={<ArrowLeft />} onClick={() => goTo(step - 1)}>
+              <Button variant="ghost" size="lg" onClick={() => goTo(step - 1)}>
                 Indietro
               </Button>
-              <Button type="submit" size="lg" loading={isSubmitting} leftIcon={<Rocket />}>
+              <Button type="submit" size="lg" loading={isSubmitting}>
                 Crea la società
               </Button>
             </div>

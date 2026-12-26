@@ -5,7 +5,10 @@ import { useState } from "react";
 import { Button, DataList, EmptyState, LoadMore, PillFilter, type PillOption } from "@/components/ui";
 import { usePermission } from "@/hooks/use-permission";
 import { useCursorQuery } from "@/lib/use-cursor-query";
+import { formatEuro, pluralize } from "@/lib/format";
+import { useAllPages } from "@/lib/use-all-pages";
 import { FeeRow } from "./fee-row";
+import { feeSummary } from "./format";
 import type { Fee } from "./types";
 import { useFeeDialogs } from "./use-fee-dialogs";
 import { useQuoteAccess } from "./use-quote-access";
@@ -18,6 +21,25 @@ const PAYER_OPTIONS: readonly PillOption[] = [
   { value: "OVERDUE", label: "Scaduto" },
   { value: "PAID", label: "Pagato" },
 ];
+
+/** How much is left to pay, before the list that explains it. Quiet while it loads or fails: the list has its own states. */
+function DueSummary() {
+  const fees = useAllPages<Fee>(["fees", "own"], "/fees");
+  if (!fees.data || fees.data.length === 0) return null;
+  const { dueCount, dueCents, overdueCount } = feeSummary(fees.data);
+  return (
+    <section aria-labelledby="due-title" className="flex flex-col gap-1">
+      <h2 id="due-title" className="text-sm font-medium text-fg-muted">
+        Da pagare
+      </h2>
+      <p className="text-2xl font-semibold tabular-nums tracking-title text-fg">{formatEuro(dueCents)}</p>
+      <p className="text-sm text-fg-muted">
+        {dueCount === 0 ? "Sei in pari: nessuna quota in sospeso." : pluralize(dueCount, "quota", "quote")}
+        {overdueCount > 0 ? <span className="font-medium text-danger">, {pluralize(overdueCount, "scaduta", "scadute")}</span> : null}
+      </p>
+    </section>
+  );
+}
 
 /** The fees of an athlete or of a guardian's children: status, "Ho pagato" and receipts. Staff use the plans overview instead. */
 export function FeesPanel() {
@@ -57,6 +79,7 @@ export function FeesPanel() {
 
   return (
     <div className="flex flex-col gap-6">
+      <DueSummary />
       <PillFilter label="Filtra per stato" options={PAYER_OPTIONS} value={status} onChange={setStatus} />
 
       <section aria-label="Elenco quote" className="flex flex-col gap-3">

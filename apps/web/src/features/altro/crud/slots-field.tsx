@@ -35,7 +35,7 @@ export function SlotsField({ field, form, error }: SlotsFieldProps) {
       {field.hint ? <p className="-mt-1 text-sm text-fg-muted">{field.hint}</p> : null}
       {slots.length === 0 ? <p className="text-sm text-fg-muted">Nessun orario fissato.</p> : null}
       {slots.length > 0 ? (
-        <div aria-hidden="true" className="hidden grid-cols-[2fr_1fr_1fr_2.75rem] gap-2 text-xs font-semibold uppercase tracking-label text-fg-muted sm:grid">
+        <div aria-hidden="true" className="hidden grid-cols-[2fr_1fr_1fr_2.75rem] gap-2 text-xs font-semibold text-fg-muted sm:grid">
           <span>Giorno</span>
           <span>Dalle</span>
           <span>Alle</span>

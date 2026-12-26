@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgePercent } from "lucide-react";
+import { BadgePercent, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Badge, DataBoundary, Dialog, DialogContent, DialogClose, Button, EmptyState, SectionHeading } from "@/components/ui";
 import { formatDay } from "@/lib/format";
@@ -53,10 +53,8 @@ export function MyPromotions() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        label="Convenzioni"
-        title="Le tue convenzioni."
-        highlight="convenzioni"
-        description="Mostra la card al partner per ottenere l'agevolazione. Se una convenzione non è ancora valida, la trovi qui con la data di inizio."
+        title="Convenzioni"
+        description="Mostra la card al partner per ottenere l'agevolazione."
       />
       <DataBoundary
         isLoading={cards.isPending}
@@ -75,17 +73,19 @@ export function MyPromotions() {
       >
         <ul aria-label="Convenzioni" className="grid gap-5 md:grid-cols-2 2xl:grid-cols-3">
           {items.map((card) => (
-            <li key={cardKey(card)} className="flex flex-col gap-2">
+            <li key={cardKey(card)} className="relative flex flex-col gap-1">
               <PromotionCard card={card} logoUrl={card.hasSocietyLogo ? logoUrl : null} />
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  variant="secondary"
-                  size="sm"
+              <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 px-1">
+                {/* The whole card opens the details: the hit area of the button covers it */}
+                <button
+                  type="button"
                   onClick={() => setOpen(card)}
                   aria-label={`Mostra i dettagli di ${card.title} per ${card.holderName}`}
+                  className="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold text-primary-fg after:absolute after:inset-0 after:rounded-xl after:content-['']"
                 >
                   Mostra i dettagli
-                </Button>
+                  <ChevronRight aria-hidden="true" className="size-4" />
+                </button>
                 {card.state === "UPCOMING" ? <Badge variant="warning">Valida dal {formatDay(card.validFrom)}</Badge> : null}
               </div>
             </li>

@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LogIn } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -80,12 +79,13 @@ export function LoginForm() {
         error={errors.password?.message}
         {...register("password")}
       />
-      <div className="-mt-2 text-right">
-        <Link href="/password/dimenticata" className="text-sm font-medium text-primary-fg underline-offset-4 hover:underline">
-          Password dimenticata?
-        </Link>
-      </div>
-      <Button type="submit" size="lg" fullWidth loading={isSubmitting} leftIcon={<LogIn />}>
+      <Link
+        href="/password/dimenticata"
+        className="-mt-3 inline-flex min-h-11 items-center self-start rounded-sm text-sm font-medium text-primary-fg underline-offset-4 hover:underline"
+      >
+        Password dimenticata?
+      </Link>
+      <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
         Accedi
       </Button>
       <p className="text-center text-sm text-fg-muted">

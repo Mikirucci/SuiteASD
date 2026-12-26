@@ -44,7 +44,7 @@ test.describe("la società", () => {
     await seedStoredSession(page);
     await page.goto("/societa");
 
-    await expect(page.getByRole("heading", { level: 1, name: /Chi è la tua società/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "La società" })).toBeVisible();
     await expect(page.getByLabel("Partita IVA")).toHaveValue("12345678903");
     expect(await auditAccessibility(page)).toEqual([]);
 
@@ -120,7 +120,7 @@ test.describe("il mio profilo", () => {
     await seedStoredSession(page);
     await page.goto("/account");
 
-    await expect(page.getByRole("heading", { level: 1, name: /I tuoi dati e il tuo accesso/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Il mio profilo" })).toBeVisible();
     await expect(page.getByLabel(/^Telefono/)).toHaveValue("3331234567");
     expect(await noOverflow(page)).toBeLessThanOrEqual(0);
     expect(await auditAccessibility(page)).toEqual([]);

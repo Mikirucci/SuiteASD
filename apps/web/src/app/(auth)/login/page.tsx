@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Accedi" };
 export default function LoginPage() {
   return (
     <>
-      <AuthHeading title="Bentornato" description="Accedi per gestire la tua società." />
+      <AuthHeading title="Bentornato" description="Entra con la tua email e la tua password." />
       <LoginForm />
     </>
   );

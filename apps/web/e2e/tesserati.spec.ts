@@ -96,7 +96,7 @@ test.describe("Tesserati (01)", () => {
     await membersBackend(page);
     await page.goto("/tesserati");
 
-    await expect(page.getByRole("heading", { level: 1, name: "Tutti i tesserati, in ordine." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Tesserati" })).toBeVisible();
     const list = page.getByRole("list", { name: "Tesserati" });
     await expect(list.getByRole("listitem")).toHaveCount(PAGE_SIZE);
 

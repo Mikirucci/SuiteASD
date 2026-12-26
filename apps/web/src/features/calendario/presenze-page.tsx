@@ -35,10 +35,7 @@ export function PresenzePage() {
         </ButtonLink>
         <SectionHeading
           as="h1"
-          index={4}
-          label="Presenze agli allenamenti"
-          title="Chi c'è, a colpo d'occhio."
-          highlight="a colpo d'occhio."
+          title="Presenze"
           description="Segna chi è in palestra con un tocco. Lo storico e la percentuale di ogni atleta si aggiornano da soli."
         />
       </div>

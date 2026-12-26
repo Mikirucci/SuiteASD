@@ -6,7 +6,7 @@ export type CardPadding = "none" | "sm" | "md" | "lg";
 
 const toneClasses: Record<CardTone, string> = {
   default: "bg-surface text-fg",
-  brand: "bg-primary text-white shadow-brand",
+  brand: "bg-primary text-white",
   success: "bg-success-soft text-success",
 };
 
@@ -25,7 +25,7 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   interactive?: boolean;
 }
 
-/** Light rounded surface with a hairline edge and a soft shadow. Never nest a Card inside a Card. */
+/** Flat rounded surface with a hairline edge. Never nest a Card inside a Card. */
 export function Card({ as: Tag = "div", tone = "default", padding = "md", interactive, className, ...props }: CardProps) {
   return (
     <Tag

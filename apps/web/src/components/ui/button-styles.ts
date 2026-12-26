@@ -5,9 +5,9 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary text-white shadow-brand hover:bg-primary-hover active:bg-primary-active disabled:bg-surface-muted disabled:text-fg-subtle disabled:shadow-none",
+    "bg-primary text-white hover:bg-primary-hover active:bg-primary-active disabled:bg-surface-muted disabled:text-fg-subtle",
   secondary:
-    "bg-surface text-fg shadow-soft hover:bg-surface-muted active:bg-ink-200 disabled:bg-surface-muted disabled:text-fg-subtle disabled:shadow-none",
+    "bg-surface text-fg shadow-soft hover:bg-surface-muted active:bg-ink-200 disabled:bg-surface-muted disabled:text-fg-subtle",
   soft: "bg-primary-soft text-brand-700 hover:bg-brand-100 active:bg-brand-200 disabled:bg-surface-muted disabled:text-fg-subtle",
   ghost: "text-fg-muted hover:bg-ink-100 hover:text-fg active:bg-ink-200 disabled:text-fg-subtle",
   danger:
@@ -27,7 +27,7 @@ export const iconOnlySizeClasses: Record<ButtonSize, string> = {
 };
 
 const baseClasses =
-  "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-full font-medium " +
+  "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-md font-semibold " +
   "transition-[background-color,color,transform,box-shadow] duration-200 ease-soft " +
   "active:scale-[0.98] disabled:cursor-not-allowed disabled:translate-y-0 aria-busy:cursor-progress [&_svg]:size-4 [&_svg]:shrink-0";
 

@@ -40,7 +40,7 @@ export function WeekStrip({ weekOf, selected, onSelect, eventDays = [], classNam
       ref={groupRef}
       role="group"
       aria-label="Giorni della settimana"
-      className={cn("relative -m-1 flex gap-1.5 overflow-x-auto p-1 sm:gap-2", className)}
+      className={cn("relative -m-1 flex gap-0.5 overflow-x-auto p-1 sm:gap-2", className)}
     >
       {days.map((day) => {
         const isSelected = isSameDay(day, selected);
@@ -52,13 +52,13 @@ export function WeekStrip({ weekOf, selected, onSelect, eventDays = [], classNam
             aria-pressed={isSelected}
             onClick={() => onSelect(day)}
             className={cn(
-              "flex min-h-16 min-w-11 flex-1 basis-0 flex-col items-center justify-center gap-0.5 rounded-lg py-2 transition-colors duration-150 ease-soft",
+              "flex min-h-16 min-w-11 flex-1 basis-0 flex-col items-center justify-center gap-0.5 rounded-md py-2 transition-colors duration-150 ease-soft",
               isSelected
-                ? "bg-primary text-white shadow-brand"
+                ? "bg-primary text-white"
                 : "text-fg hover:bg-surface-muted",
             )}
           >
-            <span className={cn("text-xs font-medium uppercase tracking-label", isSelected ? "text-white" : "text-fg-muted")}>
+            <span className={cn("text-xs font-medium", isSelected ? "text-white" : "text-fg-muted")}>
               {weekdayFormat.format(day).replace(".", "")}
             </span>{" "}
             <span className="text-lg font-semibold tracking-title">{day.getDate()}</span>{" "}

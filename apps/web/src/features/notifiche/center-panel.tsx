@@ -105,15 +105,28 @@ export function CenterPanel() {
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <PillFilter label="Filtra per stato" options={STATUS_OPTIONS} value={status} onChange={setStatus} />
+        <Select
+          label="Tipo di notifica"
+          hideLabel
+          options={typeOptions}
+          value={type}
+          onChange={(event) => setType(event.target.value)}
+          className="sm:w-64"
+        />
+      </div>
+
       {unread === undefined ? null : (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p ref={summaryRef} tabIndex={-1} className="text-sm font-medium text-fg outline-none">
+          <p ref={summaryRef} tabIndex={-1} className="text-sm text-fg-muted outline-none">
             {summaryOf(unread)}
           </p>
           {unread > 0 ? (
             <Button
-              variant="secondary"
+              variant="ghost"
+              className="-mr-4"
               leftIcon={<CheckCheck />}
               loading={markAllRead.isPending}
               onClick={() => markAllRead.mutate()}
@@ -123,17 +136,6 @@ export function CenterPanel() {
           ) : null}
         </div>
       )}
-
-      <div className="flex flex-col gap-3">
-        <PillFilter label="Filtra per stato" options={STATUS_OPTIONS} value={status} onChange={setStatus} />
-        <Select
-          label="Tipo di notifica"
-          options={typeOptions}
-          value={type}
-          onChange={(event) => setType(event.target.value)}
-          className="sm:max-w-xs"
-        />
-      </div>
 
       <section aria-label="Elenco notifiche" className="flex flex-col gap-3">
         <DataList

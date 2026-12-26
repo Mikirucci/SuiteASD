@@ -48,11 +48,8 @@ export function ClassifichePage() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        index={5}
-        label="Gironi e classifiche"
-        title="Classifiche che si aggiornano da sole."
-        highlight="da sole."
-        description="Inserisci il risultato di una partita: punti, posizioni e quozienti si ricalcolano subito."
+        title="Classifiche"
+        description={canWrite ? "Inserisci il risultato di una partita: punti, posizioni e quozienti si ricalcolano subito." : "Posizioni e risultati, aggiornati a ogni partita."}
       />
 
       {loadError ? (
@@ -73,7 +70,7 @@ export function ClassifichePage() {
               <Skeleton className="h-18" />
             </div>
           ) : (
-            <ScopePicker scope={scope} />
+            <ScopePicker scope={scope} compact={!canWrite} />
           )}
 
           <Tabs value={tab} onValueChange={setTab}>

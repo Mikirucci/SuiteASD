@@ -13,14 +13,14 @@ test.describe("/design", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: "Design system" })).toBeVisible();
     for (const title of [
-      "Colori, testo e spazio, in un solo posto.",
-      "Pulsanti con ogni stato visibile.",
-      "Moduli chiari, con errori leggibili.",
-      "Chi è chi, e a che punto siamo.",
-      "Elenchi, progressi e calendari.",
-      "Sempre chiaro cosa sta succedendo.",
+      "Fondamenta",
+      "Azioni",
+      "Campi",
+      "Persone e stati",
+      "Dati",
+      "Feedback",
     ]) {
-      await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 2, name: title, exact: true })).toBeVisible();
     }
     expect(errors).toEqual([]);
   });

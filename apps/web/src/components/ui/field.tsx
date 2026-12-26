@@ -33,7 +33,7 @@ export function FieldLabel({ htmlFor, required, hidden, children }: FieldLabelPr
     <label htmlFor={htmlFor} className={cn("text-sm font-medium text-fg", hidden && "sr-only")}>
       {children}
       {required ? (
-        <span aria-hidden="true" className="ml-0.5 text-danger">
+        <span aria-hidden="true" className="ml-0.5 text-fg-subtle">
           *
         </span>
       ) : null}
@@ -68,7 +68,7 @@ export function FieldMessages({ ids, hint, error }: FieldMessagesProps) {
 /** Shared control chrome (border, focus ring, error state) for text-like inputs. */
 export const controlClasses =
   "w-full rounded-md border bg-surface px-4 text-base text-fg transition-colors placeholder:text-fg-subtle " +
-  "hover:border-ink-600 focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus " +
+  "hover:border-ink-500 focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus " +
   "disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-subtle";
 
 export function controlBorder(hasError: boolean): string {

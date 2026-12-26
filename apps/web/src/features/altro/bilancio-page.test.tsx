@@ -35,7 +35,7 @@ describe("BilancioPage", () => {
     const api = stubApi(ledgerRoutes());
     const { container } = renderWithProviders(<BilancioPage />);
     expect(screen.getByRole("status", { name: "Caricamento del bilancio" })).toBeInTheDocument();
-    expect(await screen.findByRole("heading", { level: 1, name: /Cosa succede ai soldi\./ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Bilancio" })).toBeInTheDocument();
 
     await ready();
     expect(tile("Entrate")).toHaveTextContent(/€\s2240.*3 entrate/);

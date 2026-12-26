@@ -1,9 +1,9 @@
 "use client";
 
-import { Bell, UserPlus, UserRound } from "lucide-react";
+import { ChevronRight, UserPlus, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Button, Card, DataBoundary, EmptyState, SectionHeading } from "@/components/ui";
+import { Button, DataBoundary, EmptyState, InfoRow, InfoRows, SectionHeading, SettingsSection } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useMember } from "@/features/tesserati/api";
 import { formatDateOnly, teamLabel } from "@/features/tesserati/document-format";
@@ -17,47 +17,40 @@ import { OwnAccessSwitch } from "./own-access-switch";
 import { useSubjectChoice } from "./subject-picker";
 import { usePersonalSubjects, type Subject } from "./subjects";
 
-function Fact({ label, children }: { label: string; children: string | null }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">{label}</dt>
-      <dd className="text-sm text-fg">{children ?? "Non indicato"}</dd>
-    </div>
-  );
-}
+const NOT_SET = "Non indicato";
 
 function SubjectData({ subject }: { subject: Subject }) {
   const member = useMember(subject.memberId);
   const data = member.data;
   return (
-    <Card as="section" aria-label={`Dati di ${subject.name}`} className="flex flex-col gap-6">
-      <h2 className="text-lg font-semibold tracking-title text-fg">{subject.isSelf ? "I tuoi dati" : `Dati di ${subject.name}`}</h2>
-      <DataBoundary
-        isLoading={member.isLoading}
-        error={member.error}
-        onRetry={() => void member.refetch()}
-        isEmpty={!data}
-        loadingLabel="Caricamento dei dati"
-        skeletonRows={3}
-        empty={<EmptyState icon={UserRound} title="Dati non disponibili" description="Riprova tra qualche istante." />}
+      <SettingsSection
+        label={`Dati di ${subject.name}`}
+        title={subject.isSelf ? "I tuoi dati" : `Dati di ${subject.name}`}
+        description="Telefono, email e indirizzo li aggiorni tu. Il resto lo gestisce la società: se c'è un errore, scrivi alla segreteria."
       >
-        {data ? (
-          <>
-            <dl className="grid gap-4 sm:grid-cols-2">
-              <Fact label="Nome">{`${data.firstName} ${data.lastName}`}</Fact>
-              <Fact label="Data di nascita">{data.birthDate ? formatDateOnly(data.birthDate) : null}</Fact>
-              <Fact label="Codice fiscale">{data.fiscalCode}</Fact>
-              <Fact label="Ruolo in campo">{data.fieldRole}</Fact>
-              <Fact label="Squadre">{data.teams.length > 0 ? data.teams.map(teamLabel).join(", ") : null}</Fact>
-            </dl>
-            <p className="text-sm text-fg-muted">
-              Nome, data di nascita e squadre li gestisce la società: se c&apos;è un errore scrivi alla segreteria. Telefono, email e indirizzo li aggiorni tu.
-            </p>
-            <ContactForm key={data.updatedAt} member={data} />
-          </>
-        ) : null}
-      </DataBoundary>
-    </Card>
+        <DataBoundary
+          isLoading={member.isLoading}
+          error={member.error}
+          onRetry={() => void member.refetch()}
+          isEmpty={!data}
+          loadingLabel="Caricamento dei dati"
+          skeletonRows={3}
+          empty={<EmptyState className="shadow-none" icon={UserRound} title="Dati non disponibili" description="Riprova tra qualche istante." />}
+        >
+          {data ? (
+            <>
+              <InfoRows className="-mx-4 -mt-3 border-b border-line sm:-mx-5 sm:px-1">
+                <InfoRow label="Nome">{`${data.firstName} ${data.lastName}`}</InfoRow>
+                <InfoRow label="Data di nascita">{data.birthDate ? formatDateOnly(data.birthDate) : NOT_SET}</InfoRow>
+                <InfoRow label="Codice fiscale">{data.fiscalCode ?? NOT_SET}</InfoRow>
+                <InfoRow label="Ruolo in campo">{data.fieldRole ?? NOT_SET}</InfoRow>
+                <InfoRow label="Squadre">{data.teams.length > 0 ? data.teams.map(teamLabel).join(", ") : NOT_SET}</InfoRow>
+              </InfoRows>
+              <ContactForm key={data.updatedAt} member={data} />
+            </>
+          ) : null}
+        </DataBoundary>
+      </SettingsSection>
   );
 }
 
@@ -65,19 +58,18 @@ function Children({ subjects }: { subjects: readonly Subject[] }) {
   const [adding, setAdding] = useState(false);
   const children = subjects.filter((subject) => !subject.isSelf);
   return (
-    <Card as="section" aria-labelledby="children-title" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="children-title" className="text-lg font-semibold tracking-title text-fg">
-          I tuoi figli
-        </h2>
+    <SettingsSection
+      title="I tuoi figli"
+      action={
         <Button variant="secondary" size="sm" leftIcon={<UserPlus />} onClick={() => setAdding(true)}>
           Aggiungi un figlio
         </Button>
-      </div>
+      }
+    >
       {children.length === 0 ? (
         <p className="text-sm text-fg-muted">Non hai ancora aggiunto nessun figlio.</p>
       ) : (
-        <ul aria-label="Figli" className="flex flex-col gap-3 text-sm font-medium text-fg">
+        <ul aria-label="Figli" className="flex flex-col gap-3 text-base font-medium text-fg">
           {children.map((child) => (
             <li key={child.memberId}>
               {child.name}
@@ -87,7 +79,7 @@ function Children({ subjects }: { subjects: readonly Subject[] }) {
         </ul>
       )}
       <AddChildDialog open={adding} onOpenChange={setAdding} />
-    </Card>
+    </SettingsSection>
   );
 }
 
@@ -101,13 +93,11 @@ export function PersonalProfile() {
   if (!me) return null;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-10">
       <SectionHeading
         as="h1"
-        label="Profilo"
-        title="I tuoi dati, sempre aggiornati."
-        highlight="sempre aggiornati."
-        description="Telefono, email e indirizzo servono alla società per avvisarti. Li cambi qui, senza chiamare nessuno."
+        title="Profilo"
+        description="I tuoi recapiti, il tuo accesso e i tuoi dati."
       />
       {picker}
       {subject ? <SubjectData key={subject.memberId} subject={subject} /> : null}
@@ -119,21 +109,15 @@ export function PersonalProfile() {
 
       <AccountCard />
 
-      <Card as="section" aria-labelledby="alerts-title" className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 id="alerts-title" className="text-lg font-semibold tracking-title text-fg">
-            Avvisi
-          </h2>
-          <p className="text-sm text-fg-muted">Scegli se ricevere gli avvisi nell&apos;app, per email o in entrambi i modi.</p>
-        </div>
+      <SettingsSection title="Avvisi" description="Nell'app, per email o in entrambi i modi.">
         <Link
           href="/area-personale/notifiche"
-          className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary-fg hover:bg-primary-soft"
+          className="-my-2 inline-flex min-h-11 items-center gap-1 self-start rounded-sm text-sm font-semibold text-primary-fg underline-offset-4 hover:underline"
         >
-          <Bell aria-hidden="true" className="size-4" />
           Preferenze di notifica
+          <ChevronRight aria-hidden="true" className="size-4" />
         </Link>
-      </Card>
+      </SettingsSection>
     </div>
   );
 }

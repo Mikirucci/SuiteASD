@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOut, MonitorSmartphone } from "lucide-react";
 import { useState } from "react";
-import { Badge, Button, ConfirmDialog, DataBoundary, EmptyState } from "@/components/ui";
+import { Badge, Button, ConfirmDialog, DataBoundary, EmptyState, SettingsSection } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
 import { describeError, useApiMutation, useApiQuery } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
@@ -62,20 +62,10 @@ export function SessionsPanel() {
   const others = items.filter((session) => !session.current).length;
 
   return (
-    <section aria-labelledby="sessions-title" className="flex flex-col gap-4 border-t border-line pt-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 id="sessions-title" className="text-base font-semibold tracking-title text-fg">
-            Dispositivi connessi
-          </h3>
-          <p className="text-sm text-fg-muted">Dove hai effettuato l&apos;accesso. Se non riconosci un dispositivo, esci da lì.</p>
-        </div>
-        {items.length > 1 || (items.length === 1 && others > 0) ? (
-          <Button variant="secondary" size="sm" leftIcon={<LogOut />} onClick={() => setPending({ kind: "all" })}>
-            Esci da tutti i dispositivi
-          </Button>
-        ) : null}
-      </div>
+    <SettingsSection
+      title="Dispositivi connessi"
+      description="Dove hai effettuato l'accesso. Se non riconosci un dispositivo, esci da lì."
+    >
       <DataBoundary
         isLoading={sessions.isLoading}
         error={sessions.error}
@@ -83,11 +73,11 @@ export function SessionsPanel() {
         isEmpty={items.length === 0}
         loadingLabel="Caricamento dei dispositivi"
         skeletonRows={2}
-        empty={<EmptyState icon={MonitorSmartphone} title="Nessun dispositivo" description="Non ci sono accessi attivi da mostrare." />}
+        empty={<EmptyState className="shadow-none" icon={MonitorSmartphone} title="Nessun dispositivo" description="Non ci sono accessi attivi da mostrare." />}
       >
         <ul aria-label="Dispositivi connessi" className="flex flex-col divide-y divide-line">
           {items.map((session) => (
-            <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0">
               <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-fg">
                   {describeDevice(session.device)}
@@ -108,6 +98,13 @@ export function SessionsPanel() {
             </li>
           ))}
         </ul>
+        {items.length > 1 || others > 0 ? (
+          <div>
+            <Button variant="secondary" leftIcon={<LogOut />} onClick={() => setPending({ kind: "all" })}>
+              Esci da tutti i dispositivi
+            </Button>
+          </div>
+        ) : null}
       </DataBoundary>
       {pending ? (
         <ConfirmDialog
@@ -128,6 +125,6 @@ export function SessionsPanel() {
           onConfirm={() => void confirm()}
         />
       ) : null}
-    </section>
+    </SettingsSection>
   );
 }

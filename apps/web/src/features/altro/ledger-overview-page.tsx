@@ -19,9 +19,7 @@ import { periodHref, usePeriod } from "./use-period";
 
 const COPY = {
   INCOME: {
-    label: "Entrate",
-    title: "Da dove arrivano i soldi.",
-    highlight: "arrivano i soldi.",
+    title: "Entrate",
     description: "Una categoria per volta: quote, sponsor e tutto ciò che entra. Apri una card per vedere le voci che hanno prodotto quell'entrata.",
     path: "/altro/entrate",
     config: incomeConfig,
@@ -32,9 +30,7 @@ const COPY = {
     sourcesText: "Le quote e gli sponsor entrano da soli: quando un pagamento viene registrato e quando un contratto è firmato. Le altre entrate le scrivi qui.",
   },
   EXPENSE: {
-    label: "Uscite",
-    title: "Dove vanno i soldi.",
-    highlight: "vanno i soldi.",
+    title: "Uscite",
     description: "Una categoria per volta: palestre, divise, trasferte, arbitri e le altre spese. Apri una card per vedere le voci che hanno prodotto quell'uscita.",
     path: "/altro/uscite",
     config: expensesConfig,
@@ -86,7 +82,7 @@ export function LedgerOverviewPage({ kind }: { kind: LedgerKind }) {
   const data = summary.data;
 
   return (
-    <PageShell label={copy.label} title={copy.title} highlight={copy.highlight} description={copy.description}>
+    <PageShell title={copy.title} description={copy.description}>
       <div className="flex flex-col gap-8">
         <PeriodBar period={period} />
 

@@ -42,7 +42,7 @@ describe("StatisticsPage hierarchy", () => {
     await renderOverview();
 
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole("heading", { level: 1, name: "La società in un colpo d'occhio." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Statistiche" })).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual([
       "Numeri principali",
       "Quote",

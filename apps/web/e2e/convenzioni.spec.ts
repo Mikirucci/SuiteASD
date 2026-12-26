@@ -85,7 +85,7 @@ test.describe("convenzioni, amministrazione", () => {
   test("the admin creates the first promotion from the empty page, with the preview following what is typed", async ({ page }) => {
     const api = await open(page, "/convenzioni", ADMIN, promotionsBackend([]));
 
-    await expect(page.getByRole("heading", { level: 1, name: /Le convenzioni con i partner/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Convenzioni" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Nessuna convenzione ancora" })).toBeVisible();
     expect(await auditAccessibility(page)).toEqual([]);
 

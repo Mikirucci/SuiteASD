@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Save } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -82,7 +81,7 @@ export function ContactForm({ member }: { member: MemberDetail }) {
         <Input label="Taglia divisa" hint="Ad esempio S, M o L." error={errors.kitSize?.message} {...register("kitSize")} />
       </div>
       <div>
-        <Button type="submit" leftIcon={<Save />} loading={update.isPending} disabled={!isDirty}>
+        <Button type="submit" loading={update.isPending} disabled={!isDirty}>
           Salva i dati
         </Button>
       </div>

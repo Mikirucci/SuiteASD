@@ -63,7 +63,7 @@ test.describe("classifiche", () => {
   test("a coach enters a result and the standings reorder by themselves", async ({ page }) => {
     const { api } = await openAs(page, COACH);
 
-    await expect(page.getByRole("heading", { level: 1, name: /Classifiche che si aggiornano/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Classifiche" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Classifica Girone B" })).toBeVisible();
     await expect(page.getByText("Classifica aggiornata in automatico")).toBeVisible();
     await expect(bodyRows(page).first()).toContainText("Falchi Volley");

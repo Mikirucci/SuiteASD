@@ -1,16 +1,18 @@
 "use client";
 
-import { BellRing } from "lucide-react";
 import { CardHeader, DataBoundary } from "@/components/ui";
+import { useAuth } from "@/features/auth/auth-provider";
 import { usePendingConvocations } from "./api";
 import { ConvocationAnswer } from "./convocation-answer";
 import { pluralize } from "./format";
 
 // A weekly training series asks for dozens of answers: only the nearest ones are shown here, the rest is in the calendar.
-const SHOWN = 5;
+const SHOWN = 3;
 
 /** Athletes and guardians: the convocations waiting for an answer, with the two buttons to answer right there. */
 export function PendingConvocations() {
+  const { me } = useAuth();
+  const showName = me?.roles.includes("GENITORE") ?? false;
   const pending = usePendingConvocations(true);
   const all = pending.data ?? [];
   const items = all.slice(0, SHOWN);
@@ -34,16 +36,15 @@ export function PendingConvocations() {
         skeletonRows={1}
         isEmpty={all.length === 0}
         empty={
-          <p className="flex items-center gap-2 rounded-lg bg-surface p-4 text-sm text-fg-muted shadow-soft">
-            <BellRing aria-hidden="true" className="size-4 shrink-0" />
+          <p className="rounded-lg bg-surface p-4 text-sm text-fg-muted shadow-soft">
             Nessuna convocazione da confermare. Quando ne arriva una, la trovi qui.
           </p>
         }
       >
-        <ul className="flex flex-col gap-3">
+        <ul className="divide-y divide-line rounded-lg bg-surface shadow-soft">
           {items.map((convocation) => (
-            <li key={convocation.id} className="rounded-lg bg-surface p-4 shadow-soft">
-              <ConvocationAnswer convocation={convocation} showEvent />
+            <li key={convocation.id} className="p-4">
+              <ConvocationAnswer convocation={convocation} showEvent showName={showName} />
             </li>
           ))}
         </ul>

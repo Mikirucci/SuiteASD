@@ -31,9 +31,7 @@ export function SponsorsPage() {
 
   return (
     <PageShell
-      label="Sponsor"
-      title="Contratti e scadenze sotto controllo."
-      highlight="sotto controllo."
+      title="Sponsor"
       description="Importi, scadenze e referenti di chi sostiene la società."
       related={<RelatedLink href="/altro/entrate/Sponsor" label="Vedi le entrate degli sponsor" />}
     >

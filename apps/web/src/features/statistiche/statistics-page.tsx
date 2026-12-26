@@ -79,9 +79,7 @@ export function StatisticsPage() {
     <div className="flex flex-col gap-8">
       <SectionHeading
         as="h1"
-        label="Statistiche"
-        title="La società in un colpo d'occhio."
-        highlight="in un colpo d'occhio."
+        title="Statistiche"
         description="Tesserati, certificati, quote e presenze di tutta la società, aggiornati a ogni apertura."
       />
       {canRead ? (

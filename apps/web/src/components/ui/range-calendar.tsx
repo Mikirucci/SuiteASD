@@ -77,7 +77,7 @@ export function RangeCalendar({ value, selection = "range", onChange, className 
 
       <div className="grid grid-cols-7 gap-y-1 text-center" role="presentation">
         {WEEKDAYS.map((weekday) => (
-          <span key={weekday} aria-hidden="true" className="pb-1 text-xs font-medium uppercase tracking-label text-fg-muted">
+          <span key={weekday} aria-hidden="true" className="pb-1 text-xs font-medium text-fg-muted">
             {weekday}
           </span>
         ))}
@@ -100,7 +100,7 @@ export function RangeCalendar({ value, selection = "range", onChange, className 
                   inRange && from && isSameDay(day, from) && "rounded-l-full",
                   inRange && to && isSameDay(day, to) && "rounded-r-full",
                   !inRange && "rounded-full hover:bg-ink-100",
-                  isEdge && "bg-primary text-white shadow-brand hover:bg-primary-hover",
+                  isEdge && "bg-primary text-white hover:bg-primary-hover",
                   !inRange && outside && "text-fg-subtle",
                   !inRange && !outside && "text-fg",
                   isSameDay(day, today) && !isEdge && "ring-1 ring-inset ring-brand-500",

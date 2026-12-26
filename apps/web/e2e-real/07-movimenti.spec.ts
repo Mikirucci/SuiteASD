@@ -20,7 +20,7 @@ test.describe("uscite e bilancio sul backend reale", () => {
     // The fee of the referee falls on the day of the next match: around New Year that is not the year of the other costs
     await loginAs(page, society.people.admin, "/altro/uscite");
     await page.goto(`/altro/uscite?dal=${dayAhead(-30)}&al=${dayAhead(30)}`);
-    await expect(page.getByRole("heading", { level: 1, name: /Dove vanno i soldi/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Uscite" })).toBeVisible();
 
     const tiles = page.getByRole("region", { name: "Rendiconto delle uscite" });
     const { money } = society;

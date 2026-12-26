@@ -92,7 +92,7 @@ describe("EnrolPage", () => {
   it("says which society and team the link is for, and what the person gets", async () => {
     open();
     const { container } = await openPage();
-    expect(screen.getByText("Aquile Volley")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Ti stai iscrivendo a Aquile Volley" })).toBeInTheDocument();
     expect(screen.getByText(/Entri nella squadra Under 16 \(U16\)/)).toBeInTheDocument();
     const gains = within(screen.getByRole("list", { name: "La tua area personale" })).getAllByRole("listitem");
     expect(gains.map((item) => item.textContent)).toEqual([

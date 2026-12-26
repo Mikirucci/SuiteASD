@@ -13,13 +13,11 @@ import { QualificationsSection } from "./qualifications-section";
 export function AccountPage() {
   const professional = usePermission("profile:professional");
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-10">
       <SectionHeading
         as="h1"
-        label="Il mio profilo"
-        title="I tuoi dati e il tuo accesso."
-        highlight="il tuo accesso."
-        description="Telefono, indirizzo e dati personali servono alla società per contattarti e, per chi collabora, per i rimborsi. Qui cambi anche la password e controlli dove hai fatto accesso."
+        title="Il mio profilo"
+        description="I tuoi recapiti, il tuo accesso e i tuoi dati."
       />
       <MyProfileSection />
       {professional ? <QualificationsSection /> : null}

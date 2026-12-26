@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/features/auth/auth-provider";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { formatMatchDate, matchTitle, scoreOf } from "@/features/classifiche/format";
+import { formatMatchDate, matchTitle } from "@/features/classifiche/format";
 import type { Match } from "@/features/classifiche/types";
 import { describeError, useApiMutation, useApiQuery } from "@/lib/api";
 import { EvaluationDialog } from "./evaluation-dialog";
@@ -75,7 +75,6 @@ export function MatchReportView({ matchId }: { matchId: string }) {
   const matchData = match.data;
   const played = matchData?.status === "PLAYED";
   const title = matchData ? matchTitle(matchData) : (cards.data?.label ?? "Pagelle della partita");
-  const score = matchData ? scoreOf(matchData) : null;
   const details = matchData
     ? [
         matchData.round ? `Giornata ${matchData.round}` : null,
@@ -96,10 +95,8 @@ export function MatchReportView({ matchId }: { matchId: string }) {
       </Link>
       <SectionHeading
         as="h1"
-        index={6}
         label="Pagelle e statistiche"
         title={title}
-        highlight={score ?? undefined}
         description={details}
       />
 

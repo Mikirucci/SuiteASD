@@ -28,7 +28,7 @@ export function HomeOverview() {
   const emptySociety = access.setup && summary.data !== undefined && (summary.data.squadre === 0 || summary.data.tesserati === 0);
 
   const header = (description: string) => (
-    <SectionHeading as="h1" label={me.society.name} title={greeting} highlight="buon lavoro." description={`${roles} ${description}`.trim()} />
+    <SectionHeading as="h1" label={me.society.name} title={greeting} description={`${roles} ${description}`.trim()} />
   );
 
   const permissions = me.permissions;

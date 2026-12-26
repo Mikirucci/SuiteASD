@@ -98,19 +98,24 @@ export function CalendarioPage({ initialTeamId = "" }: CalendarioPageProps) {
   };
 
   const teamOptions = [{ value: "", label: "Tutte le squadre" }, ...(teams.data ?? []).map((team) => ({ value: team.id, label: team.name }))];
+  // With one team at most there is nothing to choose: the calendar already shows only that one
+  const showTeams = !access.canRespond || access.canWriteEvents || (teams.data?.length ?? 0) > 1;
   const openForm = () => setPanel({ name: "form", form: { mode: "create", day: toDateInput(day) } });
+
+  const exportButton = (
+    <Button variant={access.canRespond ? "ghost" : "secondary"} leftIcon={<Download />} loading={exportCalendar.isPending} onClick={() => exportCalendar.mutate()}>
+      Esporta in iCal
+    </Button>
+  );
 
   return (
     <div className="flex flex-col gap-8">
       <SectionHeading
         as="h1"
-        index={4}
-        label="Calendario e convocazioni"
-        title="Partite e convocazioni, già organizzate."
-        highlight="già organizzate."
+        title="Calendario"
         description={
           access.canRespond
-            ? "Conferma la presenza alle partite: ti basta un tocco, anche per i tuoi figli."
+            ? "Allenamenti e partite della squadra, giorno per giorno."
             : "Partite, allenamenti, tornei e riunioni. Le convocazioni partono da sole prima della gara."
         }
       />
@@ -118,25 +123,25 @@ export function CalendarioPage({ initialTeamId = "" }: CalendarioPageProps) {
       {access.canRespond ? <PendingConvocations /> : null}
 
       <section aria-label="Calendario della settimana" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3">
-          <Select
-            className="sm:max-w-xs"
-            label="Squadra"
-            options={teamOptions}
-            value={teamId}
-            onChange={(change) => setTeamId(change.target.value)}
-            hint={teams.error ? "Le squadre non sono disponibili al momento." : undefined}
-          />
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          {showTeams ? (
+            <Select
+              className="sm:w-64"
+              label="Squadra"
+              options={teamOptions}
+              value={teamId}
+              onChange={(change) => setTeamId(change.target.value)}
+              hint={teams.error ? "Le squadre non sono disponibili al momento." : undefined}
+            />
+          ) : null}
+          <div className="flex flex-wrap gap-2 empty:hidden sm:ml-auto">
             {access.canSeeAttendance ? (
               <ButtonLink href="/calendario/presenze" variant="secondary">
                 <ClipboardCheck aria-hidden="true" />
                 Presenze allenamenti
               </ButtonLink>
             ) : null}
-            <Button variant="secondary" leftIcon={<Download />} loading={exportCalendar.isPending} onClick={() => exportCalendar.mutate()}>
-              Esporta in iCal
-            </Button>
+            {access.canRespond ? null : exportButton}
             {access.canWriteEvents ? (
               <Button variant="secondary" leftIcon={<FileUp />} onClick={() => setImporting(true)}>
                 Importa da file
@@ -204,6 +209,8 @@ export function CalendarioPage({ initialTeamId = "" }: CalendarioPageProps) {
             </ul>
           </DataBoundary>
         </div>
+        {/* Athletes and guardians need it once: out of the way, under the calendar */}
+        {access.canRespond ? <div className="-ml-4">{exportButton}</div> : null}
       </section>
 
       <EventDetailDialog

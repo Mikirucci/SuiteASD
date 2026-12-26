@@ -12,7 +12,7 @@ test.describe("pagamenti, segreteria", () => {
     await mockQuoteApi(page);
     await page.goto("/quote");
 
-    await expect(page.getByRole("heading", { level: 1, name: /Incassi chiari, piano per piano/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Pagamenti" })).toBeVisible();
     const report = page.getByRole("region", { name: "Rendiconto" });
     await expect(report.getByText("Incassato", { exact: true }).locator("../..")).toContainText(/€\s60/);
     await expect(report.getByText("Da incassare", { exact: true }).locator("../..")).toContainText(/€\s180/);
@@ -147,7 +147,7 @@ test.describe("pagamenti, genitore", () => {
     await mockQuoteApi(page, "athlete");
     await page.goto("/area-personale/pagamenti");
 
-    await expect(page.getByRole("heading", { level: 1, name: /Incassi chiari/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Pagamenti" })).toBeVisible();
     const list = page.getByRole("list", { name: "Quote", exact: true });
     await expect(list.getByRole("listitem")).toHaveCount(2);
     await expect(list).not.toContainText("Marta Bianchi");

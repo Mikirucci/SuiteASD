@@ -81,10 +81,7 @@ export function DataSection() {
   return (
     <ShowcaseSection
       id="dati"
-      index={5}
-      label="Dati"
-      title="Elenchi, progressi e calendari."
-      highlight="progressi"
+      title="Dati"
       description="Ogni elenco gestisce da solo caricamento, errore e vuoto: provali tutti qui sotto."
     >
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
@@ -148,7 +145,7 @@ export function DataSection() {
         </Specimen>
         <Specimen caption="Card partita e convocate">
           <Card tone="brand" className="flex flex-col gap-1">
-            <p className="text-xs font-semibold uppercase tracking-label text-white">Serie D · Girone B · Giornata 6</p>
+            <p className="text-xs font-semibold text-white">Serie D · Girone B · Giornata 6</p>
             <p className="text-lg font-semibold tracking-title">Aquile Volley vs Delfini Volley</p>
             <p className="text-sm text-white">Sabato 14 novembre · 20:30 · Palazzetto</p>
             <div className="mt-4 flex items-center justify-between">

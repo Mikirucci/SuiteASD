@@ -35,7 +35,7 @@ describe("BachecaPage as a reader", () => {
     installFakeApi(ROUTES);
     const { container } = renderWithQuery(<BachecaPage />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Le comunicazioni, in un posto solo." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Bacheca" })).toBeInTheDocument();
     const list = await screen.findByRole("list", { name: "Comunicazioni" });
     expect(within(list).getAllByRole("article")).toHaveLength(2);
     const pinned = within(list).getByRole("article", { name: "Palestra chiusa sabato" });

@@ -118,9 +118,7 @@ export function SocietyPage() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        label="La società"
-        title="Chi è la tua società."
-        highlight="Chi è"
+        title="La società"
         description="Nome, contatti e dati fiscali: finiscono sulle ricevute e nelle comunicazioni."
       />
       <DataBoundary

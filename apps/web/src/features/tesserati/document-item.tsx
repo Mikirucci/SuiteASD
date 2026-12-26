@@ -127,8 +127,8 @@ function ActionsMenu({ typeName, children }: { typeName: string; children: React
 }
 
 /**
- * One document of a member, the same on the admin card and in the personal area: title, status chip, expiry in
- * coloured text, a quiet file line, then "Apri", the action the screen puts forward and a menu with the rest.
+ * One document of a member, the same on the admin card and in the personal area: title with its status, expiry in
+ * coloured text and a quiet file line; beside them "Apri", the action the screen puts forward and a menu with the rest.
  */
 export function DocumentItem({
   heading,
@@ -148,19 +148,17 @@ export function DocumentItem({
   const hasFileActions = Boolean(document?.downloadUrl);
   const hasActions = hasFileActions || Boolean(actions) || Boolean(menuItems);
   return (
-    <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
-          <p className="text-base font-semibold text-fg">{heading}</p>
-          <p className={cn("mt-1 text-sm", EXPIRY_TEXT_CLASSES[tone])}>
-            {hasExpiry ? describeExpiryLine(expiresAt, daysRemaining) : note}
-          </p>
-          {document ? <FileLine document={document} /> : null}
-        </div>
-        <DocumentStatusChip status={status} />
+    <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+      <div className="min-w-0">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold text-fg">
+          {heading}
+          <DocumentStatusChip status={status} />
+        </p>
+        <p className={cn("mt-1 text-sm", EXPIRY_TEXT_CLASSES[tone])}>{hasExpiry ? describeExpiryLine(expiresAt, daysRemaining) : note}</p>
+        {document ? <FileLine document={document} /> : null}
       </div>
       {hasActions ? (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {document && hasFileActions ? (
             <FileActions document={document} heading={heading} typeName={typeName} menuItems={menuItems}>
               {actions}

@@ -129,11 +129,11 @@ describe("PersonalFrame", () => {
     const sidebar = screen.getByRole("navigation", { name: "Sezioni" });
     expect(within(sidebar).getAllByRole("link").map((link) => link.textContent?.trim())).toEqual([
       "Home",
+      "Calendario",
       "Documenti",
       "Pagamenti",
-      "Convenzioni",
-      "Calendario",
       "Classifica",
+      "Convenzioni",
       "Notifiche",
       "Profilo",
     ]);
@@ -155,7 +155,7 @@ describe("PersonalFrame", () => {
     mocks.roles.current = ["GENITORE"];
     renderWithQuery(<PersonalFrame>contenuto</PersonalFrame>);
     const bar = screen.getByRole("navigation", { name: "Navigazione principale" });
-    expect(within(bar).getAllByRole("link").map((link) => link.textContent?.trim())).toEqual(["Home", "Documenti", "Calendario", "Notifiche"]);
+    expect(within(bar).getAllByRole("link").map((link) => link.textContent?.trim())).toEqual(["Home", "Calendario", "Documenti", "Pagamenti"]);
   });
 
   it("lets staff who are also parents step back to the administration", () => {

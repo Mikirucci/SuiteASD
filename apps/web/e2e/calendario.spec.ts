@@ -42,7 +42,7 @@ test.describe("calendario, allenatore", () => {
   test("shows the week strip, the events of the day and the match card, without accessibility violations", async ({ page }) => {
     await openAs(page, "/calendario", coach);
 
-    await expect(page.getByRole("heading", { level: 1, name: /Partite e convocazioni, già organizzate/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Calendario" })).toBeVisible();
     await expect(dayStrip(page).getByRole("button", { name: /gio 12 novembre, con eventi/ })).toHaveAttribute("aria-pressed", "true");
     await expect(dayStrip(page).getByRole("button", { name: /ven 13 novembre, nessun evento/ })).toBeVisible();
     await expect(dayEvents(page).getByRole("heading", { level: 3, name: "Allenamento" })).toBeVisible();
@@ -199,7 +199,7 @@ test.describe("calendario, genitore", () => {
 
   test("confirms with one tap", async ({ page }) => {
     const { api } = await openAs(page, "/area-personale/calendario", GUARDIAN, { viewer: "athlete" });
-    await page.getByRole("button", { name: "Confermo la presenza di Giulia Rossi" }).click();
+    await page.getByRole("button", { name: "Ci sono: Giulia Rossi", exact: true }).click();
     await expect(page.getByText("Presenza confermata", { exact: true })).toBeVisible();
     expect(api.bodies.get("PUT /convocations/cv-m-giulia/response")).toEqual({ status: "CONFIRMED" });
   });
@@ -209,7 +209,7 @@ test.describe("presenze agli allenamenti", () => {
   test("the coach marks who is at training and reads history and percentages", async ({ page }) => {
     const { api } = await openAs(page, "/calendario/presenze", coach);
 
-    await expect(page.getByRole("heading", { level: 1, name: /Chi c'è, a colpo d'occhio/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Presenze" })).toBeVisible();
     await expect(page.getByLabel("Allenamento", { exact: true })).toHaveValue("ev-past");
     await expect(page.getByText("1 presente · 0 assenti · 2 da segnare")).toBeVisible();
     await settle(page);

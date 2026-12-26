@@ -1,8 +1,9 @@
 "use client";
 
-import { FileText, FileUp, Upload } from "lucide-react";
+import { FileText, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button, Card, DataBoundary, EmptyState, SectionHeading } from "@/components/ui";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { documentHeading } from "@/features/tesserati/document-format";
 import { DocumentItem } from "@/features/tesserati/document-item";
 import { DocumentSummary } from "@/features/tesserati/document-summary";
@@ -31,19 +32,26 @@ function DocumentRow({ indicator, document, canUpload, onUpload }: RowProps) {
       status={indicator.status}
       expiresAt={indicator.expiresAt}
       daysRemaining={indicator.daysRemaining}
-      note={isMissing ? (canUpload ? "Non ancora caricato" : "Consegnalo alla società: la segreteria registra le date") : "In regola"}
+      note={isMissing ? (canUpload ? "Non ancora caricato" : "Consegnalo alla società: la segreteria registra le date") : "Senza scadenza"}
       document={document}
       actions={
-        canUpload ? (
-        <Button
-          variant={needsAction ? "primary" : "ghost"}
-          size="sm"
-          leftIcon={<FileUp />}
-          aria-label={`${isMissing ? "Carica" : "Carica la nuova versione di"} ${name}`}
-          onClick={() => onUpload(indicator.documentTypeId)}
-        >
-          {isMissing ? "Carica" : "Carica la nuova versione"}
-        </Button>
+        canUpload && needsAction ? (
+          <Button
+            size="sm"
+            leftIcon={<Upload />}
+            aria-label={`${isMissing ? "Carica" : "Carica la nuova versione di"} ${name}`}
+            onClick={() => onUpload(indicator.documentTypeId)}
+          >
+            Carica
+          </Button>
+        ) : null
+      }
+      // Nothing to do on a document in order: a newer copy is still possible, from the menu
+      menuItems={
+        canUpload && !needsAction ? (
+          <DropdownMenuItem icon={<Upload />} aria-label={`Carica la nuova versione di ${name}`} onSelect={() => onUpload(indicator.documentTypeId)}>
+            Carica la nuova versione
+          </DropdownMenuItem>
         ) : null
       }
     />
@@ -64,7 +72,7 @@ function SubjectDocuments({ subject }: { subject: Subject }) {
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-semibold tracking-title text-fg">{subject.isSelf ? "I tuoi documenti" : `Documenti di ${subject.name}`}</h2>
+        <h2 className={subject.isSelf ? "sr-only" : "text-lg font-semibold tracking-title text-fg"}>{subject.isSelf ? "I tuoi documenti" : `Documenti di ${subject.name}`}</h2>
         {member.data ? <DocumentSummary indicators={member.data.documents} /> : null}
       </div>
 
@@ -125,10 +133,8 @@ export function PersonalDocuments() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        label="Documenti"
-        title="Carica una volta, la società vede subito."
-        highlight="la società vede subito."
-        description="Certificato medico, modulo di iscrizione e privacy: quando carichi un documento, scadenze e promemoria si aggiornano da soli."
+        title="Documenti"
+        description="Quando ne carichi uno, scadenze e promemoria si aggiornano da soli."
       />
       {picker}
       {subject ? (

@@ -70,7 +70,7 @@ test.describe("inviti", () => {
   test("the admin invites a collaborator, copies the link and later revokes an open invitation", async ({ page }) => {
     const api = await open(page, "/inviti", MANAGER, invitationsBackend([COACH]));
 
-    await expect(page.getByRole("heading", { level: 1, name: /Chi può entrare nella società/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Accessi e inviti" })).toBeVisible();
     const list = page.getByRole("list", { name: "Inviti in attesa" });
     await expect(list).toContainText("marco.allenatore@example.test");
     await expect(list).toContainText("Allenatore · Scade tra 5 giorni");

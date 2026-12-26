@@ -21,7 +21,7 @@ const YEARS_SHOWN = 12;
 const cellClasses = (selected: boolean, current: boolean) =>
   cn(
     "touch-target h-11 rounded-md text-sm font-medium capitalize transition-colors duration-150 ease-soft",
-    selected ? "bg-primary text-white shadow-brand hover:bg-primary-hover" : "text-fg hover:bg-ink-100",
+    selected ? "bg-primary text-white hover:bg-primary-hover" : "text-fg hover:bg-ink-100",
     current && !selected && "ring-1 ring-inset ring-brand-500",
   );
 

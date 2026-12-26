@@ -156,10 +156,7 @@ export function MembersPage() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        index={1}
-        label="Tesserati"
-        title="Tutti i tesserati, in ordine."
-        highlight="in ordine."
+        title="Tesserati"
         description={
           canReadAll && !seesAllTeams
             ? "I giocatori delle squadre che segui, con lo stato dei documenti."
