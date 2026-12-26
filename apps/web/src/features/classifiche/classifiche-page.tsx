@@ -88,7 +88,7 @@ export function ClassifichePage() {
               ) : null}
             </TabsList>
             {/* Standings stay mounted, so the positions gained after a result are still tracked while another tab is open */}
-            <TabsContent value="classifica" forceMount>
+            <TabsContent value="classifica" forceMount hidden={tab !== "classifica"}>
               {competition && group ? (
                 <StandingsView key={group.id} competitionId={competition.id} groupId={group.id} />
               ) : loading ? null : (

@@ -68,6 +68,8 @@ describe("ClassifichePage", () => {
     expect(screen.queryByRole("tab", { name: "Gestione" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Partite" }));
     expect(await screen.findByRole("list", { name: "Giornata 1" })).toBeInTheDocument();
+    // The standings stay mounted to follow the positions, but only the open tab is on the page
+    expect(screen.queryByRole("heading", { name: "Classifica Girone B" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Aggiungi partita" })).not.toBeInTheDocument();
   });
 

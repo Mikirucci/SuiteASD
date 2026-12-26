@@ -278,6 +278,17 @@ test.describe("calendario su telefono", () => {
     expect(await auditAccessibility(page)).toEqual([]);
   });
 
+  test("the message after an answer never covers the actions at the bottom", async ({ page }) => {
+    await openAs(page, "/area-personale/calendario", GUARDIAN, { viewer: "athlete" });
+    await page.getByRole("button", { name: "Ci sono: Giulia Rossi", exact: true }).click();
+    const message = page.getByRole("status").filter({ hasText: "Presenza confermata" });
+    await expect(message).toBeVisible();
+    await settle(page);
+    const box = await message.boundingBox();
+    expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
+    expect((box?.y ?? 720) + (box?.height ?? 0)).toBeLessThan(720 / 3);
+  });
+
   test("the attendance page fits a 320px screen", async ({ page }) => {
     await openAs(page, "/calendario/presenze", coach);
     await expect(page.getByText("1 presente · 0 assenti · 2 da segnare")).toBeVisible();

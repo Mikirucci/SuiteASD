@@ -53,10 +53,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
+      {/* On a phone the actions are at the bottom (tab bar, buttons of the sheets): the messages come from the top, where they cover none */}
       {/* The live region exists before any toast is added, so announcements are reliable */}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-4 bottom-20 z-toast flex flex-col items-center gap-2 md:inset-x-auto md:bottom-6 md:right-6 md:items-end"
+        className="pointer-events-none fixed inset-x-4 top-[calc(env(safe-area-inset-top)+0.75rem)] z-toast flex flex-col items-center gap-2 md:inset-x-auto md:top-auto md:bottom-6 md:right-6 md:items-end"
       >
         {items.map((item) => (
           <ToastItem key={item.id} item={item} onDismiss={dismiss} />

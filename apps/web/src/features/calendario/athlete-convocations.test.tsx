@@ -75,6 +75,15 @@ describe("convocations of an athlete or a guardian", () => {
     expect(within(section).getByText("Le altre 9 sono nel calendario: rispondi quando si avvicinano.")).toBeInTheDocument();
   });
 
+  it("says it in the singular when only one more convocation is in the calendar", async () => {
+    const four = Array.from({ length: 4 }, (_, index) =>
+      makeConvocation(GIULIA, "PENDING", { id: `cv-${index}`, event: { ...GIULIA_PENDING.event, id: `ev-${index}` } }),
+    );
+    stubApi(calendarRoutes({ "GET /convocations": () => json(200, page(four)) }));
+    renderWithProviders(<CalendarioPage />);
+    expect(await screen.findByText("Un'altra è nel calendario: rispondi quando si avvicina.")).toBeInTheDocument();
+  });
+
   it("declines with an optional reason", async () => {
     const api = stubApi(
       calendarRoutes({

@@ -49,7 +49,9 @@ export function PendingConvocations() {
           ))}
         </ul>
         {hidden > 0 ? (
-          <p className="mt-3 text-sm text-fg-muted">Le altre {hidden} sono nel calendario: rispondi quando si avvicinano.</p>
+          <p className="mt-3 text-sm text-fg-muted">
+            {hidden === 1 ? "Un'altra è nel calendario: rispondi quando si avvicina." : `Le altre ${hidden} sono nel calendario: rispondi quando si avvicinano.`}
+          </p>
         ) : null}
       </DataBoundary>
     </section>
