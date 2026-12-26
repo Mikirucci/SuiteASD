@@ -11,6 +11,7 @@ const ACTION_LABELS: Record<AuditAction, string> = {
   DEACTIVATED: "Account disattivato",
   REACTIVATED: "Account riattivato",
   REMOVED: "Rimosso dalla società",
+  ERASED: "Dati personali cancellati",
 };
 
 function detailOf(entry: AuditEntry): string | null {

@@ -12,7 +12,7 @@ export function SiteFooter({ links = LEGAL_LINKS, className }: { links?: readonl
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
             {links.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="rounded-sm underline-offset-4 hover:text-fg hover:underline">
+                <Link href={link.href} className="inline-flex min-h-6 items-center rounded-sm underline-offset-4 hover:text-fg hover:underline">
                   {link.label}
                 </Link>
               </li>

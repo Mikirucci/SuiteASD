@@ -71,6 +71,10 @@ export interface EnrolBody {
     fieldRole?: string;
   };
   relation: "PADRE" | "MADRE" | "TUTORE" | "ALTRO";
+  /** Version of the privacy notice of the society the person saw. */
+  privacyVersion: string;
+  /** The parent declares to hold parental responsibility (or guardianship): needed when a guardian enrols a child. */
+  guardianDeclaration?: true;
 }
 
 export function enrol(code: string, body: EnrolBody): Promise<SessionResponse> {

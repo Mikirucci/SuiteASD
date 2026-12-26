@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { auditAccessibility } from "./support/axe";
-import { mockApi, seedStoredSession } from "./support/mock-api";
+import { LEGAL_VERSIONS, mockApi, seedStoredSession } from "./support/mock-api";
 import { pageOf, routeApi, type ApiHandler, type RoutedApi } from "./support/route-api";
 
 // Calendar days, not 24-hour blocks: across a daylight-saving change the latter lands on the wrong day.
@@ -153,12 +153,14 @@ test.describe("invito (pagina pubblica)", () => {
     await page.getByLabel("Nome", { exact: true }).fill("Marco");
     await page.getByLabel("Cognome", { exact: true }).fill("Bianchi");
     await page.getByLabel(/^Password/).fill("una-password-valida");
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Entra nella società" }).click();
 
     await expect(page).toHaveURL("/");
     expect(api.bodies.get("POST /invitations/accept")).toEqual({
       token: "tok_E2E-token",
       password: "una-password-valida",
+      privacyVersion: LEGAL_VERSIONS.privacy,
       firstName: "Marco",
       lastName: "Bianchi",
     });
@@ -187,12 +189,14 @@ test.describe("invito (pagina pubblica)", () => {
     await page.getByLabel("Nome", { exact: true }).fill("Marco");
     await page.getByLabel("Cognome", { exact: true }).fill("Bianchi");
     await page.getByLabel(/^Password/).fill("una-password-valida");
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Entra nella società" }).click();
 
     await expect(page).toHaveURL("/");
     expect(api.bodies.get("POST /invitations/accept")).toEqual({
       token: "tok_senza-email",
       password: "una-password-valida",
+      privacyVersion: LEGAL_VERSIONS.privacy,
       email: "marco@example.test",
       firstName: "Marco",
       lastName: "Bianchi",
@@ -227,6 +231,7 @@ test.describe("invito (pagina pubblica)", () => {
       false,
     );
     await page.getByLabel(/^Password/).fill("una-password-valida");
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Entra nella società" }).click();
     await expect(page.getByRole("heading", { name: "Invito non utilizzabile" })).toBeVisible();
     expect(await auditAccessibility(page)).toEqual([]);

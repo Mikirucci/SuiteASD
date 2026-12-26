@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { useAuth } from "@/features/auth/auth-provider";
 import { EmailVerificationBanner } from "@/features/auth/email-verification-banner";
 import { TwoFactorBanner } from "@/features/auth/two-factor-banner";
+import { PendingLegalBanner } from "@/features/legal/pending-banner";
 import { NavBadge } from "./nav-badge";
 import { ADMIN_NAVIGATION, filterItems, isActivePath, visibleEntries, type NavEntry, type NavItem, type ShellNavigation } from "./nav-items";
 import { NavTree, type NavCounts } from "./nav-tree";
@@ -143,6 +144,7 @@ export function AppShell({
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl px-5 pb-10 pt-6 outline-none sm:px-8 lg:px-12 lg:pt-14">
           <EmailVerificationBanner />
           <TwoFactorBanner />
+          <PendingLegalBanner />
           {children}
         </main>
         <SiteFooter className="mx-auto w-full max-w-5xl px-5 pb-28 sm:px-8 lg:px-12 lg:pb-10" />

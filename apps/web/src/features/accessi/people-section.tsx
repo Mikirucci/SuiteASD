@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, History, RotateCcw, ShieldCheck, Trash2, UserRoundCheck } from "lucide-react";
+import { Ban, Eraser, History, RotateCcw, ShieldCheck, Trash2, UserRoundCheck } from "lucide-react";
 import { useState } from "react";
 import { Button, Chip, ConfirmDialog, DataList, EmptyState, LoadMore, useToast } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
@@ -8,11 +8,11 @@ import { describeRoles } from "@/features/shell/role-labels";
 import { usePermission } from "@/hooks/use-permission";
 import { describeError } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
-import { useAccounts, useDeactivateAccount, useReactivateAccount, useRemoveAccount, type Account } from "./api";
+import { useAccounts, useDeactivateAccount, useEraseAccount, useReactivateAccount, useRemoveAccount, type Account } from "./api";
 import { AuditDialog } from "./audit-dialog";
 import { RolesDialog } from "./roles-dialog";
 
-type Pending = { action: "deactivate" | "reactivate" | "remove"; account: Account };
+type Pending = { action: "deactivate" | "reactivate" | "remove" | "erase"; account: Account };
 
 const CONFIRMATIONS: Record<Pending["action"], { title: string; confirmLabel: string; tone: "danger" | "primary"; describe: (name: string) => string }> = {
   deactivate: {
@@ -33,12 +33,26 @@ const CONFIRMATIONS: Record<Pending["action"], { title: string; confirmLabel: st
     tone: "danger",
     describe: (name) => `${name} perde l'accesso e non compare più in questo elenco. Il tesserato, i pagamenti e lo storico restano: non si cancella nulla di personale.`,
   },
+  erase: {
+    title: "Cancellare i dati dell'account?",
+    confirmLabel: "Cancella per sempre",
+    tone: "danger",
+    describe: (name) => `Nome, email e telefono dell'account di ${name} vengono cancellati e al loro posto compare «Persona rimossa». Non potrà più accedere e non si può tornare indietro. La scheda del tesserato si elimina a parte, dalla pagina Tesserati.`,
+  },
+};
+
+const DONE: Record<Pending["action"], string> = {
+  deactivate: "Account disattivato",
+  reactivate: "Account riattivato",
+  remove: "Persona tolta dalla società",
+  erase: "Dati dell'account cancellati",
 };
 
 function AccountRow({
   account,
   isSelf,
   canWrite,
+  canErase,
   canAudit,
   onRoles,
   onAudit,
@@ -47,6 +61,7 @@ function AccountRow({
   account: Account;
   isSelf: boolean;
   canWrite: boolean;
+  canErase: boolean;
   canAudit: boolean;
   onRoles: (account: Account) => void;
   onAudit: (account: Account) => void;
@@ -93,6 +108,11 @@ function AccountRow({
               Rimuovi
             </Button>
           ) : null}
+          {canErase && !isSelf ? (
+            <Button variant="ghost" size="sm" leftIcon={<Eraser />} aria-label={`Cancella i dati dell'account di ${name}`} onClick={() => onAsk({ action: "erase", account })}>
+              Cancella i dati
+            </Button>
+          ) : null}
           {canAudit ? (
             <Button variant="ghost" size="sm" leftIcon={<History />} aria-label={`Storia delle modifiche di ${name}`} onClick={() => onAudit(account)}>
               Storia
@@ -113,11 +133,13 @@ export function PeopleSection() {
   const { toast } = useToast();
   const canRead = usePermission("users:read");
   const canWrite = usePermission("users:write");
+  const canErase = usePermission("users:erase");
   const canAudit = usePermission("users:auditRead");
   const list = useAccounts(canRead);
   const deactivate = useDeactivateAccount();
   const reactivate = useReactivateAccount();
   const remove = useRemoveAccount();
+  const erase = useEraseAccount();
   const [rolesOf, setRolesOf] = useState<Account | null>(null);
   const [auditOf, setAuditOf] = useState<Account | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -137,9 +159,11 @@ export function PeopleSection() {
       if (action === "deactivate") await deactivate.mutateAsync(account.id);
       if (action === "reactivate") await reactivate.mutateAsync(account.id);
       if (action === "remove") await remove.mutateAsync(account.id);
+      if (action === "erase") await erase.mutateAsync(account.id);
       toast({
-        title: action === "deactivate" ? "Account disattivato" : action === "reactivate" ? "Account riattivato" : "Persona tolta dalla società",
-        description: `${account.firstName} ${account.lastName}`,
+        title: DONE[action],
+        // The name of who was erased is not shown again
+        description: action === "erase" ? undefined : `${account.firstName} ${account.lastName}`,
         tone: "success",
       });
       setPending(null);
@@ -173,6 +197,7 @@ export function PeopleSection() {
             account={account}
             isSelf={account.email.toLowerCase() === me?.user.email.toLowerCase()}
             canWrite={canWrite}
+            canErase={canErase}
             canAudit={canAudit}
             onRoles={setRolesOf}
             onAudit={setAuditOf}
@@ -192,7 +217,7 @@ export function PeopleSection() {
           description={copy.describe(`${pending.account.firstName} ${pending.account.lastName}`)}
           confirmLabel={copy.confirmLabel}
           tone={copy.tone}
-          loading={deactivate.isPending || reactivate.isPending || remove.isPending}
+          loading={deactivate.isPending || reactivate.isPending || remove.isPending || erase.isPending}
           error={actionError}
           onConfirm={() => void confirm()}
         />

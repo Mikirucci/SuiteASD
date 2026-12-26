@@ -13,6 +13,7 @@ import { EmergencyContactsSection } from "@/features/account/emergency-contacts-
 import { MyProfileSection } from "@/features/account/my-profile-form";
 import { AddChildDialog } from "./add-child-dialog";
 import { ContactForm } from "./contact-form";
+import { OwnAccessSwitch } from "./own-access-switch";
 import { useSubjectChoice } from "./subject-picker";
 import { usePersonalSubjects, type Subject } from "./subjects";
 
@@ -76,9 +77,12 @@ function Children({ subjects }: { subjects: readonly Subject[] }) {
       {children.length === 0 ? (
         <p className="text-sm text-fg-muted">Non hai ancora aggiunto nessun figlio.</p>
       ) : (
-        <ul aria-label="Figli" className="flex flex-col gap-1 text-sm font-medium text-fg">
+        <ul aria-label="Figli" className="flex flex-col gap-3 text-sm font-medium text-fg">
           {children.map((child) => (
-            <li key={child.memberId}>{child.name}</li>
+            <li key={child.memberId}>
+              {child.name}
+              <OwnAccessSwitch memberId={child.memberId} childName={child.name} />
+            </li>
           ))}
         </ul>
       )}

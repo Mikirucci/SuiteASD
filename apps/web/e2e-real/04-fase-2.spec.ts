@@ -26,7 +26,8 @@ test.describe("iscrizione, area personale e amministrazione sul backend reale", 
     await page.getByLabel("Email").fill(email);
     await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
     await page.getByRole("button", { name: "Continua" }).click();
-    await page.getByLabel("Data di nascita").fill("2011-03-10");
+    await page.getByLabel("Data di nascita").fill("2003-03-10");
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Completa l'iscrizione" }).click();
     await expect(page).toHaveURL(/\/area-personale$/);
 

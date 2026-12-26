@@ -92,9 +92,14 @@ test.describe("society registration", () => {
   async function fillAccess(page: Page, email: string, confirmation: string) {
     await page.getByRole("textbox", { name: "Nome", exact: true }).fill("Michele");
     await page.getByLabel("Cognome").fill("Rucci");
-    await page.getByLabel("Email").fill(email);
+    await page.getByRole("textbox", { name: "Email" }).fill(email);
     await page.getByLabel(/^Password/).fill(MOCK.password);
     await page.getByLabel(/^Ripeti la password/).fill(confirmation);
+  }
+
+  async function acceptTexts(page: Page) {
+    await page.getByRole("checkbox", { name: /Dichiaro di avere i poteri/ }).check();
+    await page.getByRole("checkbox", { name: /clausole indicate al punto 13/ }).check();
   }
 
   test("explains the two steps and what happens next", async ({ page }) => {
@@ -136,9 +141,10 @@ test.describe("society registration", () => {
     await page.goto("/registrazione");
     await fillSociety(page);
     await fillAccess(page, MOCK.takenEmail, MOCK.password);
+    await acceptTexts(page);
     await page.getByRole("button", { name: "Crea la società" }).click();
     await expect(page.getByText("Esiste già un account con questa email")).toBeVisible();
-    await expect(page.getByLabel("Email")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByRole("textbox", { name: "Email" })).toHaveAttribute("aria-invalid", "true");
   });
 
   test("creates the society and opens the app", async ({ page }) => {
@@ -146,6 +152,11 @@ test.describe("society registration", () => {
     await page.goto("/registrazione");
     await fillSociety(page);
     await fillAccess(page, MOCK.email, MOCK.password);
+    await page.getByRole("button", { name: "Crea la società" }).click();
+    await expect(page.getByText("Approva le clausole indicate al punto 13 dei Termini")).toBeVisible();
+    expect(await auditAccessibility(page)).toEqual([]);
+    expect(api.calls).not.toContain("POST /auth/register");
+    await acceptTexts(page);
     await page.getByRole("button", { name: "Crea la società" }).click();
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("heading", { level: 1, name: /Ciao Michele/ })).toBeVisible();

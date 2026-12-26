@@ -5,8 +5,10 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Alert, Button, Card, DataBoundary, Input, SectionHeading, Select, useToast } from "@/components/ui";
 import { applyServerErrors } from "@/features/tesserati/server-errors";
+import { AcceptanceRegister } from "@/features/legal/acceptance-register";
 import { usePermission } from "@/hooks/use-permission";
 import { useSociety, useUpdateSociety, type Society } from "./api";
+import { CloseSocietySection } from "./close-society-section";
 import { LEGAL_FORMS, SOCIETY_FORM_FIELDS, societyPatchOf, societySchema, societyValuesOf, type SocietyValues } from "./society-schema";
 
 const TIMEZONES = ["Europe/Rome", "Europe/London", "Europe/Paris", "Europe/Berlin", "Europe/Madrid", "Europe/Zurich", "Europe/Lisbon"] as const;
@@ -132,6 +134,8 @@ export function SocietyPage() {
       >
         {society.data ? <SocietyForm key={JSON.stringify(society.data)} society={society.data} /> : null}
       </DataBoundary>
+      <AcceptanceRegister />
+      {society.data ? <CloseSocietySection societyName={society.data.name} /> : null}
     </div>
   );
 }

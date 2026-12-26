@@ -28,6 +28,16 @@ const ME = {
   children: [],
 };
 
+/** The legal pages in force, as `GET /legal/pages` lists them. */
+export const LEGAL_VERSIONS = { termini: "1.0", "accordo-trattamento": "1.1", privacy: "1.2", "privacy-gestore": "1.3" } as const;
+
+const LEGAL_PAGES = [
+  { slug: "termini", title: "Termini di servizio", version: LEGAL_VERSIONS.termini, publishedOn: "2026-12-12", requirement: "ACCEPT" },
+  { slug: "accordo-trattamento", title: "Accordo di trattamento dei dati personali", version: LEGAL_VERSIONS["accordo-trattamento"], publishedOn: "2026-12-12", requirement: "ACCEPT" },
+  { slug: "privacy", title: "Informativa privacy", version: LEGAL_VERSIONS.privacy, publishedOn: "2026-12-12", requirement: "ACKNOWLEDGE" },
+  { slug: "privacy-gestore", title: "Privacy del gestore", version: LEGAL_VERSIONS["privacy-gestore"], publishedOn: "2026-12-12", requirement: "ACKNOWLEDGE" },
+];
+
 const CORS = {
   "access-control-allow-origin": "http://localhost:3000",
   "access-control-allow-headers": "authorization,content-type,idempotency-key",
@@ -91,6 +101,13 @@ export async function mockApi(page: Page): Promise<MockApiState> {
       case "GET /notifications/unread-count":
         // The navigation badge asks for it on every page; modules that care override it with routeApi
         await respond(route, 200, { count: 0 });
+        return;
+      case "GET /legal/pages":
+        await respond(route, 200, LEGAL_PAGES);
+        return;
+      case "GET /legal/acceptances/pending":
+        // Nothing to confirm by default; the legal spec overrides it with routeApi
+        await respond(route, 200, []);
         return;
       case "POST /auth/logout":
         await respond(route, 204);

@@ -58,6 +58,8 @@ const CODE_MESSAGES: Record<string, string> = {
   last_admin: "La società deve avere almeno un amministratore attivo: nomina prima un altro amministratore.",
   account_disabled: "L'account è stato disattivato dall'amministrazione della società. Contatta la segreteria.",
   two_factor_required: "Per questa operazione serve la verifica in due passaggi: attivala dal tuo profilo, in «Il tuo account».",
+  cannot_erase_yourself: "Non puoi cancellare il tuo account da qui: lo fa un altro amministratore.",
+  account_in_other_societies: "Questa persona ha accesso anche ad altre società: qui puoi solo toglierla dalla tua, con «Rimuovi».",
   email_not_verified: "Prima conferma la tua email: ti abbiamo scritto un link. Dal banner in alto puoi chiederlo di nuovo.",
 };
 

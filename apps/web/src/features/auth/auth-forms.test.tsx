@@ -1,8 +1,10 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api";
 import { expectNoA11yViolations } from "@/test/a11y";
+import { json, renderWithProviders, stubApi } from "@/test/stub-api";
+import { LEGAL_PAGES } from "../legal/test-support";
 import { LoginForm } from "./login-form";
 import { RegisterForm } from "./register-form";
 
@@ -100,6 +102,22 @@ describe("LoginForm", () => {
 });
 
 describe("RegisterForm", () => {
+  beforeEach(() => {
+    stubApi({ "GET /legal/pages": () => json(200, LEGAL_PAGES) });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const contractBox = () => screen.findByRole("checkbox", { name: /poteri per registrare Aquile Volley.*versione 1\.0.*versione 1\.1/ });
+  const clausesBox = () => screen.getByRole("checkbox", { name: /clausole indicate al punto 13/ });
+
+  async function acceptTexts() {
+    await userEvent.click(await contractBox());
+    await userEvent.click(clausesBox());
+  }
+
   async function fillSociety() {
     await userEvent.type(screen.getByLabelText(/^Nome della società/), "Aquile Volley");
     await userEvent.click(screen.getByRole("button", { name: "Continua" }));
@@ -117,10 +135,11 @@ describe("RegisterForm", () => {
   async function fillValid(overrides: { email?: string; confirm?: string } = {}) {
     await fillSociety();
     await fillAccess(overrides);
+    await acceptTexts();
   }
 
   it("starts with the society only, with the progress and what happens next", () => {
-    render(<RegisterForm />);
+    renderWithProviders(<RegisterForm />);
     expect(screen.getByText("Passo 1 di 2")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "La tua società" })).toBeInTheDocument();
     const steps = within(screen.getByRole("list", { name: "Passi del modulo" })).getAllByRole("listitem");
@@ -134,7 +153,7 @@ describe("RegisterForm", () => {
   });
 
   it("validates the society before moving on", async () => {
-    render(<RegisterForm />);
+    renderWithProviders(<RegisterForm />);
     await userEvent.click(screen.getByRole("button", { name: "Continua" }));
     expect(await screen.findByText("Il nome della società deve avere almeno 2 caratteri")).toBeInTheDocument();
     expect(screen.getByLabelText(/^Nome della società/)).toHaveAttribute("aria-invalid", "true");
@@ -143,7 +162,7 @@ describe("RegisterForm", () => {
   });
 
   it("moves on with the Enter key and puts the focus on the new step", async () => {
-    render(<RegisterForm />);
+    renderWithProviders(<RegisterForm />);
     await userEvent.type(screen.getByLabelText(/^Nome della società/), "Aquile Volley{Enter}");
     const heading = await screen.findByRole("heading", { level: 2, name: "Il tuo accesso" });
     await waitFor(() => expect(heading).toHaveFocus());
@@ -152,7 +171,7 @@ describe("RegisterForm", () => {
   });
 
   it("keeps what was typed when going back and forth", async () => {
-    render(<RegisterForm />);
+    renderWithProviders(<RegisterForm />);
     await fillSociety();
     await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Michele");
     await userEvent.click(screen.getByRole("button", { name: "Indietro" }));
@@ -164,7 +183,7 @@ describe("RegisterForm", () => {
   });
 
   it("rejects short passwords and mismatching confirmation without calling the API", async () => {
-    render(<RegisterForm />);
+    renderWithProviders(<RegisterForm />);
     await fillSociety();
     await userEvent.type(screen.getByLabelText(/^Password/), "corta");
     await userEvent.type(screen.getByLabelText(/^Ripeti la password/), "diversa");
@@ -174,7 +193,7 @@ describe("RegisterForm", () => {
   });
 
   it("asks for the name and the email on the access step", async () => {
-    render(<RegisterForm />);
+    renderWithProviders(<RegisterForm />);
     await fillSociety();
     await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
     expect(await screen.findByText("Inserisci il nome")).toBeInTheDocument();
@@ -184,7 +203,7 @@ describe("RegisterForm", () => {
   });
 
   it("shows a mismatch message when the confirmation differs", async () => {
-    render(<RegisterForm />);
+    renderWithProviders(<RegisterForm />);
     await fillValid({ confirm: "un-altra-password" });
     await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
     expect(await screen.findByText("Le password non coincidono")).toBeInTheDocument();
@@ -192,20 +211,62 @@ describe("RegisterForm", () => {
 
   it("maps the form to the API payload", async () => {
     registerSociety.mockResolvedValue(undefined);
-    render(<RegisterForm />);
+    renderWithProviders(<RegisterForm />);
     await fillValid();
     await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
     await waitFor(() =>
       expect(registerSociety).toHaveBeenCalledWith({
         societyName: "Aquile Volley",
         admin: { email: "presidente@aquilevolley.it", password: "una-password-valida", firstName: "Michele", lastName: "Rucci" },
+        legal: { termsVersion: "1.0", dpaVersion: "1.1", operatorPrivacyVersion: "1.3", specificClausesApproved: true },
       }),
     );
   });
 
+  it("needs both confirmations, and links the texts in another tab", async () => {
+    renderWithProviders(<RegisterForm />);
+    await fillSociety();
+    await fillAccess();
+    for (const [name, href] of [
+      [/^Termini di servizio/, "/termini"],
+      [/^Accordo di trattamento/, "/accordo-trattamento"],
+      [/^Privacy del Gestore/, "/privacy-gestore"],
+    ] as const) {
+      const link = screen.getByRole("link", { name });
+      expect(link).toHaveAttribute("href", href);
+      expect(link).toHaveAttribute("target", "_blank");
+    }
+    await userEvent.click(await contractBox());
+    await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
+    expect(await screen.findByText("Approva le clausole indicate al punto 13 dei Termini")).toBeInTheDocument();
+    expect(registerSociety).not.toHaveBeenCalled();
+  });
+
+  it("asks to accept again when a new version came out meanwhile", async () => {
+    registerSociety.mockRejectedValue(problem(409, "legal_version_outdated"));
+    renderWithProviders(<RegisterForm />);
+    await fillValid();
+    await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("è uscita una versione nuova dei testi");
+    expect(await contractBox()).not.toBeChecked();
+    expect(clausesBox()).not.toBeChecked();
+  });
+
+  it("does not register while the versions of the texts are unknown", async () => {
+    stubApi({});
+    renderWithProviders(<RegisterForm />);
+    await fillSociety();
+    await fillAccess();
+    await userEvent.click(screen.getByRole("checkbox", { name: /poteri per registrare/ }));
+    await userEvent.click(clausesBox());
+    await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Non riusciamo a caricare i testi da confermare");
+    expect(registerSociety).not.toHaveBeenCalled();
+  });
+
   it("reports an already registered email on the email field", async () => {
     registerSociety.mockRejectedValue(problem(409, "email_taken"));
-    render(<RegisterForm />);
+    renderWithProviders(<RegisterForm />);
     await fillValid();
     await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
     expect(await screen.findByText(/Esiste già un account/)).toBeInTheDocument();
@@ -214,7 +275,7 @@ describe("RegisterForm", () => {
 
   it("maps server validation paths (admin.password) to the matching field", async () => {
     registerSociety.mockRejectedValue(problem(422, "validation_failed", [{ path: "admin.password", message: "Too weak" }]));
-    render(<RegisterForm />);
+    renderWithProviders(<RegisterForm />);
     await fillValid();
     await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
     await waitFor(() => expect(screen.getByLabelText(/^Password/)).toHaveAttribute("aria-invalid", "true"));
@@ -223,7 +284,7 @@ describe("RegisterForm", () => {
 
   it("sends the user back to the society step when the server rejects the society name", async () => {
     registerSociety.mockRejectedValue(problem(422, "validation_failed", [{ path: "societyName", message: "Too long" }]));
-    render(<RegisterForm />);
+    renderWithProviders(<RegisterForm />);
     await fillValid();
     await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
     const field = await screen.findByLabelText(/^Nome della società/);
@@ -236,7 +297,7 @@ describe("RegisterForm", () => {
   });
 
   it("has no detectable accessibility violations on either step, with errors too", async () => {
-    const { container } = render(<RegisterForm />);
+    const { container } = renderWithProviders(<RegisterForm />);
     await expectNoA11yViolations(container);
     await userEvent.click(screen.getByRole("button", { name: "Continua" }));
     await screen.findByText("Il nome della società deve avere almeno 2 caratteri");

@@ -200,4 +200,24 @@ describe("PeopleSection", () => {
     await userEvent.click(screen.getByRole("button", { name: "Riprova" }));
     expect(await screen.findByText("Rita Bianchi")).toBeInTheDocument();
   });
+
+  it("erases the data of an account after a warning, and explains when it cannot", async () => {
+    auth.permissions = ["users:read", "users:write", "users:erase"];
+    let answer = () => problem(409, "account_in_other_societies");
+    const api = stubApi({ "GET /users": () => json(200, page([RITA, MARCO])), "POST /users/u-2/erasure": () => answer() });
+    renderWithProviders(<PeopleSection />);
+    const list = await screen.findByRole("list", { name: "Persone con accesso" });
+    expect(within(rowOf(list, "Rita Bianchi")).queryByRole("button", { name: /Cancella i dati/ })).not.toBeInTheDocument();
+
+    await userEvent.click(within(rowOf(list, "Marco Rossi")).getByRole("button", { name: "Cancella i dati dell'account di Marco Rossi" }));
+    const dialog = screen.getByRole("dialog", { name: "Cancellare i dati dell'account?" });
+    expect(dialog).toHaveTextContent("non si può tornare indietro");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancella per sempre" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("ha accesso anche ad altre società");
+
+    answer = () => json(204);
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancella per sempre" }));
+    expect(await screen.findByText("Dati dell'account cancellati")).toBeInTheDocument();
+    expect(api.count("POST /users/u-2/erasure")).toBe(2);
+  });
 });

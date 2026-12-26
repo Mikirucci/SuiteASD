@@ -61,3 +61,36 @@ export function useUpdateSociety() {
     },
   });
 }
+
+/** A society that asked to be closed keeps working until `dueAt`, then its data are deleted. */
+export interface Offboarding {
+  requested: boolean;
+  requestedAt: string | null;
+  dueAt: string | null;
+}
+
+export interface OffboardingBody {
+  /** The exact name of the society, typed by the administrator. */
+  confirmName: string;
+  exportDownloaded: true;
+}
+
+const OFFBOARDING_KEY = ["society-offboarding"] as const;
+
+export function useOffboarding(enabled: boolean) {
+  return useApiQuery<Offboarding>(OFFBOARDING_KEY, "/society/offboarding", { enabled });
+}
+
+export function useRequestOffboarding() {
+  const queryClient = useQueryClient();
+  return useApiMutation((body: OffboardingBody, client) => client.post<Offboarding>("/society/offboarding", body), {
+    onSuccess: (offboarding) => queryClient.setQueryData(OFFBOARDING_KEY, offboarding),
+  });
+}
+
+export function useCancelOffboarding() {
+  const queryClient = useQueryClient();
+  return useApiMutation((_: void, client) => client.delete<void>("/society/offboarding"), {
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: OFFBOARDING_KEY }),
+  });
+}

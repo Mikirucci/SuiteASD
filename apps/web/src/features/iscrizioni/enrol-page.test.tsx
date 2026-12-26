@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "@/test/a11y";
+import { LEGAL_PAGES } from "../legal/test-support";
 import { mockApi, problem, renderScreen } from "../tesserati/test-support";
 import { EnrolPage, ageOn } from "./enrol-page";
 
@@ -37,7 +38,7 @@ afterEach(() => {
 });
 
 function open(extra: Parameters<typeof mockApi>[0] = {}, info: unknown = INFO) {
-  return mockApi({ "GET /join/CODICE": () => ({ body: info }), ...extra });
+  return mockApi({ "GET /join/CODICE": () => ({ body: info }), "GET /legal/pages": () => ({ body: LEGAL_PAGES }), ...extra });
 }
 
 async function openPage() {
@@ -48,6 +49,14 @@ async function openPage() {
 
 const next = () => userEvent.click(screen.getByRole("button", { name: "Continua" }));
 const submit = () => userEvent.click(screen.getByRole("button", { name: "Completa l'iscrizione" }));
+
+/** Waits for the version, so the confirmation is about the text on screen. */
+async function confirmPrivacy() {
+  await userEvent.click(await screen.findByRole("checkbox", { name: /Ho letto l'informativa privacy.*versione 1\.2/ }));
+}
+
+const declareGuardian = (child: string) =>
+  userEvent.click(screen.getByRole("checkbox", { name: new RegExp(`responsabilità genitoriale \\(o la tutela\\) su ${child}`) }));
 
 async function chooseGuardian() {
   await userEvent.click(screen.getByRole("radio", { name: "Iscrivo mio figlio o mia figlia" }));
@@ -133,7 +142,7 @@ describe("EnrolPage", () => {
     expect(screen.queryByText(/Entri nella squadra/)).not.toBeInTheDocument();
   });
 
-  it("starts by asking who is enrolling, with the athlete preselected and a hint about the under 14", async () => {
+  it("starts by asking who is enrolling, with the athlete preselected and a hint about the minors", async () => {
     open();
     await openPage();
     expect(screen.getByText("Passo 1 di 3")).toBeInTheDocument();
@@ -141,7 +150,7 @@ describe("EnrolPage", () => {
     const group = screen.getByRole("radiogroup", { name: "Chi si iscrive?" });
     expect(within(group).getByRole("radio", { name: "Mi iscrivo io" })).toBeChecked();
     expect(within(group).getByRole("radio", { name: "Iscrivo mio figlio o mia figlia" })).not.toBeChecked();
-    expect(screen.getByText(/Sotto i 14 anni l'iscrizione la fa un genitore o un tutore/)).toBeInTheDocument();
+    expect(screen.getByText(/Chi ha meno di 18 anni lo iscrive un genitore o un tutore/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/^Email/)).not.toBeInTheDocument();
   });
 
@@ -158,9 +167,10 @@ describe("EnrolPage", () => {
     await openPage();
     await reachAthleteStep();
     expect(screen.getByText("Passo 3 di 3")).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText(/Data di nascita/), "2009-03-10");
+    await userEvent.type(screen.getByLabelText(/Data di nascita/), "2004-03-10");
     await userEvent.selectOptions(screen.getByLabelText("Genere"), "FEMALE");
     await userEvent.type(screen.getByLabelText(/Ruolo in campo/), "Libero");
+    await confirmPrivacy();
     await submit();
 
     await vi.waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/area-personale"));
@@ -168,8 +178,9 @@ describe("EnrolPage", () => {
     expect(api.calls.find((call) => call.method === "POST")?.body).toEqual({
       kind: "ATLETA",
       relation: "MADRE",
+      privacyVersion: "1.2",
       account: { email: "sara@example.test", password: "Sup3rSegreta!", firstName: "Sara", lastName: "Conti" },
-      athlete: { birthDate: "2009-03-10", gender: "FEMALE", fieldRole: "Libero" },
+      athlete: { birthDate: "2004-03-10", gender: "FEMALE", fieldRole: "Libero" },
     });
   });
 
@@ -188,12 +199,16 @@ describe("EnrolPage", () => {
     await userEvent.type(screen.getByLabelText(/Nome dell'atleta/), "Anna");
     await userEvent.type(screen.getByLabelText(/Cognome dell'atleta/), "Conti");
     await userEvent.type(screen.getByLabelText(/Data di nascita/), "2016-05-02");
+    await declareGuardian("Anna Conti");
+    await confirmPrivacy();
     await submit();
 
     await vi.waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/area-personale"));
     expect(api.calls.find((call) => call.method === "POST")?.body).toEqual({
       kind: "GENITORE",
       relation: "PADRE",
+      privacyVersion: "1.2",
+      guardianDeclaration: true,
       account: { email: "roberta@example.test", password: "Sup3rSegreta!", firstName: "Sara", lastName: "Conti", phone: "3331234567" },
       athlete: { firstName: "Anna", lastName: "Conti", birthDate: "2016-05-02" },
     });
@@ -220,6 +235,66 @@ describe("EnrolPage", () => {
     await reachAthleteStep();
     await submit();
     expect(await screen.findByText("Inserisci la data di nascita")).toBeInTheDocument();
+    expect(api.calls.some((call) => call.method === "POST")).toBe(false);
+  });
+
+  it("asks to confirm the privacy notice, which opens with the data of the society", async () => {
+    const api = open();
+    await openPage();
+    await reachAthleteStep();
+    await userEvent.type(screen.getByLabelText(/Data di nascita/), "2004-03-10");
+    expect(screen.getByRole("link", { name: /informativa privacy/ })).toHaveAttribute("href", "/privacy?iscrizione=CODICE");
+    await submit();
+    expect(await screen.findByText("Conferma di aver letto l'informativa privacy")).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: /responsabilità genitoriale/ })).not.toBeInTheDocument();
+    expect(api.calls.some((call) => call.method === "POST")).toBe(false);
+  });
+
+  it("does not enrol a child without the declaration of the parent", async () => {
+    const api = open();
+    await openPage();
+    await chooseGuardian();
+    await next();
+    await screen.findByRole("heading", { level: 2, name: "Il tuo accesso" });
+    await typeAccount();
+    await next();
+    await screen.findByRole("heading", { level: 2, name: "Dati dell'atleta" });
+    await userEvent.type(screen.getByLabelText(/Nome dell'atleta/), "Anna");
+    await userEvent.type(screen.getByLabelText(/Cognome dell'atleta/), "Conti");
+    await userEvent.type(screen.getByLabelText(/Data di nascita/), "2016-05-02");
+    await confirmPrivacy();
+    await submit();
+    expect(await screen.findByText("Per iscrivere un minore serve la tua dichiarazione")).toBeInTheDocument();
+    expect(api.calls.some((call) => call.method === "POST")).toBe(false);
+  });
+
+  it("asks to read the notice again when a new version came out meanwhile", async () => {
+    let version = "1.2";
+    open({
+      "GET /legal/pages": () => ({ body: LEGAL_PAGES.map((page) => (page.slug === "privacy" ? { ...page, version } : page)) }),
+      "POST /join/CODICE": () => {
+        version = "1.4";
+        return problem(409, "legal_version_outdated");
+      },
+    });
+    await openPage();
+    await reachAthleteStep();
+    await userEvent.type(screen.getByLabelText(/Data di nascita/), "2004-03-10");
+    await confirmPrivacy();
+    await submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("è uscita una versione nuova dei testi");
+    expect(await screen.findByRole("checkbox", { name: /versione 1\.4/ })).not.toBeChecked();
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
+  it("does not send anything while the version of the notice is unknown", async () => {
+    const api = open({ "GET /legal/pages": () => problem(404, "not_found") });
+    await openPage();
+    await reachAthleteStep();
+    await userEvent.type(screen.getByLabelText(/Data di nascita/), "2004-03-10");
+    await userEvent.click(screen.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }));
+    await submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Non riusciamo a caricare i testi da confermare");
     expect(api.calls.some((call) => call.method === "POST")).toBe(false);
   });
 
@@ -265,16 +340,17 @@ describe("EnrolPage", () => {
     expect(screen.getByLabelText(/Data di nascita/)).toHaveValue("2016-05-02");
   });
 
-  it("sends under-14s to a parent instead of calling the API, and refuses a future birth date", async () => {
+  it("sends minors to a parent instead of calling the API, and refuses a future birth date", async () => {
     const api = open();
     await openPage();
     await reachAthleteStep();
     const birth = screen.getByLabelText(/Data di nascita/);
     const young = new Date();
-    young.setFullYear(young.getFullYear() - 10);
+    young.setFullYear(young.getFullYear() - 17);
     await userEvent.type(birth, young.toISOString().slice(0, 10));
+    await confirmPrivacy();
     await submit();
-    expect(await screen.findByText(/Sotto i 14 anni deve iscriverti un genitore/)).toBeInTheDocument();
+    expect(await screen.findByText(/Se hai meno di 18 anni deve iscriverti un genitore o un tutore/)).toBeInTheDocument();
     expect(api.calls.some((call) => call.method === "POST")).toBe(false);
   });
 
@@ -283,12 +359,13 @@ describe("EnrolPage", () => {
     ["fiscal_code_taken", 409, "Questo atleta è già registrato. Chiedi alla segreteria di mandarti un invito."],
     ["join_link_exhausted", 410, "Questo link ha raggiunto il numero di iscrizioni consentite."],
     ["unauthorized", 401, "Questa email ha già un account e la password non coincide: usa quella del tuo account."],
-    ["guardian_required", 422, "Sotto i 14 anni deve iscriversi un genitore: scegli «Iscrivo mio figlio o mia figlia»."],
+    ["guardian_required", 422, "Chi ha meno di 18 anni lo iscrive un genitore o un tutore: scegli «Iscrivo mio figlio o mia figlia»."],
   ])("explains %s", async (code, status, message) => {
     open({ "POST /join/CODICE": () => problem(status, code) });
     await openPage();
     await reachAthleteStep();
-    await userEvent.type(screen.getByLabelText(/Data di nascita/), "2009-03-10");
+    await userEvent.type(screen.getByLabelText(/Data di nascita/), "2004-03-10");
+    await confirmPrivacy();
     await submit();
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(mocks.replace).not.toHaveBeenCalled();
@@ -298,7 +375,8 @@ describe("EnrolPage", () => {
     open({ "POST /join/CODICE": () => problem(401, "unauthorized") });
     await openPage();
     await reachAthleteStep();
-    await userEvent.type(screen.getByLabelText(/Data di nascita/), "2009-03-10");
+    await userEvent.type(screen.getByLabelText(/Data di nascita/), "2004-03-10");
+    await confirmPrivacy();
     await submit();
     expect(await screen.findByText("Passo 2 di 3")).toBeInTheDocument();
     await vi.waitFor(() => expect(screen.getByLabelText(/^Password/)).toHaveFocus());
@@ -315,10 +393,11 @@ describe("EnrolPage", () => {
     open({ "POST /join/CODICE": () => problem(422, "guardian_required") });
     await openPage();
     await reachAthleteStep();
-    await userEvent.type(screen.getByLabelText(/Data di nascita/), "2009-03-10");
+    await userEvent.type(screen.getByLabelText(/Data di nascita/), "2004-03-10");
+    await confirmPrivacy();
     await submit();
     expect(await screen.findByRole("heading", { level: 2, name: "Chi si iscrive?" })).toBeInTheDocument();
-    expect(screen.getByRole("alert")).toHaveTextContent("Sotto i 14 anni deve iscriversi un genitore");
+    expect(screen.getByRole("alert")).toHaveTextContent("Chi ha meno di 18 anni lo iscrive un genitore o un tutore");
   });
 
   it("has no detectable accessibility violations on any step, with errors too", async () => {

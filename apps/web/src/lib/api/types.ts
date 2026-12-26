@@ -101,4 +101,11 @@ export interface RegisterBody {
     firstName: string;
     lastName: string;
   };
+  /** The versions of the texts the person saw and accepted. */
+  legal: {
+    termsVersion: string;
+    dpaVersion: string;
+    operatorPrivacyVersion: string;
+    specificClausesApproved: true;
+  };
 }

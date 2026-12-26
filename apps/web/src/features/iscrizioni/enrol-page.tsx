@@ -7,17 +7,20 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useForm, useWatch, type Path } from "react-hook-form";
 import { z } from "zod";
-import { Alert, Button, EmptyState, ErrorState, Highlight, Input, Select, Skeleton } from "@/components/ui";
+import { Alert, Button, Checkbox, EmptyState, ErrorState, Highlight, Input, Select, Skeleton } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
 import { StepHeading, Stepper, useFormSteps } from "@/features/auth/form-steps";
 import { PasswordInput } from "@/features/auth/password-input";
+import { isOutdated, OUTDATED_MESSAGE, TEXTS_UNAVAILABLE_MESSAGE, useLegalPages, useReloadLegalPages, versionOf } from "@/features/legal/api";
+import { LegalLink } from "@/features/legal/legal-link";
 import { teamLabel } from "@/features/tesserati/document-format";
 import { ApiError, describeError } from "@/lib/api";
 import { toDayKey } from "@/lib/dates";
 import { enrol, useJoinInfo, type EnrolBody, type JoinInfo } from "./api";
 import { KindChoiceGroup } from "./kind-choice";
 
-const MIN_SELF_ENROLMENT_AGE = 14;
+/** Every minor is enrolled by a parent or a guardian (GDPR decision D3). */
+const MIN_SELF_ENROLMENT_AGE = 18;
 
 const name = (label: string) => z.string().trim().min(1, `Inserisci ${label}`).max(80, "Massimo 80 caratteri");
 
@@ -35,11 +38,16 @@ const enrolSchema = z
     birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Inserisci la data di nascita"),
     gender: z.enum(["", "FEMALE", "MALE"]),
     fieldRole: z.string().trim().max(40, "Massimo 40 caratteri"),
+    guardianDeclaration: z.boolean(),
+    privacyRead: z.boolean().refine((value) => value, "Conferma di aver letto l'informativa privacy"),
   })
   .superRefine((values, ctx) => {
     if (values.kind === "GENITORE") {
       if (values.athleteFirstName === "") ctx.addIssue({ code: "custom", path: ["athleteFirstName"], message: "Inserisci il nome dell'atleta" });
       if (values.athleteLastName === "") ctx.addIssue({ code: "custom", path: ["athleteLastName"], message: "Inserisci il cognome dell'atleta" });
+      if (!values.guardianDeclaration) {
+        ctx.addIssue({ code: "custom", path: ["guardianDeclaration"], message: "Per iscrivere un minore serve la tua dichiarazione" });
+      }
     }
   });
 
@@ -89,11 +97,13 @@ const GONE_MESSAGES: Record<string, string> = {
 const SERVER_MESSAGES: Record<string, string> = {
   member_already_exists: "Sei già iscritto a questa società: accedi con la tua email.",
   fiscal_code_taken: "Questo atleta è già registrato. Chiedi alla segreteria di mandarti un invito.",
-  guardian_required: "Sotto i 14 anni deve iscriversi un genitore: scegli «Iscrivo mio figlio o mia figlia».",
+  guardian_required: "Chi ha meno di 18 anni lo iscrive un genitore o un tutore: scegli «Iscrivo mio figlio o mia figlia».",
+  guardian_declaration_required: "Per iscrivere un minore serve la tua dichiarazione: conferma la casella.",
   invalid_birth_date: "La data di nascita non può essere nel futuro.",
 };
 
 function describeEnrolError(error: unknown): string {
+  if (isOutdated(error)) return OUTDATED_MESSAGE;
   if (error instanceof ApiError) {
     if (error.code && error.code in GONE_MESSAGES) return GONE_MESSAGES[error.code] ?? describeError(error);
     if (error.code && error.code in SERVER_MESSAGES) return SERVER_MESSAGES[error.code] ?? describeError(error);
@@ -180,11 +190,15 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
   const router = useRouter();
   const { adoptSession } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
+  const legalPages = useLegalPages();
+  const reloadLegalPages = useReloadLegalPages();
+  const privacyVersion = versionOf(legalPages.data, "privacy");
   const {
     register,
     handleSubmit,
     setError,
     setFocus,
+    setValue,
     trigger,
     control,
     formState: { errors, isSubmitting },
@@ -203,11 +217,15 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
       birthDate: "",
       gender: "",
       fieldRole: "",
+      guardianDeclaration: false,
+      privacyRead: false,
     },
   });
   const { step, goTo, headingRef } = useFormSteps<EnrolField>(setFocus);
   const kind = useWatch({ control, name: "kind" });
   const guardian = kind === "GENITORE";
+  const [childFirstName, childLastName] = useWatch({ control, name: ["athleteFirstName", "athleteLastName"] });
+  const childName = `${childFirstName} ${childLastName}`.trim();
 
   const submit = handleSubmit(async (values) => {
     setFormError(null);
@@ -218,13 +236,20 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
     }
     if (!guardian && ageOn(values.birthDate, today) < MIN_SELF_ENROLMENT_AGE) {
       setError("birthDate", {
-        message: "Sotto i 14 anni deve iscriverti un genitore: torna indietro e scegli «Iscrivo mio figlio o mia figlia»",
+        message: "Se hai meno di 18 anni deve iscriverti un genitore o un tutore: torna indietro e scegli «Iscrivo mio figlio o mia figlia»",
       });
+      return;
+    }
+    if (!privacyVersion) {
+      setFormError(TEXTS_UNAVAILABLE_MESSAGE);
+      void legalPages.refetch();
       return;
     }
     const body: EnrolBody = {
       kind: values.kind,
       relation: values.relation,
+      privacyVersion,
+      ...(guardian ? { guardianDeclaration: true } : {}),
       account: {
         email: values.email.trim(),
         password: values.password,
@@ -245,6 +270,10 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
       router.replace("/area-personale");
     } catch (error) {
       setFormError(describeEnrolError(error));
+      if (isOutdated(error)) {
+        setValue("privacyRead", false);
+        void reloadLegalPages();
+      }
       const fix = stepToFix(error);
       if (!fix) return;
       if (fix.field) setError(fix.field, { message: fix.field === "email" ? "Questa email è già iscritta" : "La password non coincide" });
@@ -289,7 +318,7 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
           <>
             <StepHeading id={CHOICE_HEADING_ID} headingRef={headingRef} title="Chi si iscrive?" />
             <KindChoiceGroup labelledBy={CHOICE_HEADING_ID} registration={register("kind")} />
-            <p className="text-sm text-fg-muted">Sotto i 14 anni l&apos;iscrizione la fa un genitore o un tutore.</p>
+            <p className="text-sm text-fg-muted">Chi ha meno di 18 anni lo iscrive un genitore o un tutore.</p>
             <Button type="submit" size="lg" fullWidth rightIcon={<ArrowRight />}>
               Continua
             </Button>
@@ -347,6 +376,41 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
               <Select label="Genere" placeholder="Non indicato" options={GENDERS} error={errors.gender?.message} {...register("gender")} />
             </div>
             <Input label="Ruolo in campo" hint="Facoltativo, ad esempio Libero." error={errors.fieldRole?.message} {...register("fieldRole")} />
+            <fieldset className="flex flex-col gap-4 border-t border-line pt-5">
+              <legend className="sr-only">Conferme</legend>
+              {guardian ? (
+                <>
+                  <div className="flex flex-col gap-2 text-sm text-fg-muted">
+                    <p>
+                      Stai inserendo i dati di un minorenne. <strong className="font-semibold text-fg">Tutti i minori, fino a 18 anni, li iscrive e li gestisce un genitore o tutore.</strong>
+                    </p>
+                    <p>
+                      I dati del minore, compreso il certificato medico (un dato sulla salute), servono per l&apos;iscrizione e l&apos;attività sportiva, come
+                      spiegato nell&apos;informativa. Dai 14 anni il ragazzo o la ragazza può avere un proprio accesso solo se lo permetti tu; puoi toglierlo
+                      quando vuoi.
+                    </p>
+                  </div>
+                  <Checkbox
+                    label={`Dichiaro di esercitare la responsabilità genitoriale (o la tutela) su ${childName || "questo minore"} e, per le scelte che lo richiedono, di agire d'accordo con l'altro genitore.`}
+                    error={errors.guardianDeclaration?.message}
+                    {...register("guardianDeclaration")}
+                  />
+                </>
+              ) : null}
+              <Checkbox
+                label={
+                  <>
+                    Ho letto l&apos;
+                    <LegalLink slug="privacy" context={{ join: code }}>
+                      informativa privacy
+                    </LegalLink>
+                    {privacyVersion ? ` (versione ${privacyVersion})` : ""}.
+                  </>
+                }
+                error={errors.privacyRead?.message}
+                {...register("privacyRead")}
+              />
+            </fieldset>
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               {back}
               <Button type="submit" size="lg" loading={isSubmitting}>

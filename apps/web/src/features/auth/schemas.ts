@@ -31,6 +31,8 @@ export const registerSchema = z
       .min(PASSWORD_MIN, `La password deve avere almeno ${PASSWORD_MIN} caratteri`)
       .max(PASSWORD_MAX, `Massimo ${PASSWORD_MAX} caratteri`),
     confirmPassword: z.string().min(1, "Ripeti la password"),
+    contractAccepted: z.boolean().refine((value) => value, "Per creare la società servono i poteri per farlo e l'accettazione dei testi"),
+    clausesApproved: z.boolean().refine((value) => value, "Approva le clausole indicate al punto 13 dei Termini"),
   })
   .refine((values) => values.password === values.confirmPassword, {
     path: ["confirmPassword"],

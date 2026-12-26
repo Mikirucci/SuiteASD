@@ -7,10 +7,12 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Alert, Button, EmptyState, ErrorState, Input, SectionHeading, Skeleton } from "@/components/ui";
+import { Alert, Button, Checkbox, EmptyState, ErrorState, Input, SectionHeading, Skeleton } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
 import { hasAdministration } from "@/features/auth/areas";
 import { PasswordInput } from "@/features/auth/password-input";
+import { isOutdated, OUTDATED_MESSAGE, TEXTS_UNAVAILABLE_MESSAGE, useLegalPages, useReloadLegalPages, versionOf } from "@/features/legal/api";
+import { LegalLink } from "@/features/legal/legal-link";
 import { ROLE_LABELS } from "@/features/shell/role-labels";
 import { TwoFactorStep } from "@/features/auth/two-factor-step";
 import { ApiError, describeError, isTwoFactorChallenge, type Role, type TwoFactorChallenge } from "@/lib/api";
@@ -23,6 +25,7 @@ const baseSchema = z.object({
   lastName: name,
   email: z.string().trim(),
   password: z.string().min(8, "La password deve avere almeno 8 caratteri").max(128, "Massimo 128 caratteri"),
+  privacyRead: z.boolean().refine((value) => value, "Conferma di aver letto l'informativa privacy"),
 });
 
 /** A link that names nobody asks for the email: the account is made with it. */
@@ -71,23 +74,33 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
   const [formError, setFormError] = useState<string | null>(null);
   const [unusable, setUnusable] = useState(false);
   const needsEmail = info.maskedEmail === null;
+  const legalPages = useLegalPages();
+  const reloadLegalPages = useReloadLegalPages();
+  const privacyVersion = versionOf(legalPages.data, "privacy");
   const schema = useMemo(() => schemaFor(needsEmail), [needsEmail]);
   const {
     register,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<AcceptValues>({
     resolver: zodResolver(schema),
-    defaultValues: { firstName: "", lastName: "", email: "", password: "" },
+    defaultValues: { firstName: "", lastName: "", email: "", password: "", privacyRead: false },
   });
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
+    if (!privacyVersion) {
+      setFormError(TEXTS_UNAVAILABLE_MESSAGE);
+      void legalPages.refetch();
+      return;
+    }
     try {
       const result = await acceptInvitation({
         token,
         password: values.password,
+        privacyVersion,
         ...(needsEmail ? { email: values.email } : {}),
         ...(values.firstName ? { firstName: values.firstName } : {}),
         ...(values.lastName ? { lastName: values.lastName } : {}),
@@ -99,6 +112,12 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
       await adoptSession(result);
       enter(result.roles);
     } catch (error) {
+      if (isOutdated(error)) {
+        setValue("privacyRead", false);
+        setFormError(OUTDATED_MESSAGE);
+        void reloadLegalPages();
+        return;
+      }
       if (error instanceof ApiError) {
         if (error.code === "invalid_invitation") {
           setUnusable(true);
@@ -191,6 +210,20 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
           hint="Almeno 8 caratteri."
           error={errors.password?.message}
           {...register("password")}
+        />
+        <Checkbox
+          label={
+            <>
+              Ho letto l&apos;
+              <LegalLink slug="privacy" context={{ invitation: token }}>
+                informativa privacy
+              </LegalLink>{" "}
+              di {info.society.name}
+              {privacyVersion ? ` (versione ${privacyVersion})` : ""}.
+            </>
+          }
+          error={errors.privacyRead?.message}
+          {...register("privacyRead")}
         />
         <Button type="submit" size="lg" loading={isSubmitting} fullWidth>
           Entra nella società

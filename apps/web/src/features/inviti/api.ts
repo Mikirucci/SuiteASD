@@ -52,6 +52,8 @@ export function useInvitationInfo(token: string) {
 export interface AcceptInvitationBody {
   token: string;
   password: string;
+  /** Version of the privacy notice of the society the person saw. */
+  privacyVersion: string;
   /** Needed only when the invited email has no account yet. */
   firstName?: string;
   lastName?: string;

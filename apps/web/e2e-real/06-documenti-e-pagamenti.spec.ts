@@ -45,9 +45,11 @@ test.describe("società nuova: documento, pagamento segnalato, ricevuta", () => 
     await page.getByRole("button", { name: "Continua" }).click();
     await page.getByRole("textbox", { name: "Nome", exact: true }).fill(gianni.firstName);
     await page.getByRole("textbox", { name: "Cognome", exact: true }).fill(gianni.lastName);
-    await page.getByLabel("Email").fill(gianni.email);
+    await page.getByRole("textbox", { name: "Email" }).fill(gianni.email);
     await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
     await page.getByLabel("Ripeti la password").fill(DEMO_PASSWORD);
+    await page.getByRole("checkbox", { name: /Dichiaro di avere i poteri/ }).check();
+    await page.getByRole("checkbox", { name: /clausole indicate al punto 13/ }).check();
     await page.getByRole("button", { name: "Crea la società" }).click();
     await expect(page.getByRole("heading", { level: 1, name: /Ciao Gianni/ })).toBeVisible();
 
@@ -92,6 +94,7 @@ test.describe("società nuova: documento, pagamento segnalato, ricevuta", () => 
     await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
     await page.getByRole("button", { name: "Continua" }).click();
     await page.getByLabel("Data di nascita").fill("1998-04-12");
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Completa l'iscrizione" }).click();
     await expect(page).toHaveURL(/\/area-personale$/);
 

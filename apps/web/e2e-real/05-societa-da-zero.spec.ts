@@ -63,9 +63,11 @@ test.describe("società nuova, dalla registrazione alle convocazioni, sul backen
 
     await page.getByRole("textbox", { name: "Nome", exact: true }).fill(rita.firstName);
     await page.getByRole("textbox", { name: "Cognome", exact: true }).fill(rita.lastName);
-    await page.getByLabel("Email").fill(rita.email);
+    await page.getByRole("textbox", { name: "Email" }).fill(rita.email);
     await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
     await page.getByLabel("Ripeti la password").fill(DEMO_PASSWORD);
+    await page.getByRole("checkbox", { name: /Dichiaro di avere i poteri/ }).check();
+    await page.getByRole("checkbox", { name: /clausole indicate al punto 13/ }).check();
     await page.getByRole("button", { name: "Crea la società" }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: /Ciao Rita/ })).toBeVisible();
@@ -147,6 +149,7 @@ test.describe("società nuova, dalla registrazione alle convocazioni, sul backen
     await page.getByRole("textbox", { name: "Nome", exact: true }).fill(davide.firstName);
     await page.getByRole("textbox", { name: "Cognome", exact: true }).fill(davide.lastName);
     await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Entra nella società" }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: /Ciao Davide/ })).toBeVisible();
@@ -171,6 +174,15 @@ test.describe("società nuova, dalla registrazione alle convocazioni, sul backen
     await expect(card).toHaveCount(1);
     await expect(card).toContainText("Allenatore");
     await expect(card).toContainText(davide.email);
+
+    // A coach sees the players of the teams on their card only: without this step Davide would see nobody
+    await card.getByRole("button", { name: /^Altre azioni/ }).click();
+    await page.getByRole("menuitem", { name: /^Squadre seguite/ }).click();
+    const followed = page.getByRole("dialog", { name: "Squadre seguite" });
+    await followed.getByRole("checkbox", { name: TEAM }).check();
+    await followed.getByRole("button", { name: "Salva le squadre" }).click();
+    await expect(page.getByText("Squadre aggiornate", { exact: true })).toBeVisible();
+    await expect(card).toContainText(TEAM);
   });
 
   test("Elena iscrive Sara dal link e arriva alla sua area personale", async ({ page }) => {
@@ -192,6 +204,8 @@ test.describe("società nuova, dalla registrazione alle convocazioni, sul backen
     await page.getByRole("textbox", { name: "Nome dell'atleta", exact: true }).fill(SARA.firstName);
     await page.getByRole("textbox", { name: "Cognome dell'atleta", exact: true }).fill(SARA.lastName);
     await page.getByLabel("Data di nascita").fill(SARA.birthDate);
+    await page.getByRole("checkbox", { name: /responsabilità genitoriale/ }).check();
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Completa l'iscrizione" }).click();
 
     await expect(page).toHaveURL(/\/area-personale$/);

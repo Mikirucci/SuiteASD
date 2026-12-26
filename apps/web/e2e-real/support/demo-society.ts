@@ -105,6 +105,16 @@ async function call<T>(method: string, path: string, token: string | null, body?
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
+/** The versions in force of the legal pages: the API refuses who does not name the one they read. */
+async function legalVersions(): Promise<(slug: string) => string> {
+  const pages = await call<{ slug: string; version: string }[]>("GET", "/legal/pages", null);
+  return (slug) => {
+    const page = pages.find((candidate) => candidate.slug === slug);
+    if (!page) throw new Error(`The backend has no legal page ${slug}`);
+    return page.version;
+  };
+}
+
 /** A calendar day, `days` ahead of today in the society's time zone, as the date input wants it (YYYY-MM-DD). */
 export function dayAhead(days: number): string {
   const date = new Date();
@@ -164,9 +174,16 @@ export async function createDemoSociety(): Promise<DemoSociety> {
   };
   const society = "Aquile Volley";
 
+  const legal = await legalVersions();
   const registered = await call<Session>("POST", "/auth/register", null, {
     societyName: society,
     admin: { ...people.admin, password: DEMO_PASSWORD },
+    legal: {
+      termsVersion: legal("termini"),
+      dpaVersion: legal("accordo-trattamento"),
+      operatorPrivacyVersion: legal("privacy-gestore"),
+      specificClausesApproved: true,
+    },
   });
   const token = registered.accessToken;
   // The administrator confirms the address before inviting anybody, as the API requires
@@ -206,6 +223,7 @@ export async function createDemoSociety(): Promise<DemoSociety> {
       firstName: who.firstName,
       lastName: who.lastName,
       password: DEMO_PASSWORD,
+      privacyVersion: legal("privacy"),
     });
   };
   await invite("SEGRETERIA", people.segreteria);

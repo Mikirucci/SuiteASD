@@ -21,7 +21,7 @@ export interface Account {
   member: { id: string; firstName: string; lastName: string } | null;
 }
 
-export type AuditAction = "ROLES_CHANGED" | "DEACTIVATED" | "REACTIVATED" | "REMOVED";
+export type AuditAction = "ROLES_CHANGED" | "DEACTIVATED" | "REACTIVATED" | "REMOVED" | "ERASED";
 
 export interface AuditEntry {
   id: string;
@@ -70,4 +70,10 @@ export function useReactivateAccount() {
 export function useRemoveAccount() {
   const refresh = useRefreshAccounts();
   return useApiMutation((id: string, client) => client.delete<void>(`/users/${id}`), { onSuccess: refresh });
+}
+
+/** Erases the personal data of the account (GDPR art. 17): it cannot sign in any more and nothing brings it back. */
+export function useEraseAccount() {
+  const refresh = useRefreshAccounts();
+  return useApiMutation((id: string, client) => client.post<void>(`/users/${id}/erasure`, {}), { onSuccess: refresh });
 }
