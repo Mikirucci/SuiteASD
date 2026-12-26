@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { auditAccessibility } from "./support/axe";
 import { mockApi, seedStoredSession } from "./support/mock-api";
 import { pageOf, routeApi, type ApiHandler } from "./support/route-api";
+import { pickFromMenu } from "./support/row-menu";
 
 interface AccountFixture {
   id: string;
@@ -73,7 +74,7 @@ test.describe("persone con accesso", () => {
     await expect(list).toContainText("Disattivato");
     expect(await auditAccessibility(page)).toEqual([]);
 
-    await list.getByRole("button", { name: "Cambia i ruoli di Marco Rossi" }).click();
+    await pickFromMenu(page, "Marco Rossi", "Cambia i ruoli di Marco Rossi");
     const dialog = page.getByRole("dialog", { name: "Cambia i ruoli" });
     await dialog.getByRole("checkbox", { name: /Segreteria/ }).check();
     expect(await auditAccessibility(page)).toEqual([]);
@@ -82,7 +83,7 @@ test.describe("persone con accesso", () => {
     await expect(list.getByRole("listitem").filter({ hasText: "Marco Rossi" })).toContainText("Segreteria");
     expect(api.bodies.get("PUT /users/u2/roles")).toEqual({ roles: ["SEGRETERIA", "ALLENATORE"] });
 
-    await list.getByRole("button", { name: "Disattiva l'account di Marco Rossi" }).click();
+    await pickFromMenu(page, "Marco Rossi", "Disattiva l'account di Marco Rossi");
     await page.getByRole("dialog", { name: "Disattivare l'account?" }).getByRole("button", { name: "Disattiva" }).click();
     await expect(list.getByRole("listitem").filter({ hasText: "Marco Rossi" })).toContainText("Disattivato");
   });

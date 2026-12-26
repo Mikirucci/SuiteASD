@@ -115,7 +115,7 @@ async function expirationsBackend(page: Page, failing = false, many = false) {
 }
 
 test.describe("Certificati e scadenze (02)", () => {
-  test("shows the totals as coloured numbers with their unit and the document cards, without a chart of expiries", async ({ page }) => {
+  test("shows the totals as numbers with their unit and the document cards, without a chart of expiries", async ({ page }) => {
     await expirationsBackend(page);
     await page.goto("/scadenze");
 
@@ -127,22 +127,19 @@ test.describe("Certificati e scadenze (02)", () => {
     await expect(page.getByText("Certificato scaduto, atleta non convocabile")).toBeVisible();
 
     const report = page.getByRole("region", { name: "Rendiconto dei documenti" });
-    const missing = report.getByText("Mancanti", { exact: true }).locator("../..");
+    const missing = report.getByText("Mancanti", { exact: true }).locator("..");
     await expect(missing).toContainText("1 documento");
-    // the unit sits beside the number, small, in the same colour: no line underneath
+    // the unit sits beside the number, small; colour only on the number that asks for something
     const figure = missing.locator("p").last();
-    const unit = figure.locator("span");
-    await expect(unit).toHaveText("documento");
-    await expect(unit).toHaveCSS("font-size", "14px");
-    expect(await unit.evaluate((element) => getComputedStyle(element).color)).toBe(await figure.evaluate((element) => getComputedStyle(element).color));
+    await expect(figure.locator("span")).toHaveText("documento");
+    await expect(figure.locator("span")).toHaveCSS("font-size", "14px");
+    await expect(figure).toHaveCSS("color", "rgb(185, 28, 28)");
     await expect(missing.locator("> *")).toHaveCount(2);
 
     const card = page.getByRole("list", { name: "Documenti", exact: true }).getByRole("listitem");
     await expect(card).toHaveCount(1);
     await expect(card.getByRole("link", { name: "Certificato medico" })).toHaveAttribute("href", `/scadenze/${CERTIFICATE_TYPE.id}`);
-    await expect(card.getByText("persone in regola").locator("xpath=preceding-sibling::span[1]")).toHaveText("1");
-    await expect(card.getByText("persone con il documento in scadenza").locator("xpath=preceding-sibling::span[1]")).toHaveText("1");
-    await expect(card.getByText("persone con il documento scaduto o mancante").locator("xpath=preceding-sibling::span[1]")).toHaveText("2");
+    for (const count of ["1 scaduto", "1 mancante", "1 in scadenza", "1 in regola"]) await expect(card.getByText(count)).toBeVisible();
 
     // no long lists on the main page: the people live inside each document
     await expect(page.getByRole("list", { name: "Documenti già scaduti" })).toHaveCount(0);
@@ -152,13 +149,6 @@ test.describe("Certificati e scadenze (02)", () => {
     expect(await auditAccessibility(page)).toEqual([]);
   });
 
-  test("names the icons of a card on hover, even though the whole card is a link", async ({ page }) => {
-    await expirationsBackend(page);
-    await page.goto("/scadenze");
-    await page.getByRole("list", { name: "Documenti", exact: true }).getByText("persone in regola").locator("..").hover();
-    await expect(page.getByRole("tooltip")).toHaveText("persone in regola");
-  });
-
   test("opens a document: report, people with the state of their document, search and filters inside", async ({ page }) => {
     await expirationsBackend(page);
     await page.goto("/scadenze");
@@ -166,7 +156,7 @@ test.describe("Certificati e scadenze (02)", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: "Certificato medico" })).toBeVisible();
     const report = page.getByRole("region", { name: "Rendiconto del documento" });
-    await expect(report.getByText("In scadenza", { exact: true }).locator("../..")).toContainText("1 persona");
+    await expect(report.getByText("In scadenza", { exact: true }).locator("..")).toContainText("1 persona");
     await expect(page.getByRole("navigation", { name: "Pagine delle persone" })).toHaveCount(0);
     const people = page.getByRole("list", { name: "Persone del documento" }).getByRole("listitem");
     await expect(people).toHaveCount(4);
@@ -180,7 +170,7 @@ test.describe("Certificati e scadenze (02)", () => {
     await page.getByRole("button", { name: "In scadenza", exact: true }).click();
     await expect(people).toHaveCount(1);
     await expect(people).toContainText("Giulia Rossi");
-    await expect(report.getByText("Mancanti", { exact: true }).locator("../..")).toContainText("1 persona");
+    await expect(report.getByText("Mancanti", { exact: true }).locator("..")).toContainText("1 persona");
 
     await page.getByRole("button", { name: "Tutti", exact: true }).click();
     await page.getByLabel("Squadra").selectOption({ label: "U16" });

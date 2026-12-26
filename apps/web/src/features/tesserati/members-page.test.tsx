@@ -97,9 +97,9 @@ describe("MembersPage", () => {
     standardApi();
     renderScreen(<MembersPage />);
     const summary = await screen.findByLabelText("Riepilogo");
-    expect(within(summary).getByText("Tesserati").parentElement?.parentElement).toHaveTextContent("118");
-    expect(within(summary).getByText("Squadre").parentElement?.parentElement).toHaveTextContent("6");
-    expect(within(summary).getByText("Documenti").parentElement?.parentElement).toHaveTextContent("0Nessun documento mancante");
+    expect(within(summary).getByText("Tesserati").parentElement).toHaveTextContent("118");
+    expect(within(summary).getByText("Squadre").parentElement).toHaveTextContent("6");
+    expect(within(summary).getByText("Documenti").parentElement).toHaveTextContent("0Nessun documento mancante");
     const list = await screen.findByRole("list", { name: "Tesserati" });
     expect(summary.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

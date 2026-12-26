@@ -38,7 +38,7 @@ export interface DataListRowProps {
 /** Standard row layout: leading visual, two text lines, trailing status. Truncates long names. */
 export function DataListRow({ leading, title, subtitle, trailing, className }: DataListRowProps) {
   return (
-    <div className={cn("flex min-h-14 items-center gap-3 px-4 py-3", className)}>
+    <div className={cn("flex min-h-14 items-center gap-3 px-4 py-3 sm:px-5", className)}>
       {leading}
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold text-fg">{title}</div>

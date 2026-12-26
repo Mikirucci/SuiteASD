@@ -2,7 +2,7 @@
 
 import { Ban, Eraser, History, RotateCcw, ShieldCheck, Trash2, UserRoundCheck } from "lucide-react";
 import { useState } from "react";
-import { Button, Chip, ConfirmDialog, DataList, EmptyState, LoadMore, useToast } from "@/components/ui";
+import { Avatar, Chip, ConfirmDialog, DataList, DropdownMenuItem, EmptyState, LoadMore, RowLayout, RowMenu, useToast } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
 import { describeRoles } from "@/features/shell/role-labels";
 import { usePermission } from "@/hooks/use-permission";
@@ -69,58 +69,62 @@ function AccountRow({
 }) {
   const name = `${account.firstName} ${account.lastName}`;
   return (
-    <div className="flex flex-col gap-3 p-4">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="break-words text-sm font-semibold text-fg">
-            {name}
-            {isSelf ? <span className="ml-2 text-xs font-medium text-fg-muted">(sei tu)</span> : null}
-          </p>
-          <p className="break-all text-sm text-fg-muted">{account.email}</p>
-          <p className="text-sm text-fg-muted">
-            {describeRoles(account.roles)} · {account.lastLoginAt ? `Ultimo accesso il ${formatDateTime(account.lastLoginAt)}` : "Non ha ancora fatto accesso"}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1">
-          {!account.isActive ? <Chip tone="danger">Disattivato</Chip> : null}
-          {account.emailVerified === false ? <Chip tone="warning">Email non verificata</Chip> : null}
-        </div>
-      </div>
-      {canWrite || canAudit ? (
-        <div className="flex flex-wrap gap-2">
-          {canWrite ? (
-            <Button variant="secondary" size="sm" leftIcon={<ShieldCheck />} aria-label={`Cambia i ruoli di ${name}`} onClick={() => onRoles(account)}>
-              Ruoli
-            </Button>
-          ) : null}
-          {canWrite && !isSelf && account.isActive ? (
-            <Button variant="ghost" size="sm" leftIcon={<Ban />} aria-label={`Disattiva l'account di ${name}`} onClick={() => onAsk({ action: "deactivate", account })}>
-              Disattiva
-            </Button>
-          ) : null}
-          {canWrite && !account.isActive ? (
-            <Button variant="ghost" size="sm" leftIcon={<RotateCcw />} aria-label={`Riattiva l'account di ${name}`} onClick={() => onAsk({ action: "reactivate", account })}>
-              Riattiva
-            </Button>
-          ) : null}
-          {canWrite && !isSelf ? (
-            <Button variant="ghost" size="sm" leftIcon={<Trash2 />} aria-label={`Rimuovi ${name} dalla società`} onClick={() => onAsk({ action: "remove", account })}>
-              Rimuovi
-            </Button>
-          ) : null}
-          {canErase && !isSelf ? (
-            <Button variant="ghost" size="sm" leftIcon={<Eraser />} aria-label={`Cancella i dati dell'account di ${name}`} onClick={() => onAsk({ action: "erase", account })}>
-              Cancella i dati
-            </Button>
-          ) : null}
-          {canAudit ? (
-            <Button variant="ghost" size="sm" leftIcon={<History />} aria-label={`Storia delle modifiche di ${name}`} onClick={() => onAudit(account)}>
-              Storia
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
+    <RowLayout
+      leading={<Avatar name={name} decorative />}
+      trailing={
+        !account.isActive || account.emailVerified === false ? (
+          <>
+            {!account.isActive ? <Chip tone="danger">Disattivato</Chip> : null}
+            {account.emailVerified === false ? <Chip tone="warning">Email non verificata</Chip> : null}
+          </>
+        ) : null
+      }
+      end={
+        canWrite || canAudit ? (
+          <RowMenu name={name}>
+            {canWrite ? (
+              <DropdownMenuItem icon={<ShieldCheck />} aria-label={`Cambia i ruoli di ${name}`} onSelect={() => onRoles(account)}>
+                Ruoli
+              </DropdownMenuItem>
+            ) : null}
+            {canAudit ? (
+              <DropdownMenuItem icon={<History />} aria-label={`Storia delle modifiche di ${name}`} onSelect={() => onAudit(account)}>
+                Storia
+              </DropdownMenuItem>
+            ) : null}
+            {canWrite && !isSelf && account.isActive ? (
+              <DropdownMenuItem icon={<Ban />} aria-label={`Disattiva l'account di ${name}`} onSelect={() => onAsk({ action: "deactivate", account })}>
+                Disattiva
+              </DropdownMenuItem>
+            ) : null}
+            {canWrite && !account.isActive ? (
+              <DropdownMenuItem icon={<RotateCcw />} aria-label={`Riattiva l'account di ${name}`} onSelect={() => onAsk({ action: "reactivate", account })}>
+                Riattiva
+              </DropdownMenuItem>
+            ) : null}
+            {canWrite && !isSelf ? (
+              <DropdownMenuItem icon={<Trash2 />} tone="danger" aria-label={`Rimuovi ${name} dalla società`} onSelect={() => onAsk({ action: "remove", account })}>
+                Rimuovi
+              </DropdownMenuItem>
+            ) : null}
+            {canErase && !isSelf ? (
+              <DropdownMenuItem icon={<Eraser />} tone="danger" aria-label={`Cancella i dati dell'account di ${name}`} onSelect={() => onAsk({ action: "erase", account })}>
+                Cancella i dati
+              </DropdownMenuItem>
+            ) : null}
+          </RowMenu>
+        ) : null
+      }
+    >
+      <p className="break-words text-sm font-semibold text-fg">
+        {name}
+        {isSelf ? <span className="ml-2 font-normal text-fg-muted">(sei tu)</span> : null}
+      </p>
+      <p className="break-all text-sm text-fg-muted">{account.email}</p>
+      <p className="text-sm text-fg-muted">
+        {describeRoles(account.roles)} · {account.lastLoginAt ? `Ultimo accesso il ${formatDateTime(account.lastLoginAt)}` : "Non ha ancora fatto accesso"}
+      </p>
+    </RowLayout>
   );
 }
 
@@ -176,12 +180,9 @@ export function PeopleSection() {
 
   return (
     <section aria-labelledby="people-title" className="flex flex-col gap-4">
-      <div>
-        <h2 id="people-title" className="text-lg font-semibold tracking-title text-fg">
-          Persone con accesso
-        </h2>
-        <p className="text-sm text-fg-muted">Chi può entrare oggi nella società e con quale ruolo.</p>
-      </div>
+      <h2 id="people-title" className="text-lg font-semibold tracking-title text-fg">
+        Persone con accesso
+      </h2>
       <DataList
         label="Persone con accesso"
         items={list.items}

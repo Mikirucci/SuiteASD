@@ -11,8 +11,8 @@ export function TripsPage() {
   return (
     <PageShell
       title="Trasferte"
-      description="Destinazione, orari, mezzo, posti e costo di ogni trasferta."
-      related={<RelatedLink href="/altro/uscite/Trasferte" label="Vedi i costi delle trasferte nelle uscite" />}
+      description="Orari, mezzo e costo di ogni trasferta."
+      actions={<RelatedLink href="/altro/uscite/Trasferte" label="Vedi i costi delle trasferte" />}
     >
       <ResourceView config={tripsConfig} />
     </PageShell>
@@ -23,8 +23,8 @@ export function KitsPage() {
   return (
     <PageShell
       title="Divise"
-      description="Un capo per volta: apri una card per vedere taglie, numeri e a chi è assegnato."
-      related={<RelatedLink href="/altro/uscite/Divise" label="Vedi i costi delle divise nelle uscite" />}
+      description="Ogni capo con taglie, numeri e a chi è assegnato."
+      actions={<RelatedLink href="/altro/uscite/Divise" label="Vedi i costi delle divise" />}
     >
       <KitsOverview />
     </PageShell>
@@ -35,9 +35,9 @@ export function StaffPage() {
   return (
     <PageShell
       title="Staff"
-      description="Allenatori, dirigenti e qualifiche, con i contatti a portata di mano."
+      description="Allenatori e dirigenti, con le squadre che seguono."
     >
-      <ResourceView config={staffConfig} layout="grid" columns={2} />
+      <ResourceView config={staffConfig} />
     </PageShell>
   );
 }

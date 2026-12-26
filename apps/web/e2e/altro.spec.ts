@@ -157,8 +157,8 @@ test.describe("altro, palestre", () => {
     // the totals at a glance: how many, what is spent and on which one, how many hours a week; no way out to the costs
     const tiles = page.getByRole("region", { name: "Riepilogo delle palestre" });
     await expect(tiles).toContainText("Capienza totale 400 persone");
-    await expect(tiles.getByText("Più costosa").locator("../..")).toContainText("Palazzetto dello Sport");
-    await expect(tiles.getByText("Ore a settimana").locator("../..")).toContainText("6 h");
+    await expect(tiles.getByText("Più costosa").locator("..")).toContainText("Palazzetto dello Sport");
+    await expect(tiles.getByText("Ore a settimana").locator("..")).toContainText("6 h");
     await expect(page.getByRole("link", { name: /costi delle palestre/ })).toHaveCount(0);
     const list = page.getByRole("list", { name: "Palestre", exact: true });
     await expect(list.getByRole("listitem")).toHaveCount(2);
@@ -278,14 +278,14 @@ test.describe("altro, divise", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Divise" })).toBeVisible();
 
     const report = page.getByRole("region", { name: "Rendiconto delle divise" });
-    await expect(report.getByText("Capi", { exact: true }).locator("../..")).toContainText("2");
-    await expect(report.getByText("Costo", { exact: true }).locator("../..")).toContainText(/€\s25/);
+    await expect(report.getByText("Capi", { exact: true }).locator("..")).toContainText("2");
+    await expect(report.getByText("Costo", { exact: true }).locator("..")).toContainText(/€\s25/);
 
     const cards = page.getByRole("list", { name: "Capi", exact: true }).getByRole("listitem");
     await expect(cards).toHaveCount(2);
     await expect(cards.filter({ hasText: "Maglia gara" }).getByRole("link")).toHaveAttribute("href", "/altro/divise/Maglia%20gara");
-    await expect(cards.filter({ hasText: "Maglia gara" }).getByText("capi assegnati").locator("xpath=preceding-sibling::span[1]")).toHaveText("1");
-    await expect(cards.filter({ hasText: "Tuta" }).getByText("capi in magazzino").locator("xpath=preceding-sibling::span[1]")).toHaveText("1");
+    await expect(cards.filter({ hasText: "Maglia gara" }).getByText("1 assegnato")).toBeVisible();
+    await expect(cards.filter({ hasText: "Tuta" }).getByText("1 in magazzino")).toBeVisible();
     // the pieces are inside each card, not on the main page
     await expect(page.getByRole("list", { name: "Divise", exact: true })).toHaveCount(0);
     await settle(page);

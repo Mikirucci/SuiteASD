@@ -105,11 +105,11 @@ function SheetEditor({ eventId, sheet, canCheckIn }: SheetEditorProps) {
         {pluralize(present, "presente", "presenti")} · {pluralize(absent, "assente", "assenti")} · {toRecord} da segnare
       </p>
       {save.error ? <Alert tone="danger">{describeCalendarError(save.error)}</Alert> : null}
-      <ul aria-label="Atleti dell'allenamento" className="flex flex-col gap-2">
+      <ul aria-label="Atleti dell'allenamento" className="divide-y divide-line overflow-hidden rounded-lg bg-surface shadow-soft">
         {sheet.data.map((entry) => {
           const name = `${entry.member.firstName} ${entry.member.lastName}`;
           return (
-            <li key={entry.member.id} className="flex flex-col gap-3 rounded-lg bg-surface p-3 shadow-soft sm:flex-row sm:items-center sm:justify-between">
+            <li key={entry.member.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div className="flex min-w-0 items-center gap-3">
                 <Avatar name={name} decorative />
                 <div className="min-w-0">
@@ -195,6 +195,7 @@ export function CheckInView({ teamId, canCheckIn }: CheckInViewProps) {
         }
       >
         <Select
+          className="sm:max-w-md"
           label="Allenamento"
           options={trainings.map((event) => ({ value: event.id, label: trainingLabel(event) }))}
           value={eventId ?? ""}

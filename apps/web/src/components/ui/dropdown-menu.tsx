@@ -1,6 +1,7 @@
 "use client";
 
 import * as MenuPrimitive from "@radix-ui/react-dropdown-menu";
+import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
@@ -29,16 +30,25 @@ export function DropdownMenuContent({ className, children, ...props }: Component
   );
 }
 
-export interface DropdownMenuItemProps extends Omit<ComponentPropsWithoutRef<typeof MenuPrimitive.Item>, "children"> {
+export interface DropdownMenuItemProps extends Omit<ComponentPropsWithoutRef<typeof MenuPrimitive.Item>, "children" | "asChild"> {
+  /** The page the item opens: it is then a real link. */
+  href?: string;
   icon?: ReactNode;
   /** `danger` colours the label of a destructive action; the icon and the words still say what it does. */
   tone?: "default" | "danger";
   children: ReactNode;
 }
 
-export function DropdownMenuItem({ icon, tone = "default", className, children, ...props }: DropdownMenuItemProps) {
+export function DropdownMenuItem({ href, icon, tone = "default", className, children, ...props }: DropdownMenuItemProps) {
+  const content = (
+    <>
+      {icon ? <span aria-hidden="true" className="inline-flex">{icon}</span> : null}
+      {children}
+    </>
+  );
   return (
     <MenuPrimitive.Item
+      asChild={href !== undefined}
       className={cn(
         "flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-md px-3 text-sm font-medium outline-none [&_svg]:size-4 [&_svg]:shrink-0",
         "data-[highlighted]:bg-ink-100 data-[disabled]:cursor-not-allowed data-[disabled]:text-fg-subtle",
@@ -47,8 +57,7 @@ export function DropdownMenuItem({ icon, tone = "default", className, children, 
       )}
       {...props}
     >
-      {icon ? <span aria-hidden="true" className="inline-flex">{icon}</span> : null}
-      {children}
+      {href === undefined ? content : <Link href={href}>{content}</Link>}
     </MenuPrimitive.Item>
   );
 }

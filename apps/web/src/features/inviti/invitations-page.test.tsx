@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Role } from "@/lib/api";
 import { expectNoA11yViolations } from "@/test/a11y";
 import { json, page, problem, renderWithProviders, stubApi } from "@/test/stub-api";
+import { menuOfRow, pickFromMenu } from "@/test/row-menu";
 import type { CreatedInvitation, Invitation } from "./invitation-format";
 import { InvitationsPage } from "./invitations-page";
 
@@ -78,14 +79,14 @@ describe("InvitationsPage", () => {
     expect(noted).toHaveTextContent("Marco, nuovo allenatore U14");
     expect(noted).toHaveTextContent("Allenatore · Scade tra 7 giorni");
     expect(plain).toHaveTextContent("Invito come staff");
-    expect(within(noted as HTMLElement).getByRole("button", { name: "Revoca l'invito: Marco, nuovo allenatore U14" })).toBeInTheDocument();
+    expect(await menuOfRow(noted as HTMLElement)).toEqual(["Reinvia", "Revoca"]);
     expect(list).not.toHaveTextContent("null");
   });
 
   it("says what happens when the link is used: it leaves the list, the person is in Staff and an alert arrives", async () => {
     stubApi(routes());
     renderWithProviders(<InvitationsPage />);
-    expect(await screen.findByText(/la persona compare in Staff e ricevi un avviso/)).toBeInTheDocument();
+    expect(await screen.findByText(/la persona compare in Staff/)).toBeInTheDocument();
   });
 
   it("invites the first collaborator when there are no invitations", async () => {
@@ -206,7 +207,7 @@ describe("InvitationsPage", () => {
       "POST /invitations/inv-1/resend": () => json(200, { ...COACH, token: "tok_NUOVO" }),
     });
     renderWithProviders(<InvitationsPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Reinvia l'invito: marco.allenatore@example.test" }));
+    await pickFromMenu("Altre azioni di marco.allenatore@example.test", "Reinvia l'invito: marco.allenatore@example.test");
 
     const result = await screen.findByRole("dialog", { name: "Nuovo link pronto" });
     expect(result).toHaveTextContent("Il link di prima non funziona più.");
@@ -218,7 +219,7 @@ describe("InvitationsPage", () => {
   it("explains when the invitation cannot be sent again", async () => {
     stubApi({ "GET /invitations": () => json(200, page([COACH])), "POST /invitations/inv-1/resend": () => problem(429, "rate_limited") });
     renderWithProviders(<InvitationsPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Reinvia l'invito: marco.allenatore@example.test" }));
+    await pickFromMenu("Altre azioni di marco.allenatore@example.test", "Reinvia l'invito: marco.allenatore@example.test");
 
     expect(await screen.findByText("Non sono riuscito a reinviarlo")).toBeInTheDocument();
   });
@@ -233,7 +234,7 @@ describe("InvitationsPage", () => {
       },
     });
     renderWithProviders(<InvitationsPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Revoca l'invito: marco.allenatore@example.test" }));
+    await pickFromMenu("Altre azioni di marco.allenatore@example.test", "Revoca l'invito: marco.allenatore@example.test");
     const confirm = await screen.findByRole("dialog", { name: "Revocare l'invito?" });
     expect(confirm).toHaveTextContent("Il link «marco.allenatore@example.test» smette di funzionare subito.");
     await userEvent.click(within(confirm).getByRole("button", { name: "Revoca" }));
@@ -249,7 +250,7 @@ describe("InvitationsPage", () => {
   it("explains an invitation that is no longer pending when revoking it fails", async () => {
     stubApi(routes({ "DELETE /invitations/inv-1": () => problem(404, "not_found") }));
     renderWithProviders(<InvitationsPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Revoca l'invito: marco.allenatore@example.test" }));
+    await pickFromMenu("Altre azioni di marco.allenatore@example.test", "Revoca l'invito: marco.allenatore@example.test");
     const confirm = await screen.findByRole("dialog", { name: "Revocare l'invito?" });
     await userEvent.click(within(confirm).getByRole("button", { name: "Revoca" }));
     expect(await within(confirm).findByRole("alert")).toHaveTextContent("L'invito non è più in attesa");
@@ -261,7 +262,7 @@ describe("InvitationsPage", () => {
     renderWithProviders(<InvitationsPage />);
     await screen.findByRole("list", { name: "Inviti in attesa" });
     expect(screen.queryByRole("button", { name: "Invita una persona" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^Revoca/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Altre azioni di/ })).not.toBeInTheDocument();
   });
 
   it("does not ask for the invitations, and says why, without the read permission", async () => {

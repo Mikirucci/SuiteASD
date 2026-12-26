@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "@/test/a11y";
 import { json, page, problem, renderWithProviders, stubApi } from "@/test/stub-api";
+import { menuOfRow, pickFromMenu, pickFromRow } from "@/test/row-menu";
 import type { Account, AuditEntry } from "./api";
 import { PeopleSection } from "./people-section";
 
@@ -84,12 +85,9 @@ describe("PeopleSection", () => {
     const list = await screen.findByRole("list", { name: "Persone con accesso" });
 
     const own = rowOf(list, "Rita Bianchi");
-    expect(within(own).getByRole("button", { name: "Cambia i ruoli di Rita Bianchi" })).toBeInTheDocument();
-    expect(within(own).queryByRole("button", { name: /Disattiva/ })).not.toBeInTheDocument();
-    expect(within(own).queryByRole("button", { name: /Rimuovi / })).not.toBeInTheDocument();
+    expect(await menuOfRow(own)).toEqual(["Ruoli", "Storia"]);
     const disabled = rowOf(list, "Luca Neri");
-    expect(within(disabled).getByRole("button", { name: "Riattiva l'account di Luca Neri" })).toBeInTheDocument();
-    expect(within(disabled).queryByRole("button", { name: /Disattiva/ })).not.toBeInTheDocument();
+    expect(await menuOfRow(disabled)).toEqual(["Ruoli", "Storia", "Riattiva", "Rimuovi"]);
   });
 
   it("is read-only for the secretary", async () => {
@@ -107,7 +105,7 @@ describe("PeopleSection", () => {
       "PUT /users/u-2/roles": () => json(200, { ...MARCO, roles: ["ALLENATORE", "SEGRETERIA"] }),
     });
     renderWithProviders(<PeopleSection />);
-    await userEvent.click(await screen.findByRole("button", { name: "Cambia i ruoli di Marco Rossi" }));
+    await pickFromMenu("Altre azioni di Marco Rossi", "Cambia i ruoli di Marco Rossi");
 
     const dialog = await screen.findByRole("dialog", { name: "Cambia i ruoli" });
     expect(dialog).toHaveTextContent("al massimo entro 15 minuti");
@@ -125,7 +123,7 @@ describe("PeopleSection", () => {
   it("does not let a person end up with no role and explains the refusal of the last administrator", async () => {
     stubApi({ "GET /users": () => json(200, page([RITA, MARCO])), "PUT /users/u-1/roles": () => problem(409, "last_admin") });
     renderWithProviders(<PeopleSection />);
-    await userEvent.click(await screen.findByRole("button", { name: "Cambia i ruoli di Rita Bianchi" }));
+    await pickFromMenu("Altre azioni di Rita Bianchi", "Cambia i ruoli di Rita Bianchi");
     const dialog = await screen.findByRole("dialog", { name: "Cambia i ruoli" });
 
     await userEvent.click(within(dialog).getByRole("checkbox", { name: /Amministratore/ }));
@@ -140,7 +138,7 @@ describe("PeopleSection", () => {
   it("deactivates after asking and says what happens", async () => {
     const api = stubApi({ "GET /users": () => json(200, page([RITA, MARCO])), "POST /users/u-2/deactivate": () => json(200, { ...MARCO, isActive: false }) });
     renderWithProviders(<PeopleSection />);
-    await userEvent.click(await screen.findByRole("button", { name: "Disattiva l'account di Marco Rossi" }));
+    await pickFromMenu("Altre azioni di Marco Rossi", "Disattiva l'account di Marco Rossi");
 
     const dialog = await screen.findByRole("dialog", { name: "Disattivare l'account?" });
     expect(dialog).toHaveTextContent("uscirà subito da tutti i dispositivi");
@@ -157,12 +155,12 @@ describe("PeopleSection", () => {
       "DELETE /users/u-2": () => new Response(null, { status: 204 }),
     });
     renderWithProviders(<PeopleSection />);
-    await userEvent.click(await screen.findByRole("button", { name: "Riattiva l'account di Luca Neri" }));
+    await pickFromMenu("Altre azioni di Luca Neri", "Riattiva l'account di Luca Neri");
     await userEvent.click(within(await screen.findByRole("dialog", { name: "Riattivare l'account?" })).getByRole("button", { name: "Riattiva" }));
     await waitFor(() => expect(api.count("POST /users/u-3/reactivate")).toBe(1));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 
-    await userEvent.click(screen.getByRole("button", { name: "Rimuovi Marco Rossi dalla società" }));
+    await pickFromMenu("Altre azioni di Marco Rossi", "Rimuovi Marco Rossi dalla società");
     const dialog = await screen.findByRole("dialog", { name: "Togliere la persona dalla società?" });
     expect(dialog).toHaveTextContent("non si cancella nulla di personale");
     await userEvent.click(within(dialog).getByRole("button", { name: "Rimuovi" }));
@@ -172,7 +170,7 @@ describe("PeopleSection", () => {
   it("explains a refusal inside the dialog and keeps it open", async () => {
     stubApi({ "GET /users": () => json(200, page([RITA, MARCO])), "POST /users/u-2/deactivate": () => problem(409, "last_admin") });
     renderWithProviders(<PeopleSection />);
-    await userEvent.click(await screen.findByRole("button", { name: "Disattiva l'account di Marco Rossi" }));
+    await pickFromMenu("Altre azioni di Marco Rossi", "Disattiva l'account di Marco Rossi");
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(within(dialog).getByRole("button", { name: "Disattiva" }));
 
@@ -182,7 +180,7 @@ describe("PeopleSection", () => {
   it("shows who changed what and when", async () => {
     stubApi({ "GET /users": () => json(200, page([RITA, MARCO])), "GET /users/u-2/audit": () => json(200, page([ENTRY])) });
     renderWithProviders(<PeopleSection />);
-    await userEvent.click(await screen.findByRole("button", { name: "Storia delle modifiche di Marco Rossi" }));
+    await pickFromMenu("Altre azioni di Marco Rossi", "Storia delle modifiche di Marco Rossi");
 
     const dialog = await screen.findByRole("dialog", { name: "Storia delle modifiche" });
     const item = await within(dialog).findByRole("listitem");
@@ -207,10 +205,10 @@ describe("PeopleSection", () => {
     const api = stubApi({ "GET /users": () => json(200, page([RITA, MARCO])), "POST /users/u-2/erasure": () => answer() });
     renderWithProviders(<PeopleSection />);
     const list = await screen.findByRole("list", { name: "Persone con accesso" });
-    expect(within(rowOf(list, "Rita Bianchi")).queryByRole("button", { name: /Cancella i dati/ })).not.toBeInTheDocument();
+    expect(await menuOfRow(rowOf(list, "Rita Bianchi"))).toEqual(["Ruoli"]);
 
-    await userEvent.click(within(rowOf(list, "Marco Rossi")).getByRole("button", { name: "Cancella i dati dell'account di Marco Rossi" }));
-    const dialog = screen.getByRole("dialog", { name: "Cancellare i dati dell'account?" });
+    await pickFromRow(rowOf(list, "Marco Rossi"), "Cancella i dati dell'account di Marco Rossi");
+    const dialog = await screen.findByRole("dialog", { name: "Cancellare i dati dell'account?" });
     expect(dialog).toHaveTextContent("non si può tornare indietro");
     await userEvent.click(within(dialog).getByRole("button", { name: "Cancella per sempre" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("ha accesso anche ad altre società");

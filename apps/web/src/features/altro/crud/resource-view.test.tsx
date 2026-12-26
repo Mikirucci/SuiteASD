@@ -244,7 +244,7 @@ describe("ResourceView (a resource that opens on click)", () => {
 
   it("makes the card the way in, with no menu of actions", async () => {
     stubApi(routes());
-    renderWithProviders(<ResourceView config={venuesConfig} layout="grid" columns={2} />);
+    renderWithProviders(<ResourceView config={venuesConfig} />);
     const card = (await screen.findByText("Palazzetto dello Sport")).closest("li") as HTMLElement;
     expect(within(card).getAllByRole("button").map((button) => button.textContent)).toEqual(["Palazzetto dello Sport"]);
     expect(card).toHaveTextContent("Via dello Sport 12 · Bergamo");
@@ -256,7 +256,7 @@ describe("ResourceView (a resource that opens on click)", () => {
 
   it("opens the record with its fields, its attachments and Elimina, and saves what changed", async () => {
     const api = stubApi(routes({ ...ATTACHMENTS, [`PATCH /venues/${PALAZZETTO.id}`]: () => json(200, PALAZZETTO) }));
-    renderWithProviders(<ResourceView config={venuesConfig} layout="grid" columns={2} />);
+    renderWithProviders(<ResourceView config={venuesConfig} />);
     const dialog = await open();
     // the weekly hours as rows to change, and what they cannot say as free text
     const hours = within(dialog).getByRole("list", { name: "Orari fissi" });
@@ -278,7 +278,7 @@ describe("ResourceView (a resource that opens on click)", () => {
 
   it("deletes from the detail after asking", async () => {
     const api = stubApi(routes({ ...ATTACHMENTS, [`DELETE /venues/${PALAZZETTO.id}`]: () => json(204) }));
-    renderWithProviders(<ResourceView config={venuesConfig} layout="grid" columns={2} />);
+    renderWithProviders(<ResourceView config={venuesConfig} />);
     const dialog = await open();
     await userEvent.click(within(dialog).getByRole("button", { name: "Elimina" }));
     const confirm = await screen.findByRole("dialog", { name: "Eliminare Palazzetto dello Sport?" });
@@ -291,7 +291,7 @@ describe("ResourceView (a resource that opens on click)", () => {
   it("shows the same record to someone who cannot write, to read only: fields off, no save, no delete, no attachments", async () => {
     auth.permissions = ["venues:read"];
     const api = stubApi(routes(ATTACHMENTS));
-    renderWithProviders(<ResourceView config={venuesConfig} layout="grid" columns={2} />);
+    renderWithProviders(<ResourceView config={venuesConfig} />);
     const dialog = await open();
     expect(within(dialog).getByLabelText("Altro")).toBeDisabled();
     expect(within(dialog).getByLabelText("Altro")).toHaveValue("Anche il sabato per le gare");

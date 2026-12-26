@@ -45,34 +45,24 @@ afterEach(() => {
 });
 
 describe("QuotePage for the secretariat: the plans overview", () => {
-  it("shows the report on top and one card per plan with the three previews", async () => {
+  it("shows the report on top and one card per plan with the state of its people", async () => {
     stubApi(staffRoutes());
     const { container } = renderWithProviders(<QuotePage />);
 
     expect(await screen.findByRole("heading", { level: 1, name: "Pagamenti" })).toBeInTheDocument();
     const report = await screen.findByRole("region", { name: "Rendiconto" });
-    expect(within(report).getByText("Incassato").parentElement?.parentElement).toHaveTextContent(/€\s240/);
-    expect(within(report).getByText("Da incassare").parentElement?.parentElement).toHaveTextContent(/€\s120/);
+    expect(within(report).getByText("Incassato").parentElement).toHaveTextContent(/€\s240/);
+    expect(within(report).getByText("Da incassare").parentElement).toHaveTextContent(/€\s120/);
     // the figures say what they are: no counts of fees, no overdue note under them
     expect(report).not.toHaveTextContent(/quot[ae] pagat|di cui|scaduti|in attesa, nessuna/);
-    expect(within(report).getByText("Per piano")).toBeInTheDocument();
-    expect(within(report).getByText("Quota novembre")).toBeInTheDocument();
-    expect(report).toHaveTextContent(/Incassato\s€\s60 · Da incassare\s€\s120/);
-    expect(within(report).queryByText("Iscrizione 2026")).not.toBeInTheDocument();
-
     const cards = within(await screen.findByRole("list", { name: "Piani" })).getAllByRole("listitem");
     expect(cards).toHaveLength(2);
     const [monthly, enrollment] = cards as [HTMLElement, HTMLElement];
     expect(within(monthly).getByRole("link", { name: "Quota novembre" })).toHaveAttribute("href", "/quote/p-nov");
     expect(within(monthly).queryByText("Non attivo")).not.toBeInTheDocument();
     expect(monthly).toHaveTextContent(/Pagamento unico di €\s60 · Tutte le squadre/);
-    expect(within(monthly).getByRole("progressbar", { name: "Incassato del piano Quota novembre" })).toHaveAttribute(
-      "aria-valuetext",
-      expect.stringMatching(/€\s60 su €\s180/),
-    );
-    expect(within(monthly).getByText("persone in regola").previousElementSibling).toHaveTextContent("1");
-    expect(within(monthly).getByText("persone in attesa").previousElementSibling).toHaveTextContent("1");
-    expect(within(monthly).getByText("persone con quote scadute").previousElementSibling).toHaveTextContent("1");
+    expect(monthly).toHaveTextContent(/€\s60 incassati su €\s180/);
+    for (const count of ["1 in regola", "1 in attesa", "1 scaduta"]) expect(within(monthly).getByText(count)).toBeInTheDocument();
 
     expect(within(enrollment).getByRole("link", { name: "Iscrizione 2026" })).toHaveAttribute("href", "/quote/p-iscr");
     expect(within(enrollment).getByText("Non attivo")).toBeInTheDocument();

@@ -62,7 +62,7 @@ test.describe("scritture sul backend reale", () => {
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
     const report = page.getByRole("region", { name: "Rendiconto del piano" });
-    await expect(report.getByText("Incassato", { exact: true }).locator("../..")).toContainText(new RegExp(`€\\s${(feePlan.paid + 1) * feePlan.amountEuro}`));
+    await expect(report.getByText("Incassato", { exact: true }).locator("..")).toContainText(new RegExp(`€\\s${(feePlan.paid + 1) * feePlan.amountEuro}`));
   });
 
   test("l'amministratore spegne un'automazione e la percentuale scende", async ({ page }) => {

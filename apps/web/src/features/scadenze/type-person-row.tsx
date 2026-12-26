@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Avatar } from "@/components/ui";
+import { Avatar, OpenRow } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { describeExpiryLine, expiryTone, type ExpiryTone } from "@/features/tesserati/document-format";
 import { DocumentStatusChip } from "@/features/tesserati/document-status-chip";
@@ -21,28 +20,22 @@ function describePerson(person: TypePerson): { text: string; tone: ExpiryTone } 
   return { text: describeExpiryLine(person.expiresAt, person.daysRemaining), tone: expiryTone(person.daysRemaining) };
 }
 
-/** A person of a document type: photo, name, the state of the document and when it expires. The card opens the member's file. */
-export function TypePersonCard({ person }: { person: TypePerson }) {
+/** A person of a document type: who they are, when the document expires and its state. The row opens the member's file. */
+export function TypePersonRow({ person }: { person: TypePerson }) {
   const { text, tone } = describePerson(person);
   const teams = person.teams.map((team) => team.name).join(", ");
   return (
-    <li>
-      <Link
-        href={`/tesserati/${person.memberId}`}
-        className="flex h-full flex-col gap-3 rounded-lg bg-surface p-4 shadow-soft transition-[box-shadow,transform] duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-raised"
-      >
-        <span className="flex items-center gap-3">
-          <Avatar name={person.memberName} decorative />
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-semibold text-fg">{person.memberName}</span>
-            <span className="truncate text-xs text-fg-muted">{teams || "Nessuna squadra"}</span>
-          </span>
-        </span>
-        <span className="mt-auto flex items-end justify-between gap-3">
+    <OpenRow
+      href={`/tesserati/${person.memberId}`}
+      title={person.memberName}
+      leading={<Avatar name={person.memberName} decorative />}
+      lines={[teams || "Nessuna squadra"]}
+      trailing={
+        <>
           <span className={cn("text-sm", TONE_CLASSES[tone])}>{text}</span>
-          <DocumentStatusChip status={person.status} className="shrink-0" />
-        </span>
-      </Link>
-    </li>
+          <DocumentStatusChip status={person.status} />
+        </>
+      }
+    />
   );
 }

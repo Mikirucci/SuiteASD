@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronRight, ClipboardList } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import { useState } from "react";
-import { Avatar, DataBoundary, DataListRow, EmptyState, ProgressBar, Select } from "@/components/ui";
+import { Avatar, DataBoundary, EmptyState, OpenRow, ProgressBar, RowList, Select } from "@/components/ui";
 import { addDays, startOfDay } from "@/lib/dates";
 import { useTeamAttendance } from "./api";
 import { formatPercent, pluralize } from "./format";
@@ -59,34 +59,23 @@ export function AttendanceSummaryView({ teamId }: AttendanceSummaryViewProps) {
                 label="Presenza media della squadra"
                 valueText={formatPercent(data.summary.percentage)}
               />
-              <p className="text-xs text-fg-muted">{pluralize(data.trainings, "allenamento con presenze segnate", "allenamenti con presenze segnate")}</p>
+              <p className="text-sm text-fg-muted">{pluralize(data.trainings, "allenamento con presenze segnate", "allenamenti con presenze segnate")}</p>
             </div>
-            <ul aria-label="Presenze per atleta" className="flex flex-col gap-2">
+            <RowList label="Presenze per atleta">
               {members.map((row) => {
                 const name = `${row.member.firstName} ${row.member.lastName}`;
                 return (
-                  <li key={row.member.id} className="rounded-lg bg-surface shadow-soft">
-                    <button
-                      type="button"
-                      onClick={() => setOpened(row.member)}
-                      className="block w-full rounded-lg text-left hover:bg-ink-50"
-                    >
-                      <DataListRow
-                        leading={<Avatar name={name} decorative />}
-                        title={name}
-                        subtitle={row.total > 0 ? `${row.present} su ${row.total} allenamenti` : "Nessuna presenza segnata"}
-                        trailing={
-                          <>
-                            <span className="text-sm font-semibold tabular-nums text-fg">{formatPercent(row.percentage)}</span>
-                            <ChevronRight aria-hidden="true" className="size-5 text-fg-subtle" />
-                          </>
-                        }
-                      />
-                    </button>
-                  </li>
+                  <OpenRow
+                    key={row.member.id}
+                    title={name}
+                    leading={<Avatar name={name} decorative />}
+                    lines={[row.total > 0 ? `${row.present} su ${row.total} allenamenti` : "Nessuna presenza segnata"]}
+                    trailing={<span className="text-sm font-semibold tabular-nums text-fg">{formatPercent(row.percentage)}</span>}
+                    onOpen={() => setOpened(row.member)}
+                  />
                 );
               })}
-            </ul>
+            </RowList>
           </div>
         ) : null}
       </DataBoundary>

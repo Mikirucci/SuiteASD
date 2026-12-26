@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { genderLabelOf, toneOfGender } from "./team-format";
+import { dotOfGender, genderLabelOf } from "./team-format";
 
-describe("toneOfGender", () => {
-  it("gives each gender its own colour and a neutral one to the rest", () => {
-    const tiles = [toneOfGender("FEMALE"), toneOfGender("MALE"), toneOfGender("MIXED"), toneOfGender(null)].map((tone) => tone.tile);
-    expect(new Set(tiles).size).toBe(4);
-    expect(toneOfGender("anything")).toEqual(toneOfGender(null));
+describe("dotOfGender", () => {
+  it("gives each gender its own colour", () => {
+    expect(new Set([dotOfGender("FEMALE"), dotOfGender("MALE"), dotOfGender("MIXED")]).size).toBe(3);
   });
 });
 

@@ -1,8 +1,8 @@
 "use client";
 
-import { BadgePercent, Plus } from "lucide-react";
+import { Archive, BadgePercent, Pencil, Plus, Send, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Badge, Button, ConfirmDialog, DataBoundary, EmptyState, SectionHeading, useToast, type BadgeVariant } from "@/components/ui";
+import { Badge, Button, ConfirmDialog, DataBoundary, EmptyState, DropdownMenuItem, PageHeader, RowMenu, useToast, type BadgeVariant } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useAllTeams } from "@/features/squadre/api";
 import { usePermission } from "@/hooks/use-permission";
@@ -68,7 +68,7 @@ function PromotionItem({
 }) {
   const auth = useAuth();
   return (
-    <li className="flex flex-col gap-4 rounded-lg bg-surface p-4 shadow-soft sm:p-5">
+    <li className="flex min-w-0 flex-col gap-4">
       <PromotionCard
         card={{
           title: promotion.title,
@@ -84,39 +84,48 @@ function PromotionItem({
         }}
         logoUrl={logoUrl}
       />
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="min-w-0 truncate text-base font-semibold tracking-title text-fg">{promotion.title}</h2>
-          <Badge variant={STATUS_VARIANTS[promotion.status]}>{STATUS_LABELS[promotion.status]}</Badge>
-        </div>
-        <p className="text-sm text-fg-muted">
+      <div className="flex min-w-0 items-start gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h2 className="break-words text-base font-semibold tracking-title text-fg">{promotion.title}</h2>
+          <p className="text-sm text-fg-muted">
           {promotion.partnerName} · dal {formatDay(promotion.validFrom)} al {formatDay(promotion.validTo)}
         </p>
-        <p className="text-sm text-fg-muted">Per: {audience}</p>
-      </div>
-      {canWrite ? (
-        <div className="flex flex-wrap gap-2">
-          {promotion.status !== "ARCHIVED" ? (
-            <Button variant="secondary" size="sm" onClick={() => onEdit(promotion)}>
-              Modifica
-            </Button>
-          ) : null}
-          {promotion.status !== "PUBLISHED" ? (
-            <Button size="sm" onClick={() => onAsk({ action: "publish", promotion })}>
-              {promotion.status === "ARCHIVED" ? "Pubblica di nuovo" : "Pubblica"}
-            </Button>
-          ) : (
-            <Button variant="secondary" size="sm" onClick={() => onAsk({ action: "archive", promotion })}>
-              Archivia
-            </Button>
-          )}
-          {promotion.status === "DRAFT" ? (
-            <Button variant="ghost" size="sm" onClick={() => onAsk({ action: "delete", promotion })}>
-              Elimina
-            </Button>
-          ) : null}
+          <p className="text-sm text-fg-muted">Per: {audience}</p>
+          <Badge className="mt-1 self-start" variant={STATUS_VARIANTS[promotion.status]}>
+            {STATUS_LABELS[promotion.status]}
+          </Badge>
         </div>
-      ) : null}
+        {canWrite ? (
+          <div className="flex shrink-0 items-center gap-2">
+            {promotion.status === "DRAFT" ? (
+              <Button size="sm" onClick={() => onAsk({ action: "publish", promotion })}>
+                Pubblica
+              </Button>
+            ) : null}
+            <RowMenu name={promotion.title}>
+              {promotion.status !== "ARCHIVED" ? (
+                <DropdownMenuItem icon={<Pencil />} onSelect={() => onEdit(promotion)}>
+                  Modifica
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem icon={<Send />} onSelect={() => onAsk({ action: "publish", promotion })}>
+                  Pubblica di nuovo
+                </DropdownMenuItem>
+              )}
+              {promotion.status === "PUBLISHED" ? (
+                <DropdownMenuItem icon={<Archive />} onSelect={() => onAsk({ action: "archive", promotion })}>
+                  Archivia
+                </DropdownMenuItem>
+              ) : null}
+              {promotion.status === "DRAFT" ? (
+                <DropdownMenuItem icon={<Trash2 />} tone="danger" onSelect={() => onAsk({ action: "delete", promotion })}>
+                  Elimina
+                </DropdownMenuItem>
+              ) : null}
+            </RowMenu>
+          </div>
+        ) : null}
+      </div>
     </li>
   );
 }
@@ -172,7 +181,7 @@ export function PromotionsPage() {
   }
 
   const newButton = canWrite ? (
-    <Button leftIcon={<Plus />} onClick={() => openForm()} className="shrink-0">
+    <Button leftIcon={<Plus />} onClick={() => openForm()}>
       Nuova convenzione
     </Button>
   ) : undefined;
@@ -182,13 +191,11 @@ export function PromotionsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <SectionHeading
-        as="h1"
+      <PageHeader
         title="Convenzioni"
-        description="Crea la card di un accordo, scegli a chi è rivolta e pubblicala: chi la riceve la trova nella sua area e ne viene avvisato."
+        description="Prepara la card di un accordo e pubblicala a chi può usarla."
+        actions={promotions.length > 0 ? newButton : undefined}
       />
-      {canWrite ? <SocietyLogoPanel logoUrl={logoUrl} /> : null}
-      {promotions.length > 0 ? <div className="flex justify-end">{newButton}</div> : null}
       <DataBoundary
         isLoading={list.isPending}
         error={list.error}
@@ -209,7 +216,7 @@ export function PromotionsPage() {
         loadingLabel="Caricamento delle convenzioni"
         skeletonRows={3}
       >
-        <ul aria-label="Convenzioni" className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        <ul aria-label="Convenzioni" className="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2 2xl:grid-cols-3">
           {promotions.map((promotion) => (
             <PromotionItem
               key={promotion.id}
@@ -223,6 +230,7 @@ export function PromotionsPage() {
           ))}
         </ul>
       </DataBoundary>
+      {canWrite ? <SocietyLogoPanel logoUrl={logoUrl} /> : null}
 
       <PromotionFormDialog open={formOpen} onOpenChange={setFormOpen} promotion={editing} />
       {pending && copy ? (

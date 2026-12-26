@@ -33,10 +33,10 @@ describe("LedgerCategoryPage, uscite", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Attrezzatura sportiva" })).toBeInTheDocument();
 
     const tiles = await screen.findByRole("region", { name: "Rendiconto della categoria" });
-    expect(within(tiles).getByText("Spese del periodo").parentElement?.parentElement).toHaveTextContent(/€\s760.*2 spese/);
-    expect(within(tiles).getByText("Registrate qui").parentElement?.parentElement).toHaveTextContent(/€\s760/);
-    expect(within(tiles).getByText("Da altre sezioni").parentElement?.parentElement).toHaveTextContent(/€\s0/);
-    expect(within(tiles).getByText("Spesa media").parentElement?.parentElement).toHaveTextContent(/€\s380/);
+    expect(within(tiles).getByText("Spese del periodo").parentElement).toHaveTextContent(/€\s760.*2 spese/);
+    expect(within(tiles).getByText("Registrate qui").parentElement).toHaveTextContent(/€\s760/);
+    expect(within(tiles).getByText("Da altre sezioni").parentElement).toHaveTextContent(/€\s0/);
+    expect(within(tiles).getByText("Spesa media").parentElement).toHaveTextContent(/€\s380/);
 
     const list = await screen.findByRole("list", { name: "Spese" });
     const [palloni, reti] = within(list).getAllByRole("listitem") as [HTMLElement, HTMLElement];
@@ -55,7 +55,7 @@ describe("LedgerCategoryPage, uscite", () => {
       expect(query?.get("from")).toBe(`${year}-01-01`);
       expect(query?.get("to")).toBe(`${year}-12-31`);
     }
-    expect(lastQuery(api, "/ledger/entries")?.get("limit")).toBe("12");
+    expect(lastQuery(api, "/ledger/entries")?.get("limit")).toBe("25");
     // a category that no section feeds has nothing to point at
     expect(screen.queryByText(/Una parte nasce da/)).not.toBeInTheDocument();
     await expectNoA11yViolations(container);
@@ -204,8 +204,8 @@ describe("LedgerCategoryPage, entrate", () => {
     expect(within(note.closest("[role='status']") as HTMLElement).getByRole("link", { name: "Vai a Sponsor" })).toHaveAttribute("href", "/altro/sponsor");
 
     const tiles = await screen.findByRole("region", { name: "Rendiconto della categoria" });
-    expect(within(tiles).getByText("Entrate del periodo").parentElement?.parentElement).toHaveTextContent(/€\s1\.?500.*1 entrata/);
-    expect(within(tiles).getByText("Da altre sezioni").parentElement?.parentElement).toHaveTextContent(/€\s1\.?500/);
+    expect(within(tiles).getByText("Entrate del periodo").parentElement).toHaveTextContent(/€\s1\.?500.*1 entrata/);
+    expect(within(tiles).getByText("Da altre sezioni").parentElement).toHaveTextContent(/€\s1\.?500/);
     const list = await screen.findByRole("list", { name: "Entrate" });
     const [ottica] = within(list).getAllByRole("listitem") as [HTMLElement];
     expect(ottica).toHaveTextContent("Ottica Rossi");

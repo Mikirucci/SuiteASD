@@ -13,8 +13,8 @@ interface Totals {
 }
 
 async function totalsOf(tiles: Locator): Promise<Totals> {
-  const venues = await tiles.getByText("Palestre", { exact: true }).locator("../..").innerText();
-  const hours = await tiles.getByText("Ore a settimana").locator("../..").innerText();
+  const venues = await tiles.getByText("Palestre", { exact: true }).locator("..").innerText();
+  const hours = await tiles.getByText("Ore a settimana").locator("..").innerText();
   const [, h = "0", m = "0"] = /(\d+) h(?: (\d+) min)?|(\d+) min/.exec(hours) ?? [];
   return {
     venues: Number(/(\d+)/.exec(venues.replace("Palestre", ""))?.[1]),

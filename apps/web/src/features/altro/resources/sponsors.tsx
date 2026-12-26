@@ -164,9 +164,9 @@ export const sponsorsConfig: ResourceConfig<Sponsor> = {
       ),
       figure:
         sponsor.amountCents > 0 ? (
-          <span className="ml-auto text-base font-semibold text-fg">{formatEuro(sponsor.amountCents)}</span>
+          formatEuro(sponsor.amountCents)
         ) : (
-          <span className="ml-auto text-sm text-fg-muted">Importo da definire</span>
+          <span className="font-normal text-fg-muted">Importo da definire</span>
         ),
     };
   },

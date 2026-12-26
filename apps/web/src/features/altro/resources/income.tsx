@@ -103,7 +103,7 @@ export const incomeConfig: ResourceConfig<LedgerEntry> = {
     title: entry.description ?? entry.category,
     lines: [[entry.category, entry.supplier].filter(Boolean).join(" · "), formatDay(entry.occurredOn)],
     leading: <CategoryTile category={entry.category} />,
-    status: entry.source ? <Badge variant="warning">{SOURCES[entry.source].label}</Badge> : <Badge variant="success">Registrata qui</Badge>,
-    figure: <span className="ml-auto text-base font-semibold text-success">+ {formatEuro(entry.amountCents)}</span>,
+    status: entry.source ? <Badge>{SOURCES[entry.source].label}</Badge> : <Badge variant="neutral">Registrata qui</Badge>,
+    figure: <>+ {formatEuro(entry.amountCents)}</>,
   }),
 };

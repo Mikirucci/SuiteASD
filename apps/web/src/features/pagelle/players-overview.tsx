@@ -71,7 +71,7 @@ export function PlayersOverview() {
         renderItem={(summary) => {
           const name = memberName(summary.member);
           return (
-            <Link href={`/pagelle/giocatrice/${summary.member.id}`} className="block rounded-lg hover:bg-ink-50">
+            <Link href={`/pagelle/giocatrice/${summary.member.id}`} className="block transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-offset-[-2px]">
               <DataListRow
                 leading={<Avatar name={name} decorative />}
                 title={name}

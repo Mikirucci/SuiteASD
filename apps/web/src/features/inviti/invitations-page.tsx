@@ -2,7 +2,7 @@
 
 import { Ban, Lock, MailPlus, RefreshCw, UserPlus } from "lucide-react";
 import { useState } from "react";
-import { Button, Chip, ConfirmDialog, DataList, Dialog, DialogClose, DialogContent, EmptyState, LoadMore, SectionHeading, useToast } from "@/components/ui";
+import { Button, Chip, ConfirmDialog, DataList, Dialog, DialogClose, DialogContent, DropdownMenuItem, EmptyState, LoadMore, PageHeader, RowLayout, RowMenu, useToast } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
 import { PeopleSection } from "@/features/accessi/people-section";
 import { usePermission } from "@/hooks/use-permission";
@@ -27,38 +27,32 @@ interface InvitationRowProps {
 }
 
 function InvitationRow({ invitation, now, onRevoke, onResend, resending }: InvitationRowProps) {
+  const title = invitationTitle(invitation);
   return (
-    <div className="flex flex-col gap-3 p-4">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="break-words text-sm font-semibold text-fg">{invitationTitle(invitation)}</p>
-          <p className="break-words text-sm text-fg-muted">
-            {ROLE_LABEL[invitation.role]} · {describeInvitationExpiry(invitation.expiresAt, now)}
-          </p>
-        </div>
-        <Chip tone="brand">In attesa</Chip>
-      </div>
-      {onRevoke || onResend ? (
-        <div className="flex flex-wrap gap-2">
-          {onResend ? (
-            <Button
-              variant="ghost"
-              leftIcon={<RefreshCw />}
-              loading={resending}
-              aria-label={`Reinvia l'invito: ${invitationTitle(invitation)}`}
-              onClick={onResend}
-            >
-              Reinvia
-            </Button>
-          ) : null}
-          {onRevoke ? (
-            <Button variant="ghost" leftIcon={<Ban />} aria-label={`Revoca l'invito: ${invitationTitle(invitation)}`} onClick={onRevoke}>
-              Revoca
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
+    <RowLayout
+      trailing={<Chip>In attesa</Chip>}
+      end={
+        onRevoke || onResend ? (
+          <RowMenu name={title} loading={resending}>
+            {onResend ? (
+              <DropdownMenuItem icon={<RefreshCw />} aria-label={`Reinvia l'invito: ${title}`} onSelect={onResend}>
+                Reinvia
+              </DropdownMenuItem>
+            ) : null}
+            {onRevoke ? (
+              <DropdownMenuItem icon={<Ban />} tone="danger" aria-label={`Revoca l'invito: ${title}`} onSelect={onRevoke}>
+                Revoca
+              </DropdownMenuItem>
+            ) : null}
+          </RowMenu>
+        ) : null
+      }
+    >
+      <p className="break-words text-sm font-semibold text-fg">{title}</p>
+      <p className="break-words text-sm text-fg-muted">
+        {ROLE_LABEL[invitation.role]} · {describeInvitationExpiry(invitation.expiresAt, now)}
+      </p>
+    </RowLayout>
   );
 }
 
@@ -100,11 +94,17 @@ export function InvitationsPage() {
     });
   }
 
+  const inviteButton =
+    canWrite && roles.length > 0 ? (
+      <Button leftIcon={<UserPlus />} onClick={openInvite}>
+        Invita una persona
+      </Button>
+    ) : undefined;
   const heading = (
-    <SectionHeading
-      as="h1"
+    <PageHeader
       title="Accessi e inviti"
-      description="Crea un link per allenatori, segreteria e staff e mandalo tu: ognuno vede solo ciò che il suo ruolo permette. Atleti e genitori si iscrivono dal link d'iscrizione, nella pagina Tesserati."
+      description="Chi lavora nella società e cosa può vedere. Atleti e genitori si iscrivono dal link nella pagina Tesserati."
+      actions={list.items && list.items.length > 0 ? inviteButton : undefined}
     />
   );
 
@@ -121,63 +121,59 @@ export function InvitationsPage() {
     );
   }
 
-  const inviteButton =
-    canWrite && roles.length > 0 ? (
-      <Button leftIcon={<UserPlus />} onClick={openInvite}>
-        Invita una persona
-      </Button>
-    ) : undefined;
   const now = new Date();
 
   return (
     <div className="flex flex-col gap-6">
       {heading}
 
-      {list.items && list.items.length > 0 ? <div>{inviteButton}</div> : null}
-
-      <DataList
-        label="Inviti in attesa"
-        items={list.items}
-        getKey={(invitation) => invitation.id}
-        renderItem={(invitation) => (
-          <InvitationRow
-            invitation={invitation}
-            now={now}
-            onRevoke={
-              canWrite
-                ? () => {
-                    revoke.reset();
-                    setRevoking(invitation);
-                  }
-                : undefined
-            }
-            onResend={canWrite ? () => resendInvitation(invitation) : undefined}
-            resending={resend.isPending && resend.variables === invitation.id}
-          />
-        )}
-        isLoading={list.isLoading}
-        error={list.error}
-        onRetry={list.refetch}
-        loadingLabel="Caricamento degli inviti"
-        skeletonRows={3}
-        empty={
-          <EmptyState
-            icon={MailPlus}
-            title="Nessun invito in attesa"
-            description={
-              inviteButton
-                ? "Crea il primo link: chi lo apre sceglie nome, email e password ed entra con il ruolo che hai scelto."
-                : "Quando qualcuno viene invitato, l'invito compare qui finché non lo accetta."
-            }
-            action={inviteButton}
-          />
-        }
-      />
-      <LoadMore list={list} noun="Inviti" moreLabel="Carica altri inviti" />
-      <p className="max-w-prose text-sm text-fg-muted">
-        Qui vedi i link ancora da usare. Quando qualcuno completa la registrazione il link esce dall&apos;elenco, la
-        persona compare in Staff e ricevi un avviso nelle notifiche. Un link scaduto o revocato esce anch&apos;esso.
-      </p>
+      <section aria-labelledby="invitations-title" className="flex flex-col gap-4">
+        <h2 id="invitations-title" className="text-lg font-semibold tracking-title text-fg">
+          Inviti in attesa
+        </h2>
+        <DataList
+          label="Inviti in attesa"
+          items={list.items}
+          getKey={(invitation) => invitation.id}
+          renderItem={(invitation) => (
+            <InvitationRow
+              invitation={invitation}
+              now={now}
+              onRevoke={
+                canWrite
+                  ? () => {
+                      revoke.reset();
+                      setRevoking(invitation);
+                    }
+                  : undefined
+              }
+              onResend={canWrite ? () => resendInvitation(invitation) : undefined}
+              resending={resend.isPending && resend.variables === invitation.id}
+            />
+          )}
+          isLoading={list.isLoading}
+          error={list.error}
+          onRetry={list.refetch}
+          loadingLabel="Caricamento degli inviti"
+          skeletonRows={3}
+          empty={
+            <EmptyState
+              icon={MailPlus}
+              title="Nessun invito in attesa"
+              description={
+                inviteButton
+                  ? "Crea il primo link: chi lo apre sceglie nome, email e password ed entra con il ruolo che hai scelto."
+                  : "Quando qualcuno viene invitato, l'invito compare qui finché non lo accetta."
+              }
+              action={inviteButton}
+            />
+          }
+        />
+        <LoadMore list={list} noun="Inviti" moreLabel="Carica altri inviti" />
+        <p className="max-w-prose text-sm text-fg-muted">
+          Quando qualcuno completa la registrazione il link esce dall&apos;elenco e la persona compare in Staff.
+        </p>
+      </section>
 
       <PeopleSection />
 

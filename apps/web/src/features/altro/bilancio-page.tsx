@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowRight, FileText, HandCoins, Scale, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, FileText } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Button, ButtonLink, Card, ErrorState, ProgressBar, Skeleton, StatTile } from "@/components/ui";
+import { Button, ButtonLink, Card, ErrorState, ProgressBar, Skeleton, StatGroup, StatGroupSkeleton, StatTile } from "@/components/ui";
 import { describeError, useApiQuery } from "@/lib/api";
 import { formatEuro, pluralize } from "@/lib/format";
 import { PageShell } from "./page-shell";
@@ -24,14 +24,10 @@ const COLUMN = {
 
 function OverviewSkeleton() {
   return (
-    <div role="status" aria-busy="true" aria-label="Caricamento del bilancio" className="flex flex-col gap-8">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((index) => (
-          <Skeleton key={index} className="h-28 rounded-lg" />
-        ))}
-      </div>
+    <div className="flex flex-col gap-6">
+      <StatGroupSkeleton label="Caricamento del bilancio" />
       <Skeleton className="h-72 rounded-lg" />
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         {[0, 1].map((index) => (
           <Skeleton key={index} className="h-56 rounded-lg" />
         ))}
@@ -122,9 +118,14 @@ export function BilancioPage() {
   return (
     <PageShell
       title="Bilancio"
-      description="Quanto è entrato, quanto è uscito e cosa resta nel periodo che scegli. Entrate e uscite si scrivono nelle loro sezioni: qui si leggono."
+      description="Quanto è entrato, quanto è uscito e cosa resta."
+      actions={
+        <Button variant="secondary" leftIcon={<FileText />} onClick={() => setReportOpen(true)}>
+          Report per il commercialista
+        </Button>
+      }
     >
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-6">
         <PeriodBar period={period} />
 
         {loading ? <OverviewSkeleton /> : null}
@@ -141,39 +142,32 @@ export function BilancioPage() {
         ) : null}
         {ready ? (
           <>
-            <section aria-label="Riepilogo del periodo" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <StatTile label="Entrate" icon={TrendingUp} tone="success" value={formatEuro(ready.trend.totals.incomeCents)} note={pluralize(ready.income.count, "entrata", "entrate")} />
-              <StatTile label="Uscite" icon={TrendingDown} tone="brand" value={formatEuro(ready.trend.totals.expenseCents)} note={pluralize(ready.expenses.count, "spesa", "spese")} />
+            <StatGroup label="Riepilogo del periodo">
+              <StatTile label="Entrate" value={formatEuro(ready.trend.totals.incomeCents)} note={pluralize(ready.income.count, "entrata", "entrate")} />
+              <StatTile label="Uscite" value={formatEuro(ready.trend.totals.expenseCents)} note={pluralize(ready.expenses.count, "spesa", "spese")} />
               <StatTile
                 label="Saldo"
-                icon={Scale}
-                tone={ready.trend.totals.balanceCents < 0 ? "danger" : "success"}
+                tone={ready.trend.totals.balanceCents < 0 ? "danger" : "default"}
                 value={`${ready.trend.totals.balanceCents < 0 ? "− " : ""}${formatEuro(Math.abs(ready.trend.totals.balanceCents))}`}
                 note={ready.trend.totals.balanceCents < 0 ? "Hai speso più di quanto è entrato" : "Entrate meno uscite"}
               />
               <StatTile
                 label="Da altre sezioni"
-                icon={HandCoins}
                 value={formatEuro(ready.income.linkedCents + ready.expenses.linkedCents)}
                 note="nate da quote, sponsor e costi delle altre sezioni"
               />
-            </section>
+            </StatGroup>
 
             <section aria-labelledby="trend-heading" className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="trend-heading" className="text-lg font-semibold tracking-title text-fg">
-                  Andamento
-                </h2>
-                <Button variant="secondary" leftIcon={<FileText />} onClick={() => setReportOpen(true)}>
-                  Report per il commercialista
-                </Button>
-              </div>
+              <h2 id="trend-heading" className="text-lg font-semibold tracking-title text-fg">
+                Andamento
+              </h2>
               <Card>
                 <TrendChart trend={ready.trend} />
               </Card>
             </section>
 
-            <div className="grid items-start gap-8 lg:grid-cols-2">
+            <div className="grid items-start gap-6 lg:grid-cols-2">
               <Breakdown kind="INCOME" summary={ready.income} range={period.range} />
               <Breakdown kind="EXPENSE" summary={ready.expenses} range={period.range} />
             </div>

@@ -57,9 +57,15 @@ describe("StatisticsPage hierarchy", () => {
 
   it("gives every section a plain-language reading hint", async () => {
     await renderOverview();
-    for (const name of ["Quote", "Certificati medici", "Tesserati per squadra", "Prossimi eventi", "Ultimi risultati"]) {
-      const section = screen.getByRole("region", { name });
-      expect(within(section).getByText("Come leggere.")).toBeInTheDocument();
+    const hints = {
+      Quote: /^La barra divide le quote/,
+      "Certificati medici": /^Ogni riga conta i tesserati/,
+      "Tesserati per squadra": /^Ogni barra è lunga/,
+      "Prossimi eventi": /^Gli eventi in programma/,
+      "Ultimi risultati": /^Le partite giocate/,
+    };
+    for (const [name, hint] of Object.entries(hints)) {
+      expect(within(screen.getByRole("region", { name })).getByText(hint)).toBeInTheDocument();
     }
   });
 

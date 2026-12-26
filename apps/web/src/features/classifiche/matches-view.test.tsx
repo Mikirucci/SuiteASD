@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "@/test/a11y";
 import { installFakeApi, pageOf, problem } from "@/test/fake-api";
 import { renderWithQuery } from "@/test/render-with-query";
+import { pickFromMenu } from "@/test/row-menu";
 import { MatchesView } from "./matches-view";
 import { GROUP_TEAMS, match } from "./test-fixtures";
 import type { Match } from "./types";
@@ -189,7 +190,7 @@ describe("MatchesView", () => {
   it("asks before deleting a match and reports why the server refused", async () => {
     installFakeApi({ [LIST]: pageOf([SCHEDULED]), "DELETE /matches/m1": problem(409, "match_has_report_cards") });
     renderWithQuery(<MatchesView competitionId="c1" groupId="g1" canWrite />);
-    await userEvent.click(await screen.findByRole("button", { name: "Elimina la partita Aquile Volley - Delfini Volley" }));
+    await pickFromMenu("Altre azioni di Aquile Volley - Delfini Volley", "Elimina la partita Aquile Volley - Delfini Volley");
     const confirm = await screen.findByRole("dialog", { name: "Eliminare la partita?" });
     await userEvent.click(within(confirm).getByRole("button", { name: "Elimina partita" }));
     expect(await within(confirm).findByText("L'operazione è in conflitto con i dati esistenti.")).toBeInTheDocument();

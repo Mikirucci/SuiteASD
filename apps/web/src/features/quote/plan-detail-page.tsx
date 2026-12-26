@@ -1,15 +1,30 @@
 "use client";
 
-import { AlertTriangle, ArrowLeft, Check, Clock, Coins, Hourglass, Pencil, Search, Users } from "lucide-react";
-import Link from "next/link";
+import { Pencil, Search, Users } from "lucide-react";
 import { useState } from "react";
-import { Button, EmptyState, ErrorState, Input, PillFilter, SectionHeading, Select, Skeleton, StatTile, type PillOption } from "@/components/ui";
+import {
+  BackLink,
+  Button,
+  EmptyState,
+  ErrorState,
+  Input,
+  PageHeader,
+  PillFilter,
+  RowList,
+  Select,
+  Skeleton,
+  SkeletonRows,
+  StatGroup,
+  StatGroupSkeleton,
+  StatTile,
+  type PillOption,
+} from "@/components/ui";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { ApiError, describeError } from "@/lib/api";
-import { formatEuro, pluralize } from "@/lib/format";
+import { formatEuro, pluralWord } from "@/lib/format";
 import { describePlan } from "./format";
 import { useFeePlan, usePlanPeople, useQuoteTeams, type PlanPeopleFilters } from "./api";
-import { PersonCard } from "./person-card";
+import { PersonRow } from "./person-row";
 import { PersonFeesDialog } from "./person-fees-dialog";
 import { PlanFormDialog, type PlanDialogState } from "./plan-form-dialog";
 import type { FeePlan, PersonPaymentStatus, PlanPerson, PlanStats } from "./types";
@@ -22,61 +37,35 @@ const STATUS_OPTIONS: readonly PillOption[] = [
   { value: "OVERDUE", label: "Scaduta" },
 ];
 
-function BackLink() {
-  return (
-    <Link
-      href="/quote"
-      className="touch-target -ml-2 inline-flex w-fit items-center gap-2 rounded-md px-2 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
-    >
-      <ArrowLeft aria-hidden="true" className="size-4" />
-      Tutti i pagamenti
-    </Link>
-  );
-}
-
 function DetailSkeleton() {
   return (
-    <div role="status" aria-busy="true" aria-label="Caricamento del piano" className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-8 w-1/2" />
-      </div>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        {[0, 1, 2, 3, 4].map((index) => (
-          <Skeleton key={index} className="h-28 rounded-lg" />
-        ))}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {[0, 1, 2].map((index) => (
-          <Skeleton key={index} className="h-32 rounded-lg" />
-        ))}
-      </div>
+    <div className="flex flex-col gap-6">
+      <Skeleton className="h-8 w-1/2" />
+      <StatGroupSkeleton label="Caricamento del piano" count={5} />
+      <SkeletonRows label="Caricamento delle persone" />
     </div>
   );
 }
 
-/** Incassato, da incassare and the three previews of the plan, side by side in a grid. */
+/** What the plan has collected and how its people stand, in one strip. */
 function PlanReport({ stats }: { stats: PlanStats }) {
   return (
-    <section aria-label="Rendiconto del piano" className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-      <StatTile label="Incassato" tone="success" icon={Coins} value={formatEuro(stats.incassatoCents)} />
+    <StatGroup label="Rendiconto del piano">
+      <StatTile label="Incassato" value={formatEuro(stats.incassatoCents)} />
       <StatTile
         label="Da incassare"
-        icon={Hourglass}
         value={formatEuro(stats.daIncassareCents)}
         note={stats.scadutoCents > 0 ? `di cui ${formatEuro(stats.scadutoCents)} scaduti` : undefined}
       />
-      <StatTile label="In regola" tone="success" icon={Check} value={stats.paidPeople} note={pluralize(stats.paidPeople, "persona", "persone")} />
-      <StatTile label="In attesa" tone="warning" icon={Clock} value={stats.pendingPeople} note={pluralize(stats.pendingPeople, "persona", "persone")} />
+      <StatTile label="In regola" value={stats.paidPeople} unit={pluralWord(stats.paidPeople, "persona", "persone")} />
+      <StatTile label="In attesa" value={stats.pendingPeople} unit={pluralWord(stats.pendingPeople, "persona", "persone")} />
       <StatTile
         label="Quote scadute"
-        tone="danger"
-        icon={AlertTriangle}
+        tone={stats.overduePeople > 0 ? "danger" : "default"}
         value={stats.overduePeople}
-        note={pluralize(stats.overduePeople, "persona", "persone")}
-        className="col-span-2 lg:col-span-1"
+        unit={pluralWord(stats.overduePeople, "persona", "persone")}
       />
-    </section>
+    </StatGroup>
   );
 }
 
@@ -120,16 +109,17 @@ function PlanPeopleSection({ plan }: { plan: FeePlan }) {
 
   return (
     <>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <SectionHeading as="h1" label="Piano" title={plan.name} description={describePlan(plan, teams.items ?? [], Infinity)} />
-        {canWrite ? (
-          <div className="flex flex-wrap gap-2">
+      <PageHeader
+        title={plan.name}
+        description={describePlan(plan, teams.items ?? [], Infinity)}
+        actions={
+          canWrite ? (
             <Button variant="secondary" leftIcon={<Pencil />} onClick={() => setForm({ mode: "edit", plan })}>
               Modifica
             </Button>
-          </div>
-        ) : null}
-      </div>
+          ) : undefined
+        }
+      />
 
       <PlanReport stats={stats} />
 
@@ -177,11 +167,11 @@ function PlanPeopleSection({ plan }: { plan: FeePlan }) {
                 }
               />
             ) : (
-              <ul aria-label="Persone del piano" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <RowList label="Persone del piano">
                 {list.map((person) => (
-                  <PersonCard key={person.memberId} person={person} onOpen={setOpen} />
+                  <PersonRow key={person.memberId} person={person} onOpen={setOpen} />
                 ))}
-              </ul>
+              </RowList>
             )}
           </>
         )}
@@ -197,17 +187,19 @@ function PlanPeopleSection({ plan }: { plan: FeePlan }) {
 export function PlanDetailPage({ id }: { id: string }) {
   const plan = useFeePlan(id);
   return (
-    <div className="flex flex-col gap-6">
-      <BackLink />
-      {plan.isLoading ? <DetailSkeleton /> : null}
-      {plan.error ? (
-        <ErrorState
-          title={isNotFound(plan.error) ? "Piano non trovato" : "Piano non disponibile"}
-          message={describeError(plan.error)}
-          onRetry={isNotFound(plan.error) ? undefined : () => void plan.refetch()}
-        />
-      ) : null}
-      {plan.data ? <PlanPeopleSection plan={plan.data} /> : null}
+    <div className="flex flex-col gap-2">
+      <BackLink href="/quote">Tutti i pagamenti</BackLink>
+      <div className="flex flex-col gap-6">
+        {plan.isLoading ? <DetailSkeleton /> : null}
+        {plan.error ? (
+          <ErrorState
+            title={isNotFound(plan.error) ? "Piano non trovato" : "Piano non disponibile"}
+            message={describeError(plan.error)}
+            onRetry={isNotFound(plan.error) ? undefined : () => void plan.refetch()}
+          />
+        ) : null}
+        {plan.data ? <PlanPeopleSection plan={plan.data} /> : null}
+      </div>
     </div>
   );
 }

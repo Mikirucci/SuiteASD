@@ -7,6 +7,7 @@ import type { CalendarEvent } from "@/features/calendario/types";
 import type { Team } from "@/features/tesserati/types";
 import { expectNoA11yViolations } from "@/test/a11y";
 import { json, page, problem, renderWithProviders, stubApi } from "@/test/stub-api";
+import { pickFromMenu } from "@/test/row-menu";
 import { deleteWarning } from "./delete-team-dialog";
 import { TeamsPage } from "./teams-page";
 
@@ -95,7 +96,7 @@ describe("TeamsPage", () => {
     expect(second).toHaveTextContent("1 tesserato");
     expect(within(second as HTMLElement).getAllByText("Serie D")).toHaveLength(1);
     expect(third).toHaveTextContent("0 tesserati");
-    await waitFor(() => expect(third).toHaveTextContent("0 impegni questa settimana"));
+    await waitFor(() => expect(third).toHaveTextContent("Nessun impegno questa settimana"));
     expect(screen.getByText("3 squadre")).toBeInTheDocument();
     await expectNoA11yViolations(container);
   });
@@ -114,10 +115,9 @@ describe("TeamsPage", () => {
     stubApi(routes());
     renderWithProviders(<TeamsPage />);
     const link = await screen.findByRole("link", { name: "Under 16" });
-    const edit = screen.getByRole("button", { name: "Modifica Under 16" });
-    expect(link).not.toContainElement(edit);
-    expect(link).not.toContainElement(screen.getByRole("button", { name: "Elimina Under 16" }));
-    await userEvent.click(edit);
+    const menu = screen.getByRole("button", { name: "Altre azioni di Under 16" });
+    expect(link).not.toContainElement(menu);
+    await pickFromMenu("Altre azioni di Under 16", "Modifica Under 16");
     expect(await screen.findByRole("dialog", { name: "Modifica squadra" })).toBeInTheDocument();
   });
 
@@ -129,7 +129,7 @@ describe("TeamsPage", () => {
     await waitFor(() => expect(first).toHaveTextContent("2 impegni questa settimana"));
     // Only the total: neither the title nor the day of the events is repeated on the card
     expect(first).not.toHaveTextContent("Aquile contro Delfini");
-    expect(second).toHaveTextContent("0 impegni questa settimana");
+    expect(second).toHaveTextContent("Nessun impegno questa settimana");
     const requests = api.calls.filter((call) => call.path === "/events");
     expect(requests).toHaveLength(1);
     expect(requests[0]?.query.get("status")).toBe("SCHEDULED");
@@ -211,7 +211,7 @@ describe("TeamsPage", () => {
   it("edits a team from its current values and clears what was emptied", async () => {
     const api = stubApi(routes({ "PATCH /teams/t16": () => json(200, { ...U16, description: null }) }));
     renderWithProviders(<TeamsPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Modifica Under 16" }));
+    await pickFromMenu("Altre azioni di Under 16", "Modifica Under 16");
 
     const dialog = await screen.findByRole("dialog", { name: "Modifica squadra" });
     expect(within(dialog).getByRole("textbox", { name: /^Nome/ })).toHaveValue("Under 16");
@@ -239,7 +239,7 @@ describe("TeamsPage", () => {
       },
     });
     renderWithProviders(<TeamsPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Elimina Under 16" }));
+    await pickFromMenu("Altre azioni di Under 16", "Elimina Under 16");
 
     const confirm = await screen.findByRole("dialog", { name: "Eliminare Under 16?" });
     expect(confirm).toHaveTextContent("14 tesserati restano in società ma escono dalla squadra");
@@ -247,7 +247,7 @@ describe("TeamsPage", () => {
 
     expect(await screen.findByText("Squadra eliminata")).toBeInTheDocument();
     expect(api.calls.some((call) => call.method === "DELETE" && call.path === "/teams/t16")).toBe(true);
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Elimina Under 16" })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Altre azioni di Under 16" })).not.toBeInTheDocument());
   });
 
   it.each([
@@ -257,7 +257,7 @@ describe("TeamsPage", () => {
   ])("explains a failed deletion (%i) inside the confirmation", async (status, message) => {
     stubApi(routes({ "DELETE /teams/t16": () => problem(status, "conflict") }));
     renderWithProviders(<TeamsPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Elimina Under 16" }));
+    await pickFromMenu("Altre azioni di Under 16", "Elimina Under 16");
     const confirm = await screen.findByRole("dialog", { name: "Eliminare Under 16?" });
     await userEvent.click(within(confirm).getByRole("button", { name: "Elimina" }));
     expect(await within(confirm).findByRole("alert")).toHaveTextContent(message);
@@ -292,8 +292,7 @@ describe("TeamsPage", () => {
     renderWithProviders(<TeamsPage />);
     await screen.findByRole("list", { name: "Squadre" });
     expect(screen.queryByRole("button", { name: "Nuova squadra" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^Modifica/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^Elimina/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Altre azioni/ })).not.toBeInTheDocument();
   });
 
   it("does not offer to create when a reader finds no teams", async () => {

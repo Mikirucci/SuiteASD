@@ -6,6 +6,7 @@ import { expectNoA11yViolations } from "@/test/a11y";
 import { CalendarioPage } from "./calendario-page";
 import { ATHLETE_PERMISSIONS, COACH_PERMISSIONS, NOW, TRAINING_EVENT, at } from "./test-fixtures";
 import { json, page, problem, renderWithProviders, stubApi } from "@/test/stub-api";
+import { pickFromMenu } from "@/test/row-menu";
 import { calendarRoutes } from "./test-support";
 
 const auth = vi.hoisted(() => ({ permissions: [] as string[] }));
@@ -153,7 +154,7 @@ describe("CalendarioPage iCal export", () => {
     });
 
     renderWithProviders(<CalendarioPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Esporta in iCal" }));
+    await pickFromMenu("Altre azioni", "Esporta in iCal");
     await waitFor(() => expect(saved).toEqual(["calendario.ics"]));
     expect(api.calls.find((call) => call.path === "/events/export.ics")?.headers.Authorization).toBe("Bearer access-1");
     expect(await screen.findByText("Calendario esportato")).toBeInTheDocument();
@@ -163,7 +164,7 @@ describe("CalendarioPage iCal export", () => {
   it("says when the export failed", async () => {
     stubApi(calendarRoutes({ "GET /events/export.ics": () => problem(500, "internal") }));
     renderWithProviders(<CalendarioPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Esporta in iCal" }));
+    await pickFromMenu("Altre azioni", "Esporta in iCal");
     expect(await screen.findByText("Il servizio non è disponibile al momento. Riprova tra poco.")).toBeInTheDocument();
   });
 });

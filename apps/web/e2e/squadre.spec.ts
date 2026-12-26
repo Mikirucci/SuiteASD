@@ -3,6 +3,7 @@ import { auditAccessibility } from "./support/axe";
 import { mockApi, seedStoredSession } from "./support/mock-api";
 import { demoMembers } from "./support/tesserati-fixtures";
 import { pageOf, routeApi, type ApiAnswer, type ApiHandler, type RoutedApi } from "./support/route-api";
+import { pickFromMenu } from "./support/row-menu";
 
 interface TeamFixture {
   id: string;
@@ -98,7 +99,7 @@ test.describe("squadre", () => {
     await expect(list).toContainText("Femminile");
     expect(await auditAccessibility(page)).toEqual([]);
 
-    await page.getByRole("button", { name: "Elimina Under 16" }).click();
+    await pickFromMenu(page, "Under 16", "Elimina Under 16");
     const confirm = page.getByRole("dialog", { name: "Eliminare Under 16?" });
     await expect(confirm).toContainText("14 tesserati restano in società ma escono dalla squadra");
     await confirm.getByRole("button", { name: "Elimina" }).click();
@@ -112,7 +113,7 @@ test.describe("squadre", () => {
     await open(page, ["teams:read"], teamsBackend([U16]));
     await expect(page.getByRole("list", { name: "Squadre" })).toContainText("Under 16");
     await expect(page.getByRole("button", { name: "Nuova squadra" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /^Modifica/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Altre azioni/ })).toHaveCount(0);
   });
 
   test("a failed load shows an error and retrying recovers", async ({ page }) => {

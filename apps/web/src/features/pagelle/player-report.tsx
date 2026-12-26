@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ClipboardList } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -10,6 +10,7 @@ import { Chip } from "@/components/ui/chip";
 import { DataList, DataListRow } from "@/components/ui/data-list";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
+import { BackLink } from "@/components/ui/page-header";
 import { ProgressRing, formatGrade, gradeTone } from "@/components/ui/progress-ring";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -76,13 +77,7 @@ export function PlayerReport({ memberId, headingLevel: Heading, showBackLink }: 
   return (
     <div className="flex flex-col gap-6">
       {showBackLink ? (
-        <Link
-          href="/pagelle"
-          className="inline-flex min-h-11 items-center gap-2 self-start rounded-md text-sm font-medium text-primary-fg hover:underline"
-        >
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Tutte le pagelle
-        </Link>
+        <BackLink href="/pagelle">Tutte le pagelle</BackLink>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-4">
@@ -161,7 +156,7 @@ export function PlayerReport({ memberId, headingLevel: Heading, showBackLink }: 
           getKey={(item) => item.matchId}
           empty={<p className="text-sm text-fg-muted">Ancora nessuna pagella per questa selezione.</p>}
           renderItem={(item) => (
-            <Link href={`/pagelle/partita/${item.matchId}`} className="block rounded-lg hover:bg-ink-50">
+            <Link href={`/pagelle/partita/${item.matchId}`} className="block transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-offset-[-2px]">
               <DataListRow
                 title={item.label}
                 subtitle={[

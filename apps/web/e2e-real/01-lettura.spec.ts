@@ -71,16 +71,16 @@ test.describe("società demo, in sola lettura", () => {
     await page.goto("/quote");
     const { paid, pending, amountEuro, overdue, overdueEuro, overduePlan, name } = society.feePlan;
     const report = page.getByRole("region", { name: "Rendiconto" });
-    await expect(report.getByText("Incassato", { exact: true }).locator("../..")).toContainText(new RegExp(`€\\s${paid * amountEuro}`));
-    await expect(report.getByText("Da incassare", { exact: true }).locator("../..")).toContainText(new RegExp(`€\\s${pending * amountEuro + overdue * overdueEuro}`));
+    await expect(report.getByText("Incassato", { exact: true }).locator("..")).toContainText(new RegExp(`€\\s${paid * amountEuro}`));
+    await expect(report.getByText("Da incassare", { exact: true }).locator("..")).toContainText(new RegExp(`€\\s${pending * amountEuro + overdue * overdueEuro}`));
 
     const plans = page.getByRole("list", { name: "Piani", exact: true }).getByRole("listitem");
     await expect(plans).toHaveCount(2);
     const november = plans.filter({ hasText: name });
-    await expect(november.getByText("persone in regola").locator("xpath=preceding-sibling::span[1]")).toHaveText(String(paid));
-    await expect(november.getByText("persone in attesa").locator("xpath=preceding-sibling::span[1]")).toHaveText(String(pending));
+    await expect(november.getByText(`${paid} in regola`)).toBeVisible();
+    await expect(november.getByText(`${pending} in attesa`)).toBeVisible();
     const late = plans.filter({ hasText: overduePlan });
-    await expect(late.getByText("persone con quote scadute").locator("xpath=preceding-sibling::span[1]")).toHaveText(String(overdue));
+    await expect(late.getByText(`${overdue} ${overdue === 1 ? "scaduta" : "scadute"}`)).toBeVisible();
   });
 
   test("calendario: la prossima partita con le presenze confermate", async ({ page }) => {

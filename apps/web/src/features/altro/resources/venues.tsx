@@ -90,15 +90,15 @@ export const venuesConfig: ResourceConfig<Venue> = {
     };
   },
   nameOf: (venue) => venue.name,
-  // The card keeps what tells venues apart: where it is, how big, what it costs. Hours and notes are in the detail
+  // The row keeps what tells venues apart: where it is, how big, what it costs. Hours and notes are in the detail
   row: (venue) => ({
     title: venue.name,
     leading: (
-      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-brand-700">
+      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-md bg-ink-100 text-ink-700">
         <Building2 className="size-5" />
       </span>
     ),
     lines: [joinParts([venue.address, venue.city]), venue.capacity !== null ? `Capienza ${venue.capacity} persone` : null],
-    figure: venue.costCents !== null ? <span className="ml-auto text-base font-semibold text-fg">{formatEuro(venue.costCents)}</span> : undefined,
+    figure: venue.costCents !== null ? formatEuro(venue.costCents) : undefined,
   }),
 };

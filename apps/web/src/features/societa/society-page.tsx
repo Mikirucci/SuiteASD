@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { Alert, Button, Card, DataBoundary, Input, SectionHeading, Select, useToast } from "@/components/ui";
+import { Alert, Button, DataBoundary, Input, PageHeader, Select, SettingsSection, useToast } from "@/components/ui";
 import { applyServerErrors } from "@/features/tesserati/server-errors";
 import { AcceptanceRegister } from "@/features/legal/acceptance-register";
 import { usePermission } from "@/hooks/use-permission";
@@ -46,14 +46,11 @@ function SocietyForm({ society }: { society: Society }) {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="Dati della società" className="flex flex-col gap-6">
+    <form onSubmit={onSubmit} noValidate aria-label="Dati della società" className="flex flex-col gap-8">
       {formError ? <Alert tone="danger">{formError}</Alert> : null}
       {!canWrite ? <Alert tone="info">Questi dati li modifica l&apos;amministratore: tu puoi consultarli.</Alert> : null}
-      <fieldset disabled={!canWrite} className="flex flex-col gap-6">
-        <Card as="section" aria-labelledby="society-general-title" className="flex flex-col gap-4">
-          <h2 id="society-general-title" className="text-lg font-semibold tracking-title text-fg">
-            Dati generali
-          </h2>
+      <fieldset disabled={!canWrite} className="flex flex-col gap-8">
+        <SettingsSection title="Dati generali">
           <div className="grid gap-4 sm:grid-cols-2">
             <Input label="Nome della società" required maxLength={120} className="sm:col-span-2" error={errors.name?.message} {...register("name")} />
             <Select
@@ -71,16 +68,13 @@ function SocietyForm({ society }: { society: Society }) {
             <Input label="Email di contatto" type="email" inputMode="email" autoComplete="off" error={errors.contactEmail?.message} {...register("contactEmail")} />
             <Input label="Sito web" type="url" inputMode="url" autoComplete="off" hint="Con http:// o https://" error={errors.website?.message} {...register("website")} />
           </div>
-        </Card>
+        </SettingsSection>
 
         {society.legal ? (
-          <Card as="section" aria-labelledby="society-legal-title" className="flex flex-col gap-4">
-            <div>
-              <h2 id="society-legal-title" className="text-lg font-semibold tracking-title text-fg">
-                Dati legali e fiscali
-              </h2>
-              <p className="text-sm text-fg-muted">Li vedono solo l&apos;amministratore e la segreteria. Compaiono sulle ricevute.</p>
-            </div>
+          <SettingsSection
+            title="Dati legali e fiscali"
+            description="Li vedono solo l'amministratore e la segreteria. Compaiono sulle ricevute."
+          >
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Denominazione legale" maxLength={160} className="sm:col-span-2" error={errors.legalName?.message} {...register("legalName")} />
               <Select label="Forma giuridica" placeholder="Non indicata" options={LEGAL_FORMS} error={errors.legalForm?.message} {...register("legalForm")} />
@@ -97,11 +91,11 @@ function SocietyForm({ society }: { society: Society }) {
               <Input label="Codice SDI" maxLength={7} autoComplete="off" hint="7 caratteri, per le fatture elettroniche." error={errors.sdiCode?.message} {...register("sdiCode")} />
               <Input label="IBAN" autoComplete="off" className="sm:col-span-2" hint="Per i bonifici delle quote." error={errors.iban?.message} {...register("iban")} />
             </div>
-          </Card>
+          </SettingsSection>
         ) : null}
       </fieldset>
       {canWrite ? (
-        <div>
+        <div className="flex justify-end">
           <Button type="submit" loading={update.isPending} disabled={nothingToSave}>
             Salva i dati
           </Button>
@@ -115,9 +109,8 @@ function SocietyForm({ society }: { society: Society }) {
 export function SocietyPage() {
   const society = useSociety();
   return (
-    <div className="flex flex-col gap-6">
-      <SectionHeading
-        as="h1"
+    <div className="flex flex-col gap-8">
+      <PageHeader
         title="La società"
         description="Nome, contatti e dati fiscali: finiscono sulle ricevute e nelle comunicazioni."
       />

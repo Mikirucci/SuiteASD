@@ -193,7 +193,7 @@ describe("staff", () => {
       "GET /teams": () => json(200, page(teams)),
       "PUT /staff/st-villa/teams": () => json(200, { ...ALLENATORE, teams }),
     });
-    renderWithProviders(<ResourceView config={staffConfig} layout="grid" />);
+    renderWithProviders(<ResourceView config={staffConfig} />);
     await screen.findByText("Marco Villa");
 
     await pickFromMenu(/^Altre azioni di Marco Villa/, /^Squadre seguite di Marco Villa/);
@@ -211,7 +211,7 @@ describe("staff", () => {
       "GET /staff": () => json(200, page([{ ...ALLENATORE, teams: [] }])),
       "GET /teams": () => json(200, page([{ id: "t-u14", name: "Under 14" }])),
     });
-    renderWithProviders(<ResourceView config={staffConfig} layout="grid" />);
+    renderWithProviders(<ResourceView config={staffConfig} />);
     await screen.findByText("Marco Villa");
 
     await pickFromMenu(/^Altre azioni di Marco Villa/, /^Squadre seguite di Marco Villa/);
@@ -221,7 +221,7 @@ describe("staff", () => {
   });
   it("puts search, role menu and the new-member button on one row, with the actions of a card in one menu", async () => {
     const api = stubApi({ "GET /staff": () => json(200, page([ALLENATORE])) });
-    renderWithProviders(<ResourceView config={staffConfig} layout="grid" />);
+    renderWithProviders(<ResourceView config={staffConfig} />);
     await screen.findByText("Marco Villa");
 
     const search = screen.getByRole("searchbox", { name: "Cerca per nome o cognome" });

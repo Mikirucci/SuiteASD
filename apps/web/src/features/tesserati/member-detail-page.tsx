@@ -1,7 +1,6 @@
 "use client";
 
-import { ArrowLeft, Pencil, Trash2, UserX } from "lucide-react";
-import Link from "next/link";
+import { Pencil, Trash2, UserX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
@@ -11,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { DataBoundary } from "@/components/ui/data-boundary";
 import { EmptyState } from "@/components/ui/empty-state";
 import { InfoGroup, InfoRow, InfoRows } from "@/components/ui/info-list";
+import { BackLink } from "@/components/ui/page-header";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
@@ -145,13 +145,7 @@ export function MemberDetailPage({ id }: { id: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        href="/tesserati"
-        className="touch-target -ml-2 inline-flex w-fit items-center gap-2 rounded-md px-2 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Tutti i tesserati
-      </Link>
+      <BackLink href="/tesserati">Tutti i tesserati</BackLink>
 
       <DataBoundary
         isLoading={query.isPending}
@@ -173,8 +167,8 @@ export function MemberDetailPage({ id }: { id: string }) {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">
                 <Avatar name={fullNameOf(member)} size="xl" decorative />
-                <div className="flex min-w-0 flex-col gap-3">
-                  <SectionHeading as="h1" label="Scheda tesserato" title={fullNameOf(member)} />
+                <div className="flex min-w-0 flex-col gap-2">
+                  <SectionHeading as="h1" title={fullNameOf(member)} />
                   <div className="flex flex-wrap gap-2">
                     <DocumentSummary indicators={member.documents} />
                   </div>

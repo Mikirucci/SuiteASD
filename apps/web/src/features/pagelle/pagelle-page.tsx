@@ -56,7 +56,7 @@ export function PagellePage() {
         title="Pagelle"
         description={
           isStaff
-            ? "Dopo la gara assegna voto e note, controlla le statistiche e pubblica: la giocatrice riceve la notifica."
+            ? "Voti, note e statistiche dopo ogni gara."
             : "Voto, note dell'allenatore e statistiche di ogni gara, appena la pagella è pubblicata."
         }
       />

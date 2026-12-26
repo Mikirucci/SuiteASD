@@ -67,18 +67,18 @@ describe("PlanDetailPage: report and people", () => {
     expect(screen.getByRole("link", { name: "Tutti i pagamenti" })).toHaveAttribute("href", "/quote");
 
     const report = screen.getByRole("region", { name: "Rendiconto del piano" });
-    expect(within(report).getByText("Incassato").parentElement?.parentElement).toHaveTextContent(/€\s60/);
-    expect(within(report).getByText("Da incassare").parentElement?.parentElement).toHaveTextContent(/€\s120.*€\s60 scaduti/);
-    expect(within(report).getByText("In regola").parentElement?.parentElement).toHaveTextContent("1 persona");
-    expect(within(report).getByText("In attesa").parentElement?.parentElement).toHaveTextContent("1 persona");
-    expect(within(report).getByText("Quote scadute").parentElement?.parentElement).toHaveTextContent("1 persona");
+    expect(within(report).getByText("Incassato").parentElement).toHaveTextContent(/€\s60/);
+    expect(within(report).getByText("Da incassare").parentElement).toHaveTextContent(/€\s120.*€\s60 scaduti/);
+    expect(within(report).getByText("In regola").parentElement).toHaveTextContent("1 persona");
+    expect(within(report).getByText("In attesa").parentElement).toHaveTextContent("1 persona");
+    expect(within(report).getByText("Quote scadute").parentElement).toHaveTextContent("1 persona");
 
     const people = within(screen.getByRole("list", { name: "Persone del piano" })).getAllByRole("listitem");
     expect(people.map((item) => within(item).getByText(/^(Anna|Chiara|Marta) /).textContent)).toEqual(["Anna Ferri", "Chiara Neri", "Marta Bianchi"]);
     expect(people[0]).toHaveTextContent(/€\s0/);
     expect(within(people[0]!).getByText("In regola")).toBeInTheDocument();
     expect(people[0]).toHaveTextContent("Tutto pagato");
-    expect(people[1]).toHaveTextContent("Da pagare in totale");
+    expect(people[1]).toHaveTextContent("da pagare in tutto");
     expect(people[1]).toHaveTextContent(/€\s90/);
     expect(people[1]).toHaveTextContent(/€\s60 in questo piano/);
     expect(within(people[1]!).getByText("In attesa")).toBeInTheDocument();

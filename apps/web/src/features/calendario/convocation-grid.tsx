@@ -1,6 +1,6 @@
 import { Check, Clock, X } from "lucide-react";
 import type { ReactNode } from "react";
-import { Avatar, Button } from "@/components/ui";
+import { Avatar, IconButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { DECLINE_REASON_LABELS, type Convocation, type ConvocationStatus } from "./types";
 
@@ -72,7 +72,7 @@ export function ConvocationGrid({ convocations, onRemove, removingId, idPrefix }
                 {rows.map((convocation) => {
                   const name = fullNameOf(convocation.member);
                   return (
-                    <li key={convocation.id} className="flex min-w-0 items-start gap-3">
+                    <li key={convocation.id} className="flex min-w-0 items-center gap-3">
                       <Avatar name={name} decorative confirmed={convocation.status === "CONFIRMED"} />
                       <div className="min-w-0 flex-1">
                         <p className="break-words text-sm font-semibold text-fg">{name}</p>
@@ -82,17 +82,16 @@ export function ConvocationGrid({ convocations, onRemove, removingId, idPrefix }
                         {convocation.overrideReason ? (
                           <p className="break-words text-xs text-fg-muted">Deroga: {convocation.overrideReason}</p>
                         ) : null}
-                        {onRemove ? (
-                          <Button
-                            variant="ghost"
-                            aria-label={`Rimuovi ${name} dalle convocazioni`}
-                            loading={removingId === convocation.id}
-                            onClick={() => onRemove(convocation)}
-                          >
-                            Rimuovi
-                          </Button>
-                        ) : null}
                       </div>
+                      {onRemove ? (
+                        <IconButton
+                          size="sm"
+                          aria-label={`Rimuovi ${name} dalle convocazioni`}
+                          loading={removingId === convocation.id}
+                          icon={<X />}
+                          onClick={() => onRemove(convocation)}
+                        />
+                      ) : null}
                     </li>
                   );
                 })}

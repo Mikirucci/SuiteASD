@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { auditAccessibility } from "./support/axe";
 import { LEGAL_VERSIONS, mockApi, seedStoredSession } from "./support/mock-api";
 import { pageOf, routeApi, type ApiHandler, type RoutedApi } from "./support/route-api";
+import { pickFromMenu } from "./support/row-menu";
 
 // Calendar days, not 24-hour blocks: across a daylight-saving change the latter lands on the wrong day.
 const inDays = (days: number): string => {
@@ -94,7 +95,7 @@ test.describe("inviti", () => {
     await result.getByRole("button", { name: "Fatto" }).click();
     await expect(list).toContainText("Luca, nuovo magazziniere");
 
-    await page.getByRole("button", { name: "Revoca l'invito: marco.allenatore@example.test" }).click();
+    await pickFromMenu(page, "marco.allenatore@example.test", "Revoca l'invito: marco.allenatore@example.test");
     await page.getByRole("dialog", { name: "Revocare l'invito?" }).getByRole("button", { name: "Revoca" }).click();
     await expect(page.getByText("Invito revocato")).toBeVisible();
     await expect(list).not.toContainText("marco.allenatore@example.test");

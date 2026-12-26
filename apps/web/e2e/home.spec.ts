@@ -111,8 +111,9 @@ test.describe("home dell'amministrazione", () => {
     const services = page.getByRole("region", { name: "I tuoi servizi" });
     await expect(services.getByRole("heading", { level: 3 })).toHaveText(["Persone", "Calendario e partite", "Pagamenti", "Documenti e scadenze"]);
     await expect(services.getByText("118")).toBeVisible();
-    await expect(services.getByRole("link", { name: "Accessi e inviti" })).toHaveAttribute("href", "/inviti");
-    await expect(services.getByRole("link", { name: "Bilancio" })).toHaveAttribute("href", "/altro/bilancio");
+    for (const [name, href] of [["Persone", "/tesserati"], ["Calendario e partite", "/calendario"], ["Pagamenti", "/quote"], ["Documenti e scadenze", "/scadenze"]] as const) {
+      await expect(services.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
 
     await page.waitForTimeout(800);
     expect(await auditAccessibility(page)).toEqual([]);

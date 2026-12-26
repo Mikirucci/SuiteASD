@@ -17,7 +17,7 @@ test.describe("sponsor sul backend reale", () => {
     const tiles = page.getByRole("region", { name: "Riepilogo degli sponsor" });
     const cards = page.getByRole("list", { name: "Sponsor", exact: true });
     await expect(cards.getByRole("listitem").filter({ hasText: society.money.sponsor.name })).toContainText("Attivo");
-    const activeBefore = Number(await tiles.getByText("Attivi").locator("../..").locator("p").nth(1).innerText());
+    const activeBefore = Number(await tiles.getByText("Attivi").locator("..").locator("p").nth(1).innerText());
 
     await page.getByRole("button", { name: "Nuovo sponsor" }).first().click();
     const form = page.getByRole("dialog", { name: "Nuovo sponsor" });
@@ -28,7 +28,7 @@ test.describe("sponsor sul backend reale", () => {
     await expect(page.getByText("Sponsor creato")).toBeVisible();
 
     // the totals are read again: one more active sponsor, worth what was written
-    await expect(tiles.getByText("Attivi").locator("../..").locator("p").nth(1)).toHaveText(String(activeBefore + 1));
+    await expect(tiles.getByText("Attivi").locator("..").locator("p").nth(1)).toHaveText(String(activeBefore + 1));
     const card = cards.getByRole("listitem").filter({ hasText: "Libreria Verdi" });
     await expect(card).toContainText(/€\s1200/);
 
