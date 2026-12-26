@@ -28,7 +28,7 @@ export function ReportCardItem({ entry, maxima, showStatus, onEdit }: ReportCard
         <Avatar name={name} size="lg" decorative />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold tracking-title text-fg">{name}</h3>
-          <p className="text-sm text-fg-muted">{member.fieldRole ?? "Ruolo non indicato"}</p>
+          <p className="break-words text-sm text-fg-muted">{member.fieldRole ?? "Ruolo non indicato"}</p>
           {evaluation?.isMvp || (showStatus && evaluation) ? (
             <div className="mt-2 flex flex-wrap gap-2">
               {evaluation?.isMvp ? <MvpBadge /> : null}

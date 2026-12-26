@@ -144,7 +144,7 @@ export function MatchReportView({ matchId }: { matchId: string }) {
         }
       >
         <h2 className="sr-only">Giocatrici</h2>
-        <ul aria-label="Pagelle della partita" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul aria-label="Pagelle della partita" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {entries.map((entry) => (
             <ReportCardItem
               key={entry.member.id}
