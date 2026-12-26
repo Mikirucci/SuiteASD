@@ -53,7 +53,7 @@ describe("PagellePage as the coach", () => {
   it("lists the played matches, newest first, each one linking to its report cards", async () => {
     const api = installFakeApi(STAFF_ROUTES);
     const { container } = renderWithQuery(<PagellePage />);
-    expect(screen.getByRole("heading", { level: 1, name: "Ogni partita, ogni giocatrice." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Pagelle" })).toBeInTheDocument();
 
     const list = await screen.findByRole("list", { name: "Partite giocate" });
     const links = within(list).getAllByRole("link");

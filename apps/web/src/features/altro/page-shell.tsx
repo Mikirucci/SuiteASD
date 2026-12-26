@@ -4,9 +4,7 @@ import type { ReactNode } from "react";
 import { SectionHeading } from "@/components/ui";
 
 export interface PageShellProps {
-  label: string;
   title: string;
-  highlight: string;
   description: string;
   /** A way to the movements this section produces (see RelatedLink), under the heading. */
   related?: ReactNode;
@@ -14,7 +12,7 @@ export interface PageShellProps {
 }
 
 /** Frame of a secondary module: way back to the hub, then the page title and the content. */
-export function PageShell({ label, title, highlight, description, related, children }: PageShellProps) {
+export function PageShell({ title, description, related, children }: PageShellProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
@@ -25,7 +23,7 @@ export function PageShell({ label, title, highlight, description, related, child
           <ChevronLeft aria-hidden="true" className="size-4" />
           Altro
         </Link>
-        <SectionHeading as="h1" label={label} title={title} highlight={highlight} description={description} />
+        <SectionHeading as="h1" title={title} description={description} />
         {related}
       </div>
       {children}

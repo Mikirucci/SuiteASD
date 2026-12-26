@@ -1,6 +1,5 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { cn } from "@/lib/cn";
 
@@ -12,30 +11,26 @@ export interface StepperProps {
   className?: string;
 }
 
-/** Progress of a multi-step form: "Passo 2 di 3" for everybody, a bar and the step names for the eyes. */
+/** Progress of a multi-step form: "Passo 2 di 3" and a thin bar. The names of the steps are for screen readers, the heading below shows the current one. */
 export function Stepper({ steps, current, className }: StepperProps) {
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
-      <p className="text-xs font-semibold uppercase tracking-label text-primary-fg">
+    <div className={cn("flex flex-col gap-2", className)}>
+      <p className="text-sm font-medium text-fg-muted">
         Passo {current + 1} di {steps.length}
       </p>
-      <ol aria-label="Passi del modulo" className="grid auto-cols-fr grid-flow-col gap-2">
-        {steps.map((step, index) => {
-          const done = index < current;
-          const active = index === current;
-          return (
-            <li key={step} aria-current={active ? "step" : undefined} className="flex flex-col gap-2">
-              <span aria-hidden="true" className={cn("h-1 rounded-full", done || active ? "bg-primary" : "bg-ink-200")} />
-              <span className={cn("flex items-start gap-1 text-xs leading-4", active ? "font-semibold text-fg" : "font-medium text-fg-muted")}>
-                {done ? <Check aria-hidden="true" className="mt-px size-3 shrink-0 text-success" strokeWidth={3} /> : null}
-                <span>
-                  {step}
-                  {done ? <span className="sr-only"> (completato)</span> : null}
-                </span>
-              </span>
-            </li>
-          );
-        })}
+      <ol aria-label="Passi del modulo" className="grid auto-cols-fr grid-flow-col gap-1">
+        {steps.map((step, index) => (
+          <li
+            key={step}
+            aria-current={index === current ? "step" : undefined}
+            className={cn("h-1 rounded-full transition-colors duration-150 ease-soft", index <= current ? "bg-primary" : "bg-ink-200")}
+          >
+            <span className="sr-only">
+              {step}
+              {index < current ? " (completato)" : null}
+            </span>
+          </li>
+        ))}
       </ol>
     </div>
   );

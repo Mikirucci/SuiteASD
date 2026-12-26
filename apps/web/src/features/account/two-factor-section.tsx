@@ -3,7 +3,7 @@
 import { Copy, Download, KeyRound, ShieldCheck, ShieldOff } from "lucide-react";
 import QRCode from "qrcode";
 import { useEffect, useState, type FormEvent } from "react";
-import { Alert, Button, Chip, Dialog, DialogClose, DialogContent, Input, useToast } from "@/components/ui";
+import { Alert, Button, Chip, Dialog, DialogClose, DialogContent, Input, SettingsSection, useToast } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
 import { PasswordInput } from "@/features/auth/password-input";
 import { saveBlob } from "@/features/tesserati/api";
@@ -291,13 +291,10 @@ export function TwoFactorSection() {
   const { twoFactorEnabled: enabled, twoFactorRequired: required, twoFactorGraceEndsAt: graceEndsAt } = me.user;
   const close = () => setDialog(null);
   return (
-    <section aria-labelledby="two-factor-title" className="flex flex-col gap-3 border-t border-line pt-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h3 id="two-factor-title" className="text-base font-semibold text-fg">
-          Verifica in due passaggi
-        </h3>
-        {enabled ? <Chip tone="success">Attiva</Chip> : <Chip tone={required ? "warning" : "neutral"}>Non attiva</Chip>}
-      </div>
+    <SettingsSection
+      title="Verifica in due passaggi"
+      action={enabled ? <Chip tone="success">Attiva</Chip> : <Chip tone={required ? "warning" : "neutral"}>Non attiva</Chip>}
+    >
       <p className="text-sm text-fg-muted">
         {enabled
           ? "Dopo la password ti chiediamo il codice dell'app di autenticazione: chi ruba la password da sola non entra."
@@ -324,6 +321,6 @@ export function TwoFactorSection() {
       {dialog === "enable" ? <EnableDialog onClose={close} /> : null}
       {dialog === "codes" ? <RecoveryCodesDialog onClose={close} /> : null}
       {dialog === "disable" ? <DisableDialog required={required} onClose={close} /> : null}
-    </section>
+    </SettingsSection>
   );
 }

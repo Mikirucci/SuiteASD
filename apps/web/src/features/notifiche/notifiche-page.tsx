@@ -12,14 +12,11 @@ export function NotifichePage() {
   const [tab, setTab] = useState<NotificheTab>("centro");
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        index={7}
-        label="Notifiche"
-        title="Avvisi a tutti, al momento giusto."
-        highlight="al momento giusto."
-        description="Convocazioni, quote, scadenze e comunicazioni arrivano da sole. Qui li rileggi e scegli come riceverli."
+        title="Notifiche"
+        description="Tutto quello che la società ti ha comunicato."
       />
       <Tabs value={tab} onValueChange={(value) => setTab(value === "preferenze" ? "preferenze" : "centro")}>
         <TabsList aria-label="Sezioni delle notifiche">

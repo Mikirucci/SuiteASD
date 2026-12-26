@@ -69,7 +69,7 @@ test.describe("squadre", () => {
   test("the admin creates the first team from the empty page", async ({ page }) => {
     const api = await open(page, ADMIN, teamsBackend([]));
 
-    await expect(page.getByRole("heading", { level: 1, name: /Le squadre della società/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Squadre" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Nessuna squadra ancora" })).toBeVisible();
     expect(await auditAccessibility(page)).toEqual([]);
 

@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 
 /** Placeholder block that keeps the layout stable while data loads. Size it like the real content. */
 export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div aria-hidden="true" className={cn("animate-pulse-soft rounded-md bg-ink-200", className)} {...props} />;
+  return <div aria-hidden="true" className={cn("animate-pulse-soft rounded-md bg-ink-100", className)} {...props} />;
 }
 
 /** Skeleton rows shaped like a DataList row, in the same grouped surface (avatar, two text lines, trailing chip). */

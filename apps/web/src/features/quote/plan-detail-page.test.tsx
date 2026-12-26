@@ -154,7 +154,7 @@ describe("PlanDetailPage: the fees of a person", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Quote di Chiara Neri" });
     expect(dialog).toHaveAccessibleDescription(/€\s60 da pagare in questo piano · €\s90 in totale · Quota novembre/);
-    expect(await within(dialog).findByText(/Quota novembre · €\s60/)).toBeInTheDocument();
+    expect(await within(dialog).findByRole("button", { name: /Quota novembre.*€\s60/ })).toBeInTheDocument();
     const request = api.calls.find((call) => call.path === "/fees");
     expect(request?.query.get("memberId")).toBe("m-neri");
     expect(request?.query.get("feePlanId")).toBe("p-nov");
@@ -268,7 +268,7 @@ describe("PlanDetailPage: managing the plan", () => {
     expect(screen.queryByRole("button", { name: "Modifica" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /Marta Bianchi/ }));
     const list = await screen.findByRole("dialog", { name: "Quote di Marta Bianchi" });
-    await within(list).findByText(/Quota novembre · €\s60/);
+    await within(list).findByRole("button", { name: /Quota novembre.*€\s60/ });
     expect(within(list).queryByRole("button", { name: /^Registra pagamento/ })).not.toBeInTheDocument();
   });
 });

@@ -153,7 +153,7 @@ test.describe("altro, palestre", () => {
     const store = venues();
     const api = await openAs(page, "/altro/palestre", ADMIN, combine(venueSummary, store.handler, noAttachments));
 
-    await expect(page.getByRole("heading", { level: 1, name: /Dove ci alleniamo e giochiamo/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Palestre" })).toBeVisible();
     // the totals at a glance: how many, what is spent and on which one, how many hours a week; no way out to the costs
     const tiles = page.getByRole("region", { name: "Riepilogo delle palestre" });
     await expect(tiles).toContainText("Capienza totale 400 persone");
@@ -275,7 +275,7 @@ const kitGroups = (): ApiHandler => ({ method, path }) =>
 test.describe("altro, divise", () => {
   test("shows one card per item with the totals and the previews, without accessibility violations", async ({ page }) => {
     await openAs(page, "/altro/divise", ADMIN, combine(resource("/kits", [MAGLIA, TUTA]).handler, kitGroups()));
-    await expect(page.getByRole("heading", { level: 1, name: /Ogni maglia al suo posto/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Divise" })).toBeVisible();
 
     const report = page.getByRole("region", { name: "Rendiconto delle divise" });
     await expect(report.getByText("Capi", { exact: true }).locator("../..")).toContainText("2");
@@ -312,9 +312,9 @@ test.describe("altro, divise", () => {
 
 test.describe("altro, altre pagine", () => {
   const pages = [
-    { url: "/altro/trasferte", heading: /Chi parte, con cosa e quanto costa/, handler: () => resource("/trips", [TRASFERTA]).handler, row: "Palasport Delfini, Verona", badge: "Confermata" },
-    { url: "/altro/sponsor", heading: /Contratti e scadenze sotto controllo/, handler: () => sponsors(), row: "Panificio Rizzi", badge: "Attivo" },
-    { url: "/altro/staff", heading: /Chi guida le squadre/, handler: () => resource("/staff", [ALLENATORE]).handler, row: "Marco Villa", badge: "Allenatore" },
+    { url: "/altro/trasferte", heading: "Trasferte", handler: () => resource("/trips", [TRASFERTA]).handler, row: "Palasport Delfini, Verona", badge: "Confermata" },
+    { url: "/altro/sponsor", heading: "Sponsor", handler: () => sponsors(), row: "Panificio Rizzi", badge: "Attivo" },
+    { url: "/altro/staff", heading: "Staff", handler: () => resource("/staff", [ALLENATORE]).handler, row: "Marco Villa", badge: "Allenatore" },
   ];
 
   for (const entry of pages) {
@@ -374,7 +374,7 @@ test.describe("altro, uscite", () => {
   test("shows the year by category with the sections that feed it, opens a category and an expense, registers a new one", async ({ page }) => {
     const api = await openAs(page, "/altro/uscite", ADMIN, ledger());
 
-    await expect(page.getByRole("heading", { level: 1, name: /Dove vanno i soldi/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Uscite" })).toBeVisible();
     const sidebar = page.getByRole("navigation", { name: "Sezioni", exact: true });
     await expect(sidebar.getByRole("link", { name: "Uscite" })).toHaveAttribute("aria-current", "page");
     await expect(sidebar.getByRole("button", { name: "Movimenti" })).toHaveAttribute("aria-expanded", "true");
@@ -474,7 +474,7 @@ test.describe("altro, entrate", () => {
   test("shows where the money comes from, opens the sponsors that produced an income and leads to them", async ({ page }) => {
     const api = await openAs(page, "/altro/entrate", ADMIN, ledger());
 
-    await expect(page.getByRole("heading", { level: 1, name: /Da dove arrivano i soldi/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Entrate" })).toBeVisible();
     const sidebar = page.getByRole("navigation", { name: "Sezioni", exact: true });
     await expect(sidebar.getByRole("link", { name: "Entrate" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("region", { name: "Rendiconto delle entrate" })).toContainText(/€\s2240/);
@@ -532,7 +532,7 @@ test.describe("altro, bilancio", () => {
   test("shows what happens to the money: totals, how it went, where it comes from and goes, and the report", async ({ page }) => {
     await openAs(page, "/altro/bilancio", ADMIN, ledger());
 
-    await expect(page.getByRole("heading", { level: 1, name: /Cosa succede ai soldi/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Bilancio" })).toBeVisible();
     const sidebar = page.getByRole("navigation", { name: "Sezioni", exact: true });
     // the balance is a page of its own, outside the two lists of movements
     await expect(sidebar.getByRole("link", { name: "Bilancio" })).toHaveAttribute("aria-current", "page");
@@ -605,7 +605,7 @@ test.describe("altro, sponsor", () => {
   test("shows the totals and the cards, and registers a sponsor with its contract attached", async ({ page }) => {
     const api = await openAs(page, "/altro/sponsor", ADMIN, sponsors());
 
-    await expect(page.getByRole("heading", { level: 1, name: /Contratti e scadenze sotto controllo/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Sponsor" })).toBeVisible();
     const sidebar = page.getByRole("navigation", { name: "Sezioni", exact: true });
     await expect(sidebar.getByRole("link", { name: "Sponsor" })).toHaveAttribute("aria-current", "page");
     const tiles = page.getByRole("region", { name: "Riepilogo degli sponsor" });

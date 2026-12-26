@@ -41,10 +41,7 @@ export function PeopleSection() {
   return (
     <ShowcaseSection
       id="persone"
-      index={4}
-      label="Persone e stati"
-      title="Chi è chi, e a che punto siamo."
-      highlight="a che punto siamo."
+      title="Persone e stati"
       description="Avatar a iniziali con colore sempre uguale per la stessa persona, badge e chip che non si affidano al solo colore."
     >
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">

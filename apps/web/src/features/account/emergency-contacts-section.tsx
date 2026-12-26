@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { PhoneCall, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Alert, Button, Card, ConfirmDialog, DataBoundary, Dialog, DialogClose, DialogContent, EmptyState, Input, useToast } from "@/components/ui";
+import { Alert, Button, ConfirmDialog, DataBoundary, Dialog, DialogClose, DialogContent, EmptyState, Input, SettingsSection, useToast } from "@/components/ui";
 import { applyServerErrors } from "@/features/tesserati/server-errors";
 import { describeError } from "@/lib/api";
 import {
@@ -107,16 +107,16 @@ export function EmergencyContactsSection({ memberId, ownerName }: { memberId: st
   }
 
   return (
-    <Card as="section" aria-label={`Contatti di emergenza di ${ownerName}`} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold tracking-title text-fg">Contatti di emergenza{ownerName ? `: ${ownerName}` : ""}</h2>
-          <p className="text-sm text-fg-muted">Al massimo {MAX_CONTACTS}. Li vedono la segreteria e l&apos;amministrazione.</p>
-        </div>
+    <SettingsSection
+      label={`Contatti di emergenza di ${ownerName}`}
+      title={`Contatti di emergenza${ownerName ? `: ${ownerName}` : ""}`}
+      description={`Chi chiamare in caso di necessità, al massimo ${MAX_CONTACTS}. Li vedono la segreteria e l'amministrazione.`}
+      action={
         <Button variant="secondary" size="sm" leftIcon={<Plus />} disabled={full} onClick={() => setEditing("new")}>
           Aggiungi
         </Button>
-      </div>
+      }
+    >
       <DataBoundary
         isLoading={contacts.isLoading}
         error={contacts.error}
@@ -124,11 +124,11 @@ export function EmergencyContactsSection({ memberId, ownerName }: { memberId: st
         isEmpty={items.length === 0}
         loadingLabel="Caricamento dei contatti"
         skeletonRows={2}
-        empty={<EmptyState icon={PhoneCall} title="Nessun contatto" description="Aggiungi almeno una persona da chiamare in caso di necessità." />}
+        empty={<EmptyState className="shadow-none" icon={PhoneCall} title="Nessun contatto" description="Aggiungi almeno una persona da chiamare in caso di necessità." />}
       >
         <ul aria-label={`Contatti di ${ownerName}`} className="flex flex-col divide-y divide-line">
           {items.map((item) => (
-            <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-fg">
                   {item.name}
@@ -166,6 +166,6 @@ export function EmergencyContactsSection({ memberId, ownerName }: { memberId: st
           onConfirm={() => void confirmDelete()}
         />
       ) : null}
-    </Card>
+    </SettingsSection>
   );
 }

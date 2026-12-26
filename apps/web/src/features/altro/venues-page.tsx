@@ -31,9 +31,7 @@ export function VenuesPage() {
 
   return (
     <PageShell
-      label="Palestre"
-      title="Dove ci alleniamo e giochiamo."
-      highlight="giochiamo."
+      title="Palestre"
       description="Indirizzi, capienza, orari e costo degli impianti: quanto si spende e per quale palestra."
     >
       <div className="flex flex-col gap-8">

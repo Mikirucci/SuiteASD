@@ -103,9 +103,7 @@ export function InvitationsPage() {
   const heading = (
     <SectionHeading
       as="h1"
-      label="Accessi e inviti"
-      title="Chi può entrare nella società."
-      highlight="Chi può entrare"
+      title="Accessi e inviti"
       description="Crea un link per allenatori, segreteria e staff e mandalo tu: ognuno vede solo ciò che il suo ruolo permette. Atleti e genitori si iscrivono dal link d'iscrizione, nella pagina Tesserati."
     />
   );

@@ -40,7 +40,7 @@ export function StatTile({ label, value, unit, note, tone = "default", icon: Ico
             <Icon className="size-4" />
           </span>
         ) : null}
-        <p className="text-xs font-semibold uppercase tracking-label text-fg-muted">{label}</p>
+        <p className="text-xs font-semibold text-fg-muted">{label}</p>
       </div>
       <p className={cn("flex items-baseline gap-2 text-2xl font-semibold tracking-title", VALUE_CLASSES[tone])}>
         {value}

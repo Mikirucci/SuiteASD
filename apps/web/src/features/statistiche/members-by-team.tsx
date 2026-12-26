@@ -48,10 +48,10 @@ export function MembersByTeam({ teams, className }: { teams: readonly TeamCount[
           <table aria-label="Tesserati per squadra" className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line">
-                <th scope="col" className="py-2 text-xs font-semibold uppercase tracking-label text-fg-muted">
+                <th scope="col" className="py-2 text-xs font-semibold text-fg-muted">
                   Squadra
                 </th>
-                <th scope="col" className="py-2 text-right text-xs font-semibold uppercase tracking-label text-fg-muted">
+                <th scope="col" className="py-2 text-right text-xs font-semibold text-fg-muted">
                   Tesserati
                 </th>
               </tr>

@@ -41,7 +41,7 @@ test.describe("statistiche", () => {
   test("shows the society dashboard, with the table alternative of the chart", async ({ page }) => {
     await open(page, "/altro/statistiche", ["statistics:read"], handler());
 
-    await expect(page.getByRole("heading", { level: 1, name: /La società in un colpo d'occhio/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Statistiche" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Tesserati per squadra" })).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "U16" })).toHaveAttribute("aria-valuenow", "28");
     await expect(page.getByRole("region", { name: "Certificati medici" })).toContainText("In scadenza");
@@ -97,7 +97,7 @@ test.describe("bacheca", () => {
   test("a manager publishes an announcement and it appears on the board", async ({ page }) => {
     const api = await open(page, "/altro/bacheca", MANAGER, boardBackend([PINNED, TEAM_NOTICE, DRAFT]));
 
-    await expect(page.getByRole("heading", { level: 1, name: /Le comunicazioni, in un posto solo/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Bacheca" })).toBeVisible();
     await expect(page.getByRole("article", { name: "Palestra chiusa sabato" })).toContainText("In evidenza");
     await expect(page.getByRole("article", { name: "Cena sociale di dicembre" })).toContainText("Bozza");
     expect(await auditAccessibility(page)).toEqual([]);
@@ -179,7 +179,7 @@ test.describe("tornei", () => {
   test("shows one standings table per pool", async ({ page }) => {
     await open(page, "/altro/tornei", READER, handler());
 
-    await expect(page.getByRole("heading", { level: 1, name: /Ogni girone ha la sua classifica/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Tornei" })).toBeVisible();
     await expect(page.getByRole("table", { name: "Classifica Girone A" })).toContainText("Aquile Volley");
     await expect(page.getByRole("table", { name: "Classifica Girone B" })).toContainText("Tigri Volley");
     await expect(page.getByRole("tab", { name: "Gestione" })).toHaveCount(0);
@@ -245,7 +245,7 @@ test.describe("arbitri", () => {
   test("a manager marks a fee as reimbursed", async ({ page }) => {
     const api = await open(page, "/altro/arbitri", MANAGER, refereesBackend());
 
-    await expect(page.getByRole("heading", { level: 1, name: /Designazioni e rimborsi/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Arbitri" })).toBeVisible();
     const list = page.getByRole("list", { name: "Designazioni" });
     await expect(list.getByRole("listitem").first()).toContainText("Da rimborsare");
     await expect(list.getByRole("listitem").nth(1)).toContainText("Rimborsato il");

@@ -16,7 +16,7 @@ function PlanReportTile({ plans, report }: { plans: readonly FeePlan[]; report: 
   const shown = rows.slice(0, PLANS_SHOWN);
   return (
     <div className="flex flex-col gap-2 rounded-lg bg-surface p-4 shadow-soft sm:p-5">
-      <h2 className="text-xs font-semibold uppercase tracking-label text-fg-muted">Per piano</h2>
+      <h2 className="text-xs font-semibold text-fg-muted">Per piano</h2>
       {shown.length === 0 ? (
         <p className="text-sm text-fg-muted">Appena generi le quote di un piano compare qui il suo rendiconto.</p>
       ) : (

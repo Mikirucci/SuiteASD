@@ -56,7 +56,7 @@ describe("NotifichePage, centro notifiche", () => {
     installFakeApi(centerBackend().routes);
     const { container } = renderWithQuery(<NotifichePage />);
 
-    expect(screen.getByRole("heading", { level: 1, name: /Avvisi a tutti, al momento giusto\./ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Notifiche" })).toBeInTheDocument();
     expect(screen.getByRole("status", { name: "Caricamento delle notifiche" })).toBeInTheDocument();
 
     const list = await screen.findByRole("list", { name: "Notifiche" });

@@ -1,5 +1,5 @@
-import { Check, Circle } from "lucide-react";
-import { Chip, IconButton } from "@/components/ui";
+import { Check } from "lucide-react";
+import { IconButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { TYPE_INFO } from "./catalog";
 import { formatWhen } from "./format";
@@ -19,23 +19,18 @@ export function NotificationRow({ notification, onMarkRead, busy, now }: Notific
   const info = TYPE_INFO[notification.type];
   const unread = notification.readAt === null;
   return (
-    <div className="flex items-start gap-3 px-4 py-4">
-      <span
-        aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-fg"
-      >
-        <info.icon className="size-5" />
-      </span>
+    <div className="flex items-start gap-3 p-4">
+      <info.icon aria-hidden="true" className={cn("mt-0.5 size-5 shrink-0", unread ? "text-primary-fg" : "text-fg-subtle")} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <p className={cn("text-sm text-fg", unread ? "font-semibold" : "font-medium")}>{notification.title}</p>
+        <p className={cn("text-base text-fg", unread ? "font-semibold" : "font-medium")}>
+          {notification.title}
           {unread ? (
-            <Chip tone="brand" icon={<Circle fill="currentColor" />}>
-              Non letta
-            </Chip>
+            <>
+              <span aria-hidden="true" className="ml-2 inline-block size-2 rounded-full bg-primary align-middle" /> <span className="sr-only">Non letta</span>
+            </>
           ) : null}
-        </div>
-        <p className="break-words text-sm text-fg">{notification.body}</p>
+        </p>
+        <p className="break-words text-sm text-fg-muted">{notification.body}</p>
         <p className="text-xs text-fg-muted">
           <time dateTime={notification.createdAt}>{formatWhen(notification.createdAt, now)}</time> · {info.label}
         </p>
@@ -45,7 +40,7 @@ export function NotificationRow({ notification, onMarkRead, busy, now }: Notific
           aria-label={`Segna come letta: ${notification.title}`}
           title="Segna come letta"
           icon={<Check />}
-          variant="soft"
+          variant="ghost"
           loading={busy}
           onClick={() => onMarkRead(notification)}
         />

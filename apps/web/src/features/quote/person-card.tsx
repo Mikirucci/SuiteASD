@@ -52,7 +52,7 @@ export function PersonCard({ person, onOpen }: PersonCardProps) {
         </span>
         <span className="mt-auto flex items-end justify-between gap-3">
           <span className="flex flex-col">
-            <span className="text-xs font-semibold uppercase tracking-label text-fg-muted">Da pagare in totale</span>
+            <span className="text-xs font-semibold text-fg-muted">Da pagare in totale</span>
             <span className="text-xl font-semibold tracking-title text-fg">{formatEuro(person.allPlansDueCents)}</span>
             <span className="text-xs text-fg-muted">{planNote(person)}</span>
           </span>

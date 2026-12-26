@@ -73,15 +73,15 @@ function Readout({ trend, index, max, unit }: ReadoutProps) {
           <p className="text-sm font-semibold capitalize text-fg">{longLabel(bucket.key)}</p>
           <dl className="grid grid-cols-3 gap-3">
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">Entrate</dt>
+              <dt className="text-xs font-semibold text-fg-muted">Entrate</dt>
               <dd className="text-base font-semibold tabular-nums text-success">{formatEuro(bucket.incomeCents)}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">Uscite</dt>
+              <dt className="text-xs font-semibold text-fg-muted">Uscite</dt>
               <dd className="text-base font-semibold tabular-nums text-fg">{formatEuro(bucket.expenseCents)}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">Saldo</dt>
+              <dt className="text-xs font-semibold text-fg-muted">Saldo</dt>
               <dd className={cn("text-base font-semibold tabular-nums", bucket.balanceCents < 0 ? "text-danger" : "text-fg")}>{signed(bucket.balanceCents)}</dd>
             </div>
           </dl>
@@ -150,7 +150,7 @@ export function TrendChart({ trend }: { trend: LedgerTrend }) {
             <thead>
               <tr className="border-b border-line">
                 {["Periodo", "Entrate", "Uscite", "Saldo"].map((heading, index) => (
-                  <th key={heading} scope="col" className={cn("py-2 text-xs font-semibold uppercase tracking-label text-fg-muted", index > 0 && "text-right")}>
+                  <th key={heading} scope="col" className={cn("py-2 text-xs font-semibold text-fg-muted", index > 0 && "text-right")}>
                     {heading}
                   </th>
                 ))}

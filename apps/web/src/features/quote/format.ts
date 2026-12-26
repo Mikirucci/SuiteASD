@@ -91,3 +91,27 @@ export function describeSchedule(plan: Pick<FeePlan, "installments" | "amountCen
 export function describePlan(plan: FeePlan, teams: readonly TeamRef[], maxNamed?: number): string {
   return [describeSchedule(plan), describeTeams(plan.teamIds, teams, maxNamed)].join(" · ");
 }
+
+/** What a payer still owes, in the figures the home and the payments page put forward. */
+export interface FeeSummary {
+  /** Pending and overdue fees. */
+  dueCount: number;
+  dueCents: number;
+  overdueCount: number;
+  /** Due fees the payer says she paid ("Ho pagato"), waiting for the administration to register them. */
+  claimedCount: number;
+  /** The pending (not yet overdue) fee that falls due first. */
+  next: Fee | null;
+}
+
+export function feeSummary(fees: readonly Fee[]): FeeSummary {
+  const due = fees.filter(isUnpaid);
+  const upcoming = due.filter((fee) => fee.status === "PENDING").sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  return {
+    dueCount: due.length,
+    dueCents: due.reduce((sum, fee) => sum + fee.amountCents, 0),
+    overdueCount: due.filter((fee) => fee.status === "OVERDUE").length,
+    claimedCount: due.filter((fee) => fee.claimedAt !== null).length,
+    next: upcoming[0] ?? null,
+  };
+}

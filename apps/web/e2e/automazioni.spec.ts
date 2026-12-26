@@ -74,7 +74,7 @@ test.describe("gestione delegata, amministratore", () => {
   test("shows the share of delegated activities and the checklist, without accessibility violations", async ({ page }) => {
     await openAs(page, WRITE_PERMISSIONS);
 
-    await expect(page.getByRole("heading", { level: 1, name: /Tu pensi alla squadra/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Automazioni" })).toBeVisible();
     await expect(page.getByText("9 su 10 attive · 90%")).toBeVisible();
     const checklist = page.getByRole("list", { name: "Checklist delle attività" });
     await expect(checklist.getByRole("heading", { level: 3 })).toHaveCount(10);

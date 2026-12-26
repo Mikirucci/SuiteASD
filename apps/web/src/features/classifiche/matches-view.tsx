@@ -54,7 +54,7 @@ function MatchRow({ match, canWrite, onResult, onEdit, onDelete }: MatchRowProps
   const ours = match.homeTeam.isOurTeam || match.awayTeam.isOurTeam;
   const title = matchTitle(match);
   return (
-    <li className={cn("rounded-lg bg-surface p-3 shadow-soft sm:p-4", ours && "ring-1 ring-inset ring-brand-200")}>
+    <li className={cn("p-4", ours && "bg-primary-soft")}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
         <div className="min-w-0 flex-1">
           <p className="mb-2 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
@@ -178,8 +178,8 @@ export function MatchesView({ competitionId, groupId, canWrite }: MatchesViewPro
         ) : null}
         {visible.map((item) => (
           <div key={String(item.round)} className="flex flex-col gap-2">
-            <h3 className="text-sm font-semibold uppercase tracking-label text-fg-muted">{roundTitle(item.round)}</h3>
-            <ul aria-label={roundTitle(item.round)} className="flex flex-col gap-2">
+            <h3 className="text-sm font-semibold text-fg-muted">{roundTitle(item.round)}</h3>
+            <ul aria-label={roundTitle(item.round)} className="divide-y divide-line overflow-hidden rounded-lg bg-surface shadow-soft">
               {item.matches.map((match) => (
                 <MatchRow
                   key={match.id}

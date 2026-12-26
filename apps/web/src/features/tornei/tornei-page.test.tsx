@@ -37,7 +37,7 @@ describe("TorneiPage", () => {
     const api = installFakeApi(ROUTES);
     const { container } = renderWithQuery(<TorneiPage />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Ogni girone ha la sua classifica." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Tornei" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Classifica Girone A" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Classifica Girone B" })).toBeInTheDocument();
     expect(within(screen.getByRole("table", { name: "Classifica Girone A" })).getByText("Aquile Volley")).toBeInTheDocument();

@@ -1,11 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { KeyRound } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Alert, Button, useToast } from "@/components/ui";
+import { Alert, Button, SettingsSection, useToast } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
 import { PasswordInput } from "@/features/auth/password-input";
 import { ApiError, describeError, useApiMutation, type SessionResponse } from "@/lib/api";
@@ -27,6 +26,8 @@ type PasswordValues = z.infer<typeof passwordSchema>;
 export function PasswordForm() {
   const { toast } = useToast();
   const { adoptSession } = useAuth();
+  // Closed until asked for: three empty password fields are the last thing a profile should open with
+  const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const change = useApiMutation((body: { currentPassword: string; newPassword: string }, client) =>
     client.put<SessionResponse>("/auth/password", body),
@@ -48,6 +49,7 @@ export function PasswordForm() {
       const session = await change.mutateAsync({ currentPassword: values.currentPassword, newPassword: values.newPassword });
       await adoptSession(session);
       reset();
+      setOpen(false);
       toast({ title: "Password cambiata", description: "Gli altri dispositivi dovranno accedere di nuovo.", tone: "success" });
     } catch (error) {
       if (error instanceof ApiError && error.code === "invalid_current_password") {
@@ -58,17 +60,43 @@ export function PasswordForm() {
     }
   });
 
+  const close = () => {
+    reset();
+    setFormError(null);
+    setOpen(false);
+  };
+
   return (
-    <form onSubmit={onSubmit} noValidate className="flex max-w-md flex-col gap-4" aria-label="Cambio password">
-      {formError ? <Alert tone="danger">{formError}</Alert> : null}
-      <PasswordInput label="Password attuale" autoComplete="current-password" error={errors.currentPassword?.message} {...register("currentPassword")} />
-      <PasswordInput label="Nuova password" autoComplete="new-password" hint="Almeno 8 caratteri." error={errors.newPassword?.message} {...register("newPassword")} />
-      <PasswordInput label="Ripeti la nuova password" autoComplete="new-password" error={errors.confirmPassword?.message} {...register("confirmPassword")} />
-      <div>
-        <Button type="submit" variant="secondary" leftIcon={<KeyRound />} loading={change.isPending}>
-          Cambia la password
-        </Button>
-      </div>
-    </form>
+    <SettingsSection title="Password" description="Se la cambi, gli altri dispositivi dovranno accedere di nuovo.">
+      {open ? (
+        <form onSubmit={onSubmit} noValidate className="flex max-w-md flex-col gap-4" aria-label="Cambio password">
+          {formError ? <Alert tone="danger">{formError}</Alert> : null}
+          <PasswordInput
+            label="Password attuale"
+            autoComplete="current-password"
+            // The form opens because the person asked for it: the first field is where they are going
+            autoFocus
+            error={errors.currentPassword?.message}
+            {...register("currentPassword")}
+          />
+          <PasswordInput label="Nuova password" autoComplete="new-password" hint="Almeno 8 caratteri." error={errors.newPassword?.message} {...register("newPassword")} />
+          <PasswordInput label="Ripeti la nuova password" autoComplete="new-password" error={errors.confirmPassword?.message} {...register("confirmPassword")} />
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" loading={change.isPending}>
+              Salva la nuova password
+            </Button>
+            <Button variant="ghost" onClick={close}>
+              Annulla
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <div>
+          <Button variant="secondary" onClick={() => setOpen(true)}>
+            Cambia la password
+          </Button>
+        </div>
+      )}
+    </SettingsSection>
   );
 }

@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
+import { PALAZZETTO, SARA, at, makeConvocation, makeEvent } from "../src/features/calendario/test-fixtures";
 import { auditAccessibility } from "./support/axe";
+import { FROZEN_NOW } from "./support/calendario-fixtures";
 import type { MeOptions } from "./support/route-api";
+import { expectPhoneLayout } from "./support/phone";
 import {
   CERTIFICATE_TYPE,
   FORM_TYPE,
@@ -33,9 +36,20 @@ async function settle(page: Page): Promise<void> {
   await page.waitForTimeout(600);
 }
 
+const TRAINING = makeEvent({
+  id: "ev-sara",
+  type: "TRAINING",
+  title: "Allenamento",
+  startsAt: at(11, 12, 19),
+  team: SARA_CONTI.teams[0] ?? null,
+  venue: PALAZZETTO,
+});
+
 /** Backend of the personal area for Sara: uploading the certificate renews it, like the real API does. */
 async function saraBackend(page: Page) {
   let member: MemberListItem = SARA_CONTI;
+  let answer: "PENDING" | "CONFIRMED" = "PENDING";
+  const convocation = () => makeConvocation(SARA, answer, { id: "cv-sara", event: TRAINING });
   const recorded = await mockBackend(
     page,
     "athlete",
@@ -56,6 +70,13 @@ async function saraBackend(page: Page) {
             ),
           };
           return { status: 201, body: certificateOf(member.id) };
+        case "GET /events":
+          return { body: pageOf([TRAINING]) };
+        case "GET /convocations":
+          return { body: pageOf([convocation()]) };
+        case "PUT /convocations/cv-sara/response":
+          answer = "CONFIRMED";
+          return { body: convocation() };
         default:
           return undefined;
       }
@@ -77,11 +98,32 @@ test.describe("area personale", () => {
     await expect(sections.getByRole("link", { name: "Tesserati" })).toHaveCount(0);
   });
 
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`answers the next appointment from the home with one tap, on a 320px phone, ${colorScheme} theme`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.clock.setFixedTime(FROZEN_NOW);
+      const recorded = await saraBackend(page);
+      await page.goto("/area-personale");
+
+      const next = page.getByRole("region", { name: "Allenamento" });
+      await expect(next).toContainText("Giovedì 12 novembre, 19:00");
+      await settle(page);
+      await expectPhoneLayout(page);
+
+      await next.getByRole("button", { name: "Ci sono: Sara Conti", exact: true }).click();
+      await expect(next.getByText("Presenza confermata")).toBeVisible();
+      expect(recorded.calls).toContain("PUT /convocations/cv-sara/response");
+      await settle(page);
+      await expectPhoneLayout(page);
+    });
+  }
+
   test("shows the documents of the athlete with their state, without accessibility violations", async ({ page }) => {
     await saraBackend(page);
     await page.goto("/area-personale/documenti");
 
-    await expect(page.getByRole("heading", { level: 1, name: /Carica una volta/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Documenti" })).toBeVisible();
     const list = page.getByRole("list", { name: "Documenti richiesti" });
     await expect(list.getByRole("listitem")).toHaveCount(3);
     const certificate = list.getByRole("listitem").filter({ hasText: "Certificato medico" });

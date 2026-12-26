@@ -44,7 +44,7 @@ export function DataTable<T>({ rows, columns, getKey, label, onRowClick, empty, 
                   key={column.key}
                   role="columnheader"
                   scope="col"
-                  className={cn("px-4 py-3 text-xs font-medium uppercase tracking-label text-fg-muted", column.align === "right" && "text-right", column.nowrap && "md:whitespace-nowrap")}
+                  className={cn("px-4 py-3 text-xs font-medium text-fg-muted", column.align === "right" && "text-right", column.nowrap && "md:whitespace-nowrap")}
                 >
                   {column.header}
                 </th>

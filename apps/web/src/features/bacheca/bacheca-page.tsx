@@ -99,9 +99,7 @@ export function BachecaPage() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        label="Bacheca"
-        title="Le comunicazioni, in un posto solo."
-        highlight="in un posto solo."
+        title="Bacheca"
         description="Avvisi per tutta la società o per una squadra, al posto delle chat caotiche."
       />
 

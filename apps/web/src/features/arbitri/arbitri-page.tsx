@@ -24,9 +24,7 @@ export function ArbitriPage() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        label="Arbitri"
-        title="Designazioni e rimborsi, sotto controllo."
-        highlight="sotto controllo."
+        title="Arbitri"
         description="Chi arbitra ogni partita, quanto spetta e chi è già stato rimborsato."
       />
       <RelatedLink href="/altro/uscite/Arbitri" label="Vedi i compensi degli arbitri nelle uscite" />

@@ -1,8 +1,6 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApiError, describeError } from "@/lib/api";
@@ -68,11 +66,11 @@ export function TwoFactorStep({ onVerify, onRestart }: TwoFactorStepProps) {
 
   return (
     <form onSubmit={(event) => void submit(event)} noValidate aria-label="Verifica in due passaggi" className="flex flex-col gap-5">
-      <Alert tone="info">
+      <p className="text-base text-fg-muted">
         {useRecovery
           ? "Scrivi uno dei codici di recupero che hai salvato quando hai attivato la verifica. Ogni codice vale una volta."
           : "Apri l'app di autenticazione sul telefono e scrivi il codice di 6 cifre di SuiteASD."}
-      </Alert>
+      </p>
       {useRecovery ? (
         <Input
           key="recovery"
@@ -92,13 +90,14 @@ export function TwoFactorStep({ onVerify, onRestart }: TwoFactorStepProps) {
           inputMode="numeric"
           autoComplete="one-time-code"
           maxLength={6}
+          controlClassName="text-center text-xl font-semibold tabular-nums tracking-[0.4em]"
           required
           value={code}
           onChange={(event) => setCode(event.target.value)}
           error={error ?? undefined}
         />
       )}
-      <Button type="submit" size="lg" fullWidth loading={submitting} leftIcon={<ShieldCheck />}>
+      <Button type="submit" size="lg" fullWidth loading={submitting}>
         Verifica
       </Button>
       <button

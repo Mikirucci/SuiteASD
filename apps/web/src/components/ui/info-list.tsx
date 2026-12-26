@@ -13,7 +13,7 @@ export interface InfoGroupProps {
 export function InfoGroup({ title, footer, children, className }: InfoGroupProps) {
   return (
     <section className={cn("flex flex-col gap-2", className)}>
-      <h2 className="px-4 text-xs font-medium uppercase tracking-label text-fg-muted">{title}</h2>
+      <h2 className="px-4 text-xs font-medium text-fg-muted">{title}</h2>
       <div className="overflow-hidden rounded-lg bg-surface shadow-soft">{children}</div>
       {footer ? <p className="px-4 text-xs text-fg-muted">{footer}</p> : null}
     </section>

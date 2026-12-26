@@ -1,7 +1,7 @@
 "use client";
 
 import { Download } from "lucide-react";
-import { Button, useToast } from "@/components/ui";
+import { Button, SettingsSection, useToast } from "@/components/ui";
 import { saveBlob } from "@/features/tesserati/api";
 import { usePermission } from "@/hooks/use-permission";
 import { describeError, useApiMutation } from "@/lib/api";
@@ -23,8 +23,7 @@ export function DataExport() {
   const { toast } = useToast();
   if (!allowed) return null;
   return (
-    <div className="flex flex-col gap-2 border-t border-line pt-4">
-      <h3 className="text-base font-semibold text-fg">I tuoi dati</h3>
+    <SettingsSection title="Una copia dei tuoi dati">
       <p className="text-sm text-fg-muted">
         Scarica una copia di tutto quello che la società conserva su di te e sui figli collegati: anagrafica, documenti,
         quote, convocazioni, presenze, pagelle pubblicate e notifiche. I file dei documenti non sono inclusi.
@@ -43,6 +42,6 @@ export function DataExport() {
           Scarica i miei dati
         </Button>
       </div>
-    </div>
+    </SettingsSection>
   );
 }

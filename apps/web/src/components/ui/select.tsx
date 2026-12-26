@@ -36,7 +36,7 @@ export function Select({ label, hideLabel, options, placeholder, hint, error, id
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(ids, { hint, error })}
-          className={cn(controlClasses, controlBorder(Boolean(error)), "h-11 appearance-none pr-11")}
+          className={cn(controlClasses, controlBorder(Boolean(error)), "h-12 appearance-none pr-11")}
           {...props}
         >
           {placeholder ? <option value="">{placeholder}</option> : null}

@@ -93,6 +93,8 @@ Griglia 3×4 nella home "Altro". Implementare in fasi successive (MVP minimo = l
 
 ## 4. Design system (derivato dal video)
 
+> Dal 2026-12-26 lo stile in uso è quello di D-67 (più essenziale: niente sfondi sfumati, puntini, numerazione delle sezioni e sottolineature menta); la descrizione applicata è in `docs/FRONTEND.md`, sezioni 3-4-8. Restano validi palette, accessibilità, movimento e regole responsive qui sotto.
+
 - **Stile:** moderno, pulito, "glass/soft": sfondo chiaro con **gradienti sfumati blu→verde menta** molto tenui e griglia di puntini sottile; card bianche con angoli molto arrotondati (≈16–24px) e ombra morbida; molto spazio bianco.
 - **Colori:** primario **blu elettrico** (~`#3B5BFF`, gradiente sull'icona), testo **blu notte/nero** (~`#111827`), successo **verde** (~`#10B981`, usato per ✓, "Pagato", "AUTOMATICO"), warning **arancione** (scadenze), accenti per avatar (ambra, rosa, verde acqua, viola, arancio, ciano, rosso, lime, indaco), MVP **oro**.
 - **Tipografia:** sans geometrica moderna (es. *Plus Jakarta Sans* / Inter), titoli bold con tracking stretto; **parola chiave del titolo evidenziata con sottolineatura verde menta** (es. "in ordine.").
@@ -166,7 +168,7 @@ Principio: **tutto automatico**. Chi ha un dato da consegnare lo carica da sé e
 - **Accessi e inviti**: l'amministrazione e la segreteria invitano collaboratori (amministrazione, segreteria, allenatore, staff) con un link monouso di 7 giorni che chi invita manda a mano (la piattaforma non invia ancora email); l'invitato vede società e ruolo e sceglie nome, email e password. Chi entra compare in Staff e l'amministrazione riceve un avviso.
 - **Onboarding**: registrazione della società in 2 passi; iscrizione da link in 3 passi.
 - **Convocazioni** (D-32): appena un evento di squadra esiste, gli atleti idonei della squadra lo vedono e rispondono (conferma o rifiuto), finché non è iniziato; l'amministrazione vede Confermati, Rifiutati e Senza risposta. "Avvisa gli atleti" (o l'invio automatico N giorni prima) manda la notifica ai non rispondenti.
-- **Home atleta e genitore**: due quadrati (Documenti, Pagamenti), la tabella "Questa settimana" e quella "Dopo questa settimana" con risposta dall'evento.
+- **Home atleta e genitore** (rivista il 2026-12-26, D-67): in alto il prossimo appuntamento con la risposta alla convocazione in un tocco; sotto Documenti e Pagamenti in due riquadri; poi gli elenchi "Questa settimana" e "Più avanti", con dettagli e risposta aprendo l'evento.
 - **Documenti** (D-35): scadenza colorata solo nel testo, anteprima del file nella piattaforma, niente pulsante generale se esiste già un documento.
 - **Pagamenti** (D-33, D-34): "Ho pagato" avvisa l'amministrazione, che verifica e registra; la ricevuta si vede in anteprima e arriva per notifica a pagante e amministrazione.
 - **Squadre** (D-36): card con filtri e pagina di dettaglio con rosa, appuntamenti e quote. **Statistiche**: numeri principali in alto, poi blocchi con "Come leggere".

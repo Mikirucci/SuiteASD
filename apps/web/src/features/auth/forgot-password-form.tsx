@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MailCheck, Send } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -50,7 +49,7 @@ export function ForgotPasswordForm() {
           password. Il link vale 30 minuti e si usa una volta sola. Controlla anche la cartella dello spam.
         </Alert>
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button variant="secondary" leftIcon={<MailCheck />} onClick={() => setSentTo(null)}>
+          <Button variant="secondary" onClick={() => setSentTo(null)}>
             Usa un altro indirizzo
           </Button>
           <Link
@@ -70,7 +69,7 @@ export function ForgotPasswordForm() {
       <form onSubmit={onSubmit} noValidate aria-label="Richiedi il link per la nuova password" className="flex flex-col gap-5">
         {formError ? <Alert tone="danger">{formError}</Alert> : null}
         <Input label="Email" type="email" autoComplete="email" inputMode="email" required error={errors.email?.message} {...register("email")} />
-        <Button type="submit" size="lg" fullWidth loading={isSubmitting} leftIcon={<Send />}>
+        <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
           Mandami il link
         </Button>
         <p className="text-center text-sm text-fg-muted">

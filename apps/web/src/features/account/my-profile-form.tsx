@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { Alert, Button, Card, DataBoundary, Input, useToast } from "@/components/ui";
+import { Alert, Button, DataBoundary, InfoRow, InfoRows, Input, SettingsSection, useToast } from "@/components/ui";
 import { usePermission } from "@/hooks/use-permission";
 import { applyServerErrors } from "@/features/tesserati/server-errors";
 import { useMyProfile, usePatchMyProfile, type MyProfile } from "./profile-api";
@@ -45,16 +45,10 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
   return (
     <form onSubmit={onSubmit} noValidate aria-label="I tuoi dati personali" className="flex flex-col gap-5">
       {formError ? <Alert tone="danger">{formError}</Alert> : null}
-      <dl className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">Nome</dt>
-          <dd className="text-sm text-fg">{`${profile.firstName} ${profile.lastName}`}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-semibold uppercase tracking-label text-fg-muted">Email di accesso</dt>
-          <dd className="break-all text-sm text-fg">{profile.email}</dd>
-        </div>
-      </dl>
+      <InfoRows className="-mx-4 -mt-3 border-b border-line sm:-mx-5 sm:px-1">
+        <InfoRow label="Nome">{`${profile.firstName} ${profile.lastName}`}</InfoRow>
+        <InfoRow label="Email di accesso">{profile.email}</InfoRow>
+      </InfoRows>
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label="Telefono" type="tel" autoComplete="tel" inputMode="tel" error={errors.phone?.message} {...register("phone")} />
         <Input
@@ -110,10 +104,7 @@ function ProfileForm({ profile }: { profile: MyProfile }) {
 export function MyProfileSection() {
   const profile = useMyProfile();
   return (
-    <Card as="section" aria-labelledby="my-profile-title" className="flex flex-col gap-4">
-      <h2 id="my-profile-title" className="text-lg font-semibold tracking-title text-fg">
-        I tuoi dati
-      </h2>
+    <SettingsSection title="I tuoi dati" description="Servono alla società per contattarti.">
       <DataBoundary
         isLoading={profile.isLoading}
         error={profile.error}
@@ -125,6 +116,6 @@ export function MyProfileSection() {
       >
         {profile.data ? <ProfileForm key={JSON.stringify(profile.data)} profile={profile.data} /> : null}
       </DataBoundary>
-    </Card>
+    </SettingsSection>
   );
 }

@@ -36,14 +36,10 @@ export function PromotionCard({ card, logoUrl, className }: PromotionCardProps) 
       aria-label={`Card ${card.title}`}
       style={style}
       className={cn(
-        "relative flex min-h-52 w-full flex-col justify-between gap-4 overflow-hidden rounded-xl p-4 shadow-raised sm:aspect-[85.6/54] sm:min-h-0 sm:p-6",
+        "relative flex min-h-52 w-full flex-col justify-between gap-4 overflow-hidden rounded-xl p-5 shadow-soft sm:aspect-[85.6/54] sm:min-h-0 sm:p-6",
         className,
       )}
     >
-      {/* Soft shapes that give the background some depth; the ink never sits on anything but the gradient */}
-      <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-white/10" />
-      <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-12 size-56 rounded-full bg-white/10" />
-
       <header className="relative flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white text-sm font-semibold text-ink-950">
@@ -56,7 +52,7 @@ export function PromotionCard({ card, logoUrl, className }: PromotionCardProps) 
           </span>
           <div className="min-w-0">
             <p className="line-clamp-2 text-sm font-semibold uppercase leading-tight tracking-title">{card.societyName}</p>
-            <p className="text-xs font-medium uppercase tracking-label">Convenzione</p>
+            <p className="text-xs font-medium">Convenzione</p>
           </div>
         </div>
         {card.badge ? (
@@ -66,7 +62,7 @@ export function PromotionCard({ card, logoUrl, className }: PromotionCardProps) 
 
       <div className="relative min-w-0">
         {card.partnerLabel || card.city ? (
-          <p className="text-xs font-medium uppercase tracking-label">
+          <p className="text-xs font-medium">
             {[card.partnerLabel, card.city].filter((part) => part).join(" · ")}
           </p>
         ) : null}
@@ -76,12 +72,12 @@ export function PromotionCard({ card, logoUrl, className }: PromotionCardProps) 
 
       <footer className="relative flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-label">Intestatario</p>
+          <p className="text-xs font-medium">Intestatario</p>
           <p className="truncate text-base font-semibold uppercase">{card.holderName}</p>
           {card.representedBy ? <p className="truncate text-xs font-medium">Genitore: {card.representedBy}</p> : null}
         </div>
         <div className="shrink-0 text-right">
-          <p className="text-xs font-medium uppercase tracking-label">Valida fino al</p>
+          <p className="text-xs font-medium">Valida fino al</p>
           <p className="text-base font-semibold">{formatDay(card.validTo)}</p>
         </div>
       </footer>

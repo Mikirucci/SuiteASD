@@ -49,7 +49,7 @@ describe("QuotePage for the secretariat: the plans overview", () => {
     stubApi(staffRoutes());
     const { container } = renderWithProviders(<QuotePage />);
 
-    expect(await screen.findByRole("heading", { level: 1, name: /Incassi chiari, piano per piano\./ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Pagamenti" })).toBeInTheDocument();
     const report = await screen.findByRole("region", { name: "Rendiconto" });
     expect(within(report).getByText("Incassato").parentElement?.parentElement).toHaveTextContent(/€\s240/);
     expect(within(report).getByText("Da incassare").parentElement?.parentElement).toHaveTextContent(/€\s120/);
@@ -205,16 +205,19 @@ describe("QuotePage for an athlete or a guardian", () => {
     const { container } = renderWithProviders(<QuotePage />);
 
     expect(await screen.findByText("Anna Ferri")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: /Incassi chiari/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Pagamenti" })).toBeInTheDocument();
     expect(screen.getByText(/Le quote dei tuoi figli/)).toBeInTheDocument();
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Squadra")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Cerca un tesserato")).not.toBeInTheDocument();
     expect(screen.queryByText("Incassato")).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Piani" })).not.toBeInTheDocument();
-    expect(api.calls.map((call) => call.path)).toEqual(["/fees"]);
+    expect(new Set(api.calls.map((call) => call.path))).toEqual(new Set(["/fees"]));
+    const due = await screen.findByRole("region", { name: "Da pagare" });
+    expect(due).toHaveTextContent(/€\s60/);
+    expect(due).toHaveTextContent("1 quota");
 
-    await userEvent.click(screen.getByRole("button", { name: /^Chiara Neri/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Chiara Neri.*€\s60/ }));
     const dialog = await screen.findByRole("dialog", { name: "Chiara Neri" });
     expect(within(dialog).queryByRole("button", { name: "Registra pagamento" })).not.toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
@@ -250,11 +253,20 @@ describe("QuotePage for an athlete or a guardian", () => {
   });
 
   it("shows an error with a retry button, then the list", async () => {
-    let attempts = 0;
-    stubApi({ "GET /fees": () => (++attempts === 1 ? problem(500, "internal") : json(200, page([PAID_FEE]))) });
+    // The list and the total ask separately: the list is the one with the page size of the screen
+    let listAttempts = 0;
+    stubApi({
+      "GET /fees": (call) => (call.query.get("limit") === "25" && ++listAttempts === 1 ? problem(500, "internal") : json(200, page([PAID_FEE]))),
+    });
     renderWithProviders(<QuotePage />);
     await userEvent.click(await screen.findByRole("button", { name: "Riprova" }));
     expect(await screen.findByText("Anna Ferri")).toBeInTheDocument();
+  });
+
+  it("says that nothing is left to pay when every fee is settled", async () => {
+    stubApi({ "GET /fees": () => json(200, page([PAID_FEE])) });
+    renderWithProviders(<QuotePage />);
+    expect(await screen.findByRole("region", { name: "Da pagare" })).toHaveTextContent("Sei in pari: nessuna quota in sospeso.");
   });
 
   it("says what to expect when there are no fees", async () => {

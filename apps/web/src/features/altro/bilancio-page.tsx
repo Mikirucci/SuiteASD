@@ -121,9 +121,7 @@ export function BilancioPage() {
 
   return (
     <PageShell
-      label="Bilancio"
-      title="Cosa succede ai soldi."
-      highlight="ai soldi."
+      title="Bilancio"
       description="Quanto è entrato, quanto è uscito e cosa resta nel periodo che scegli. Entrate e uscite si scrivono nelle loro sezioni: qui si leggono."
     >
       <div className="flex flex-col gap-8">

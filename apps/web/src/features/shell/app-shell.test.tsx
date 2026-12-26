@@ -316,7 +316,7 @@ describe("AppShell", () => {
   });
 
   describe("unread notifications badge", () => {
-    it("shows the count on Notifiche inside its open group, not on the title, and on the menu button of the phone", async () => {
+    it("shows the count on Notifiche inside its open group, not on the title, and on the bell of the phone", async () => {
       stubUnreadCount(3);
       mocks.pathname.current = "/notifiche";
       renderShell();
@@ -325,7 +325,7 @@ describe("AppShell", () => {
       expect(link).toHaveTextContent("3");
       expect(link).toHaveAttribute("aria-current", "page");
       expect(within(sidebar()).getByRole("button", { name: "Comunicazione" })).toHaveAttribute("aria-expanded", "true");
-      expect(within(bottomBar()).getByRole("button", { name: "Menu 3 da leggere" })).toBeInTheDocument();
+      expect(within(screen.getByRole("banner")).getByRole("link", { name: "Notifiche 3 da leggere" })).toHaveTextContent("3");
     });
 
     it("shows the count on the title of Comunicazione while the group is closed, and moves it onto the item when it opens", async () => {
@@ -343,11 +343,12 @@ describe("AppShell", () => {
       expect(within(nav).getByRole("link", { name: "Notifiche 3 da leggere" })).toBeInTheDocument();
     });
 
-    it("tells the user on the menu button, then on the title and on the item inside the menu", async () => {
+    it("tells the user on the bell of the top bar, then on the title and on the item inside the menu", async () => {
       stubUnreadCount(3);
       renderShell();
 
-      await userEvent.click(await within(bottomBar()).findByRole("button", { name: "Menu 3 da leggere" }));
+      expect(await within(screen.getByRole("banner")).findByRole("link", { name: "Notifiche 3 da leggere" })).toHaveAttribute("href", "/notifiche");
+      await userEvent.click(within(bottomBar()).getByRole("button", { name: "Menu" }));
       const drawer = screen.getByRole("dialog", { name: "Menu" });
       await userEvent.click(within(drawer).getByRole("button", { name: "Comunicazione 3 da leggere" }));
       expect(within(drawer).getByRole("link", { name: "Notifiche 3 da leggere" })).toBeInTheDocument();

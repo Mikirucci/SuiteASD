@@ -49,7 +49,7 @@ describe("AutomazioniPage", () => {
   it("shows the share of active automations and the checklist with state and automatic tag", async () => {
     installFakeApi(ROUTES);
     const { container } = renderWithQuery(<AutomazioniPage />);
-    expect(screen.getByRole("heading", { level: 1, name: "Tu pensi alla squadra. Al resto, l'app." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Automazioni" })).toBeInTheDocument();
     expect(screen.getByRole("status", { name: "Caricamento delle attività" })).toBeInTheDocument();
 
     expect(await screen.findByText("9 su 10 attive · 90%")).toBeInTheDocument();

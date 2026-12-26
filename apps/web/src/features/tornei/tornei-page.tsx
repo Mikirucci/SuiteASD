@@ -48,9 +48,7 @@ export function TorneiPage() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        label="Tornei"
-        title="Ogni girone ha la sua classifica."
-        highlight="la sua classifica."
+        title="Tornei"
         description="Gironi, partite e risultati del torneo: le classifiche si ricalcolano a ogni risultato inserito."
       />
 

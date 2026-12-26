@@ -244,11 +244,11 @@ test.describe("società nuova, dalla registrazione alle convocazioni, sul backen
     const menu = menuOf(page);
     await expect(menu.getByRole("link", { name: /^Notifiche\s+1\s+da leggere$/ })).toBeVisible();
 
-    const later = page.getByRole("region", { name: "Dopo questa settimana" });
-    await later.getByRole("button", { name: MATCH }).click();
+    // In the panel of the next appointment or in the list below, depending on what else is planned
+    await page.getByRole("button", { name: MATCH }).first().click();
     const answer = page.getByRole("dialog", { name: MATCH });
-    await answer.getByRole("button", { name: `Confermo la presenza di ${SARA.fullName}` }).click();
-    await expect(page.getByText("Presenza confermata", { exact: true })).toBeVisible();
+    await answer.getByRole("button", { name: `Ci sono: ${SARA.fullName}`, exact: true }).click();
+    await expect(page.getByText("Presenza confermata", { exact: true }).first()).toBeVisible();
     await page.keyboard.press("Escape");
 
     await menu.getByRole("link", { name: /^Notifiche/ }).click();

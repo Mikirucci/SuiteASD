@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Award, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Alert, Button, Card, Chip, ConfirmDialog, Dialog, DialogClose, DialogContent, EmptyState, Input, useToast } from "@/components/ui";
+import { Alert, Button, Chip, ConfirmDialog, Dialog, DialogClose, DialogContent, EmptyState, Input, SettingsSection, useToast } from "@/components/ui";
 import { applyServerErrors } from "@/features/tesserati/server-errors";
 import { describeError } from "@/lib/api";
 import { formatDay } from "@/lib/format";
@@ -109,27 +109,24 @@ export function QualificationsSection() {
   }
 
   return (
-    <Card as="section" aria-labelledby="qualifications-title" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 id="qualifications-title" className="text-lg font-semibold tracking-title text-fg">
-            Qualifiche e abilitazioni
-          </h2>
-          <p className="text-sm text-fg-muted">Le vedono solo tu, la segreteria e l&apos;amministrazione.</p>
-        </div>
+    <SettingsSection
+      title="Qualifiche e abilitazioni"
+      description="Le vedono solo tu, la segreteria e l'amministrazione."
+      action={
         <Button variant="secondary" size="sm" leftIcon={<Plus />} disabled={full} onClick={() => setEditing("new")}>
           Aggiungi
         </Button>
-      </div>
+      }
+    >
       {profile.data && items.length === 0 ? (
-        <EmptyState icon={Award} title="Nessuna qualifica" description="Aggiungi un titolo o un corso, con la scadenza: ti serve per tenerli sotto controllo." />
+        <EmptyState className="shadow-none" icon={Award} title="Nessuna qualifica" description="Aggiungi un titolo o un corso, con la scadenza: ti serve per tenerli sotto controllo." />
       ) : null}
       {items.length > 0 ? (
         <ul aria-label="Qualifiche" className="flex flex-col divide-y divide-line">
           {items.map((item) => {
             const expired = item.expiresOn !== undefined && item.expiresOn < today;
             return (
-              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-fg">
                     {item.title}
@@ -167,6 +164,6 @@ export function QualificationsSection() {
           onConfirm={() => void confirmDelete()}
         />
       ) : null}
-    </Card>
+    </SettingsSection>
   );
 }

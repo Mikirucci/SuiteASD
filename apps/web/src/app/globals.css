@@ -2,9 +2,9 @@
 
 /*
  * DESIGN TOKENS - the single source of truth for the SuiteASD look.
- * Palette from the promo video (electric blue + mint); layout language borrowed from Apple's HIG: system-like type,
- * lots of white space, light surfaces with hairline edges and soft shadows, wide radii, translucent bars, inset
- * grouped lists. Components must use the semantic tokens below (bg-surface, text-fg, shadow-soft, ...) and never raw
+ * Palette from the promo video (electric blue + mint). The look is quiet on purpose: flat surfaces told apart by a
+ * hairline, near-neutral greys, one font, and colour kept for what matters (blue = you can act, mint = done, orange and
+ * red = needs you). Shadows belong only to what floats above the page. Components must use the semantic tokens below (bg-surface, text-fg, shadow-soft, ...) and never raw
  * hex values. The dark theme re-maps the same names at the bottom of this file.
  */
 
@@ -16,7 +16,7 @@
   --shadow-*: initial;
   --font-*: initial;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
 
   /* Primitive palette: brand (electric blue) */
   --color-brand-50: #eef2ff;
@@ -30,7 +30,7 @@
   --color-brand-800: #1f2f96;
   --color-brand-900: #1b2a75;
 
-  /* Primitive palette: mint (success, highlight underline) */
+  /* Primitive palette: mint (success) */
   --color-mint-50: #ecfdf5;
   --color-mint-100: #d1fae5;
   --color-mint-200: #a7f3d0;
@@ -42,19 +42,19 @@
   --color-mint-800: #065f46;
   --color-mint-900: #064e3b;
 
-  /* Primitive palette: ink (night blue neutrals) */
-  --color-ink-50: #f5f6fa;
-  --color-ink-100: #eef2f8;
-  --color-ink-200: #e1e7f0;
-  --color-ink-300: #cbd5e1;
-  --color-ink-400: #94a3b8;
-  --color-ink-450: #7a899f;
-  --color-ink-500: #5b6a80;
-  --color-ink-600: #475569;
-  --color-ink-700: #334155;
-  --color-ink-800: #1e293b;
-  --color-ink-900: #111827;
-  --color-ink-950: #0b1020;
+  /* Primitive palette: ink (near-neutral greys) */
+  --color-ink-50: #f7f8fa;
+  --color-ink-100: #eff1f5;
+  --color-ink-200: #e4e7ed;
+  --color-ink-300: #cfd4dd;
+  --color-ink-400: #9aa2b1;
+  --color-ink-450: #868f9f;
+  --color-ink-500: #626b7b;
+  --color-ink-600: #505969;
+  --color-ink-700: #373f4d;
+  --color-ink-800: #232a36;
+  --color-ink-900: #11151d;
+  --color-ink-950: #090c13;
 
   /* Primitive palette: orange (warning, expiring documents) */
   --color-orange-50: #fff7ed;
@@ -108,21 +108,19 @@
   --text-2xl: 2rem;
   --text-2xl--line-height: 2.5rem;
 
-  --tracking-title: -0.022em;
-  --tracking-label: 0.04em;
+  --tracking-title: -0.02em;
 
-  /* Radii: controls 12, groups and cards 20, sheets 28, pills full */
-  --radius-sm: 0.5rem;
+  /* Radii: tags 6, controls 12, groups and cards 16, sheets 24 */
+  --radius-sm: 0.375rem;
   --radius-md: 0.75rem;
-  --radius-lg: 1.25rem;
-  --radius-xl: 1.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
   --radius-full: 9999px;
 
-  /* Soft shadows: a hairline edge plus a diffuse drop. --shadow-edge flips in the dark theme. */
-  --shadow-edge: rgb(17 24 39 / 0.05);
-  --shadow-soft: 0 0 0 1px var(--shadow-edge), 0 1px 2px rgb(17 24 39 / 0.04), 0 8px 24px -12px rgb(17 24 39 / 0.1);
-  --shadow-raised: 0 0 0 1px var(--shadow-edge), 0 2px 4px rgb(17 24 39 / 0.05), 0 18px 40px -16px rgb(17 24 39 / 0.22);
-  --shadow-brand: 0 6px 16px -8px rgb(59 91 255 / 0.7);
+  /* shadow-soft is only a hairline edge; the others lift what floats. --shadow-edge flips in the dark theme. */
+  --shadow-edge: rgb(17 21 29 / 0.09);
+  --shadow-soft: 0 0 0 1px var(--shadow-edge);
+  --shadow-raised: 0 0 0 1px var(--shadow-edge), 0 1px 2px rgb(17 21 29 / 0.06), 0 12px 28px -12px rgb(17 21 29 / 0.18);
   --shadow-overlay: 0 0 0 1px var(--shadow-edge), 0 28px 80px -24px rgb(0 0 0 / 0.45);
 
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
@@ -298,7 +296,7 @@
   --color-canvas: var(--color-ink-50);
   --color-surface: var(--color-paper);
   /* Translucent bars (sidebar, top and bottom navigation) */
-  --color-glass: rgb(255 255 255 / 0.74);
+  --color-glass: rgb(255 255 255 / 0.86);
   --color-surface-muted: var(--color-ink-100);
   --color-fg: var(--color-ink-900);
   --color-fg-muted: var(--color-ink-600);
@@ -325,6 +323,8 @@
   --color-danger-soft: var(--color-red-50);
   --color-danger-line: var(--color-red-200);
   --color-focus: var(--color-brand-600);
+  /* Solid blue of the panels with the court lines: the same in both themes, white text on it is AA */
+  --color-court: #2f4be8;
 }
 
 /* Frosted bar: translucent surface that blurs what scrolls under it (falls back to an opaque surface) */
@@ -373,8 +373,7 @@
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.5rem;
-    font-feature-settings: "cv11", "ss03";
-    letter-spacing: -0.011em;
+    letter-spacing: -0.003em;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -399,18 +398,18 @@
  */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-paper: #161a24;
-    --color-glass: rgb(22 26 36 / 0.72);
-    --shadow-edge: rgb(255 255 255 / 0.07);
+    --color-paper: #15181f;
+    --color-glass: rgb(21 24 31 / 0.86);
+    --shadow-edge: rgb(255 255 255 / 0.1);
 
-    --color-ink-50: #0b0d13;
-    --color-ink-100: #202534;
-    --color-ink-200: #2b3144;
-    --color-ink-300: #3c445b;
-    --color-ink-400: #6b7690;
-    --color-ink-450: #7f8ba3;
-    --color-ink-500: #98a3b9;
-    --color-ink-600: #b3bccd;
+    --color-ink-50: #0c0e13;
+    --color-ink-100: #20242d;
+    --color-ink-200: #2a2f3a;
+    --color-ink-300: #3b4250;
+    --color-ink-400: #6b7485;
+    --color-ink-450: #788193;
+    --color-ink-500: #98a1b2;
+    --color-ink-600: #b0b8c6;
     --color-ink-700: #cbd2df;
     --color-ink-800: #e0e5ee;
     --color-ink-900: #f3f5f9;

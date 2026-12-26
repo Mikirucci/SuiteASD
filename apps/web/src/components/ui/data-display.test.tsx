@@ -196,18 +196,16 @@ describe("Skeleton", () => {
 });
 
 describe("SectionHeading", () => {
-  it("renders the numbered badge, the label and underlines the keyword", () => {
-    render(<SectionHeading index={1} label="Tesserati" title="Tutti i tesserati, in ordine." highlight="in ordine." />);
-    expect(screen.getByText("01")).toBeInTheDocument();
-    expect(screen.getByText("Tesserati")).toBeInTheDocument();
-    const heading = screen.getByRole("heading", { level: 2 });
-    expect(heading).toHaveTextContent("Tutti i tesserati, in ordine.");
-    expect(within(heading).getByText("in ordine.")).toBeInTheDocument();
+  it("renders the title and what it is about", () => {
+    render(<SectionHeading title="Tesserati" description="Atleti, staff e tecnici" />);
+    expect(screen.getByRole("heading", { level: 2, name: "Tesserati" })).toBeInTheDocument();
+    expect(screen.getByText("Atleti, staff e tecnici")).toBeInTheDocument();
   });
 
-  it("falls back to the plain title when the keyword is not in it", () => {
-    render(<SectionHeading label="Quote" title="Quote incassate" highlight="assente" as="h1" />);
-    expect(screen.getByRole("heading", { level: 1, name: "Quote incassate" })).toBeInTheDocument();
+  it("says what a proper name is, outside the heading", () => {
+    render(<SectionHeading label="Squadra" title="Under 16" as="h1" headingId="team" />);
+    expect(screen.getByRole("heading", { level: 1, name: "Under 16" })).toHaveAttribute("id", "team");
+    expect(screen.getByText("Squadra")).toBeInTheDocument();
   });
 });
 
@@ -240,7 +238,7 @@ describe("Card, Alert and Logo", () => {
         <AppIcon />
       </div>,
     );
-    expect(screen.getByText("ASD")).toBeInTheDocument();
+    expect(screen.getByText("SuiteASD")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "SuiteASD" })).toBeInTheDocument();
   });
 

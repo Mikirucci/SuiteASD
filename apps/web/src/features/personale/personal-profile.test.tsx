@@ -56,7 +56,7 @@ describe("PersonalProfile", () => {
   it("shows what the society knows and the contact details in a form", async () => {
     mockApi({ "GET /members/m-sara": () => ({ body: SARA }) });
     const { container } = renderScreen(<PersonalProfile />);
-    expect(screen.getByRole("heading", { level: 1, name: /I tuoi dati, sempre aggiornati/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Profilo" })).toBeInTheDocument();
 
     const data = await screen.findByRole("region", { name: "Dati di Sara Conti" });
     expect(await within(data).findByText("10 marzo 2009")).toBeInTheDocument();
@@ -128,13 +128,15 @@ describe("PersonalProfile", () => {
       "PUT /auth/password": () => ({ body: session }),
     });
     renderScreen(<PersonalProfile />);
+    await userEvent.click(screen.getByRole("button", { name: "Cambia la password" }));
     const form = await screen.findByRole("form", { name: "Cambio password" });
     await userEvent.type(within(form).getByLabelText("Password attuale"), "VecchiaPassword1!");
     await userEvent.type(within(form).getByLabelText("Nuova password"), "NuovaPassword2!");
     await userEvent.type(within(form).getByLabelText("Ripeti la nuova password"), "NuovaPassword2!");
-    await userEvent.click(within(form).getByRole("button", { name: "Cambia la password" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Salva la nuova password" }));
 
     expect(await screen.findByText("Password cambiata")).toBeInTheDocument();
+    expect(screen.queryByRole("form", { name: "Cambio password" })).not.toBeInTheDocument();
     expect(api.calls.find((call) => call.method === "PUT")?.body).toEqual({ currentPassword: "VecchiaPassword1!", newPassword: "NuovaPassword2!" });
     expect(auth.adoptSession).toHaveBeenCalledWith(session);
   });
@@ -145,11 +147,12 @@ describe("PersonalProfile", () => {
       "PUT /auth/password": () => problem(422, "invalid_current_password"),
     });
     renderScreen(<PersonalProfile />);
+    await userEvent.click(screen.getByRole("button", { name: "Cambia la password" }));
     const form = await screen.findByRole("form", { name: "Cambio password" });
     await userEvent.type(within(form).getByLabelText("Password attuale"), "Sbagliata1!");
     await userEvent.type(within(form).getByLabelText("Nuova password"), "corta");
     await userEvent.type(within(form).getByLabelText("Ripeti la nuova password"), "altra");
-    await userEvent.click(within(form).getByRole("button", { name: "Cambia la password" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Salva la nuova password" }));
     expect(await within(form).findByText("La nuova password deve avere almeno 8 caratteri")).toBeInTheDocument();
     expect(within(form).getByText("Le password non coincidono")).toBeInTheDocument();
 
@@ -157,7 +160,7 @@ describe("PersonalProfile", () => {
     await userEvent.clear(within(form).getByLabelText("Ripeti la nuova password"));
     await userEvent.type(within(form).getByLabelText("Nuova password"), "NuovaPassword2!");
     await userEvent.type(within(form).getByLabelText("Ripeti la nuova password"), "NuovaPassword2!");
-    await userEvent.click(within(form).getByRole("button", { name: "Cambia la password" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Salva la nuova password" }));
     expect(await within(form).findByText("La password attuale non è corretta")).toBeInTheDocument();
     expect(auth.adoptSession).not.toHaveBeenCalled();
   });

@@ -44,12 +44,13 @@ describe("convocations of an athlete or a guardian", () => {
     const items = within(section).getAllByRole("listitem");
     expect(items).toHaveLength(2);
     expect(within(items[0]!).getByText("Giulia Rossi")).toBeInTheDocument();
-    expect(within(items[0]!).getByText(/Aquile Volley vs Delfini Volley · 14 nov, 20:30/)).toBeInTheDocument();
+    expect(within(items[0]!).getByText("Aquile Volley vs Delfini Volley")).toBeInTheDocument();
+    expect(within(items[0]!).getByText(/sabato, 20:30/i)).toBeInTheDocument();
     expect(api.calls.find((call) => call.path === "/convocations")?.query.get("upcoming")).toBe("true");
     expect(api.calls.find((call) => call.path === "/convocations")?.query.get("status")).toBe("PENDING");
     await expectNoA11yViolations(container);
 
-    await userEvent.click(within(section).getByRole("button", { name: "Confermo la presenza di Giulia Rossi" }));
+    await userEvent.click(within(section).getByRole("button", { name: "Ci sono: Giulia Rossi" }));
     expect(await screen.findByText("Presenza confermata")).toBeInTheDocument();
     expect(api.calls.find((call) => call.method === "PUT")?.body).toEqual({ status: "CONFIRMED" });
     await waitFor(() => expect(within(section).getAllByRole("listitem")).toHaveLength(1));
@@ -68,10 +69,19 @@ describe("convocations of an athlete or a guardian", () => {
 
     const section = await screen.findByRole("region", { name: "Da confermare" });
     expect(await within(section).findByText("12 convocazioni aspettano la tua risposta.")).toBeInTheDocument();
-    expect(within(section).getAllByRole("listitem")).toHaveLength(5);
-    expect(within(section).getByText(/Allenamento 1 ·/)).toBeInTheDocument();
-    expect(within(section).queryByText(/Allenamento 6 ·/)).not.toBeInTheDocument();
-    expect(within(section).getByText("Le altre 7 sono nel calendario: rispondi quando si avvicinano.")).toBeInTheDocument();
+    expect(within(section).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(section).getByText("Allenamento 1")).toBeInTheDocument();
+    expect(within(section).queryByText("Allenamento 4")).not.toBeInTheDocument();
+    expect(within(section).getByText("Le altre 9 sono nel calendario: rispondi quando si avvicinano.")).toBeInTheDocument();
+  });
+
+  it("says it in the singular when only one more convocation is in the calendar", async () => {
+    const four = Array.from({ length: 4 }, (_, index) =>
+      makeConvocation(GIULIA, "PENDING", { id: `cv-${index}`, event: { ...GIULIA_PENDING.event, id: `ev-${index}` } }),
+    );
+    stubApi(calendarRoutes({ "GET /convocations": () => json(200, page(four)) }));
+    renderWithProviders(<CalendarioPage />);
+    expect(await screen.findByText("Un'altra è nel calendario: rispondi quando si avvicina.")).toBeInTheDocument();
   });
 
   it("declines with an optional reason", async () => {
@@ -85,7 +95,7 @@ describe("convocations of an athlete or a guardian", () => {
     renderWithProviders(<CalendarioPage />);
     const section = await screen.findByRole("region", { name: "Da confermare" });
     await userEvent.click(await within(section).findByRole("button", { name: /Non ci sono: Giulia Rossi/ }));
-    expect(within(section).queryByRole("button", { name: /Confermo la presenza/ })).not.toBeInTheDocument();
+    expect(within(section).queryByRole("button", { name: /^Ci sono/ })).not.toBeInTheDocument();
     await userEvent.selectOptions(within(section).getByLabelText("Motivo (facoltativo)"), "Scuola o lavoro");
     await userEvent.click(within(section).getByRole("button", { name: "Conferma che non ci sono" }));
 
@@ -104,7 +114,7 @@ describe("convocations of an athlete or a guardian", () => {
     const section = await screen.findByRole("region", { name: "Da confermare" });
     await userEvent.click(await within(section).findByRole("button", { name: /Non ci sono: Giulia Rossi/ }));
     await userEvent.click(within(section).getByRole("button", { name: "Indietro" }));
-    expect(within(section).getByRole("button", { name: "Confermo la presenza di Giulia Rossi" })).toBeInTheDocument();
+    expect(within(section).getByRole("button", { name: "Ci sono: Giulia Rossi" })).toBeInTheDocument();
     await userEvent.click(within(section).getByRole("button", { name: /Non ci sono: Giulia Rossi/ }));
     await userEvent.click(within(section).getByRole("button", { name: "Conferma che non ci sono" }));
     await screen.findByText("Risposta registrata");
@@ -120,7 +130,7 @@ describe("convocations of an athlete or a guardian", () => {
     );
     renderWithProviders(<CalendarioPage />);
     const section = await screen.findByRole("region", { name: "Da confermare" });
-    await userEvent.click(await within(section).findByRole("button", { name: "Confermo la presenza di Giulia Rossi" }));
+    await userEvent.click(await within(section).findByRole("button", { name: "Ci sono: Giulia Rossi" }));
     expect(await within(section).findByText("L'evento è già iniziato.")).toBeInTheDocument();
   });
 
@@ -146,7 +156,7 @@ describe("convocations of an athlete or a guardian", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Aquile Volley vs Delfini Volley" }));
     const dialog = await screen.findByRole("dialog", { name: "Aquile Volley vs Delfini Volley" });
 
-    expect(await within(dialog).findByRole("button", { name: "Confermo la presenza di Giulia Rossi" })).toBeInTheDocument();
+    expect(await within(dialog).findByRole("button", { name: "Ci sono: Giulia Rossi" })).toBeInTheDocument();
     expect(within(dialog).getByText("5/12 confermate")).toBeInTheDocument();
     expect(within(dialog).queryByRole("list", { name: "Convocati" })).not.toBeInTheDocument();
     expect(within(dialog).queryByRole("button", { name: "Convoca atleti" })).not.toBeInTheDocument();

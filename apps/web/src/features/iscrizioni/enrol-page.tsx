@@ -1,13 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, CalendarCheck, FileCheck2, UserCheck, Users, Wallet, type LucideIcon } from "lucide-react";
+import { CalendarCheck, FileCheck2, UserCheck, Users, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useForm, useWatch, type Path } from "react-hook-form";
 import { z } from "zod";
-import { Alert, Button, Checkbox, EmptyState, ErrorState, Highlight, Input, Select, Skeleton } from "@/components/ui";
+import { Alert, Button, Checkbox, EmptyState, ErrorState, Input, Select, Skeleton } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
 import { StepHeading, Stepper, useFormSteps } from "@/features/auth/form-steps";
 import { PasswordInput } from "@/features/auth/password-input";
@@ -156,12 +156,12 @@ function EnrolIntro({ info, compact }: { info: JoinInfo; compact: boolean }) {
   return (
     <>
       <header className="flex flex-col gap-3">
-        <h1 className="text-xl font-semibold leading-tight tracking-title text-fg sm:text-2xl">
-          Ti stai iscrivendo a <Highlight>{info.society.name}</Highlight>
+        <h1 className="text-2xl font-semibold tracking-title text-fg">
+          Ti stai iscrivendo a {info.society.name}
         </h1>
         {team ? (
           <p className="flex items-center gap-2 text-base font-medium text-fg">
-            <Users aria-hidden="true" className="size-5 shrink-0 text-primary-fg" />
+            <Users aria-hidden="true" className="size-5 shrink-0 text-fg-subtle" />
             Entri nella squadra {teamLabel(team)}
           </p>
         ) : null}
@@ -174,7 +174,7 @@ function EnrolIntro({ info, compact }: { info: JoinInfo; compact: boolean }) {
         <ul aria-label="La tua area personale" className="mt-3 flex flex-col gap-3">
           {GAINS.map(({ icon: Icon, title, text }) => (
             <li key={title} className="flex items-start gap-3 text-sm text-fg-muted">
-              <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary-fg" />
+              <Icon aria-hidden="true" className="size-5 shrink-0 text-fg-subtle" />
               <span>
                 <span className="font-medium text-fg">{title}</span>: {text}
               </span>
@@ -297,12 +297,12 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
   };
 
   const back = (
-    <Button variant="ghost" size="lg" leftIcon={<ArrowLeft />} onClick={() => goTo(step - 1)}>
+    <Button variant="ghost" size="lg" onClick={() => goTo(step - 1)}>
       Indietro
     </Button>
   );
   const forward = (
-    <Button type="submit" size="lg" rightIcon={<ArrowRight />}>
+    <Button type="submit" size="lg">
       Continua
     </Button>
   );
@@ -319,7 +319,7 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
             <StepHeading id={CHOICE_HEADING_ID} headingRef={headingRef} title="Chi si iscrive?" />
             <KindChoiceGroup labelledBy={CHOICE_HEADING_ID} registration={register("kind")} />
             <p className="text-sm text-fg-muted">Chi ha meno di 18 anni lo iscrive un genitore o un tutore.</p>
-            <Button type="submit" size="lg" fullWidth rightIcon={<ArrowRight />}>
+            <Button type="submit" size="lg" fullWidth>
               Continua
             </Button>
           </>

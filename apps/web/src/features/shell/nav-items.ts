@@ -60,7 +60,7 @@ export type NavEntry = NavItem | NavGroup;
 /** The two areas of the app: the administration and the personal area of athletes and guardians. */
 export interface ShellNavigation {
   entries: readonly NavEntry[];
-  /** Items pinned to the bottom bar on small screens (the menu button takes the last cell). */
+  /** Items pinned to the bottom bar on small screens (the menu button takes the last cell; notifications and profile are in the top bar). */
   bottomBar: readonly NavItem[];
   /** Where the logo leads. */
   homeHref: string;
@@ -161,16 +161,16 @@ export const PERSONAL_HOME_HREF = "/area-personale";
 /** Sections of the personal area, in sidebar order. */
 export const PERSONAL_NAV_ITEMS: readonly NavItem[] = [
   { id: "casa", label: "Home", href: PERSONAL_HOME_HREF, icon: House, exact: true },
+  { id: "calendario", label: "Calendario", href: `${PERSONAL_HOME_HREF}/calendario`, icon: CalendarDays },
   { id: "documenti", label: "Documenti", href: `${PERSONAL_HOME_HREF}/documenti`, icon: FileText },
   { id: "pagamenti", label: "Pagamenti", href: `${PERSONAL_HOME_HREF}/pagamenti`, icon: Wallet },
-  { id: "convenzioni", label: "Convenzioni", href: `${PERSONAL_HOME_HREF}/convenzioni`, icon: BadgePercent },
-  { id: "calendario", label: "Calendario", href: `${PERSONAL_HOME_HREF}/calendario`, icon: CalendarDays },
   { id: "classifica", label: "Classifica", href: `${PERSONAL_HOME_HREF}/classifica`, icon: Trophy },
+  { id: "convenzioni", label: "Convenzioni", href: `${PERSONAL_HOME_HREF}/convenzioni`, icon: BadgePercent },
   { id: "notifiche", label: "Notifiche", href: `${PERSONAL_HOME_HREF}/notifiche`, icon: Bell },
   { id: "profilo", label: "Profilo", href: `${PERSONAL_HOME_HREF}/profilo`, icon: UserRound },
 ];
 
-const PERSONAL_BOTTOM_BAR_IDS: readonly string[] = ["casa", "documenti", "calendario", "notifiche"];
+const PERSONAL_BOTTOM_BAR_IDS: readonly string[] = ["casa", "calendario", "documenti", "pagamenti"];
 
 export const PERSONAL_NAVIGATION: ShellNavigation = {
   entries: PERSONAL_NAV_ITEMS,

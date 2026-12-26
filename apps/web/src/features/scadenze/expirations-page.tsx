@@ -145,10 +145,7 @@ export function ExpirationsPage() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        index={2}
-        label="Certificati e scadenze"
-        title="Scadenze sotto controllo. In automatico."
-        highlight="In automatico."
+        title="Scadenze e documenti"
         description={
           canReadAll
             ? "Un documento per volta: apri una card per vedere chi è in regola, chi sta per scadere e chi è in ritardo."

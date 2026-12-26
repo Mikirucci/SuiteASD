@@ -18,10 +18,7 @@ export function FormsSection() {
   return (
     <ShowcaseSection
       id="moduli"
-      index={3}
-      label="Campi"
-      title="Moduli chiari, con errori leggibili."
-      highlight="errori leggibili."
+      title="Campi"
       description="Etichetta sempre visibile sopra il campo, aiuto e messaggio d'errore collegati con aria-describedby."
     >
       <div className="grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2">

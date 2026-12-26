@@ -35,7 +35,7 @@ const SCALES: ReadonlyArray<{ title: string; swatches: readonly Swatch[] }> = [
     ],
   },
   {
-    title: "Ink (neutri blu notte)",
+    title: "Ink (neutri)",
     swatches: [
       { name: "50", className: "bg-ink-50" },
       { name: "100", className: "bg-ink-100" },
@@ -78,9 +78,9 @@ const SCALES: ReadonlyArray<{ title: string; swatches: readonly Swatch[] }> = [
 ];
 
 const TYPE_SCALE = [
-  { token: "text-2xl", size: "32 / 40", className: "text-2xl font-semibold tracking-title", sample: "Tutti i tesserati, in ordine." },
-  { token: "text-xl", size: "24 / 32", className: "text-xl font-semibold tracking-title", sample: "Scadenze sotto controllo." },
-  { token: "text-lg", size: "20 / 28", className: "text-lg font-semibold tracking-title", sample: "Quote incassate, senza rincorrere." },
+  { token: "text-2xl", size: "32 / 40", className: "text-2xl font-semibold tracking-title", sample: "Tesserati" },
+  { token: "text-xl", size: "24 / 32", className: "text-xl font-semibold tracking-title", sample: "Questa settimana" },
+  { token: "text-lg", size: "20 / 28", className: "text-lg font-semibold tracking-title", sample: "I tuoi documenti" },
   { token: "text-base", size: "16 / 24", className: "text-base", sample: "Promemoria, pagamenti e ricevute gestiti dall'app." },
   { token: "text-sm", size: "14 / 20", className: "text-sm", sample: "Quota novembre, 60 euro, pagata il 3 novembre." },
   { token: "text-xs", size: "12 / 16", className: "text-xs font-medium", sample: "Aggiornato in automatico" },
@@ -96,7 +96,7 @@ const SPACING = [
 ] as const;
 
 const RADII = [
-  { token: "rounded-sm", px: "8", use: "Tag, check" },
+  { token: "rounded-sm", px: "6", use: "Tag, check" },
   { token: "rounded-md", px: "12", use: "Pulsanti, campi" },
   { token: "rounded-lg", px: "16", use: "Card" },
   { token: "rounded-xl", px: "24", use: "Dialog, pannelli" },
@@ -106,7 +106,6 @@ const RADII = [
 const SHADOWS = [
   { token: "shadow-soft", use: "Card e righe" },
   { token: "shadow-raised", use: "Hover, popover" },
-  { token: "shadow-brand", use: "Pulsante primario" },
   { token: "shadow-overlay", use: "Dialog e drawer" },
 ] as const;
 
@@ -114,10 +113,7 @@ export function FoundationsSection() {
   return (
     <ShowcaseSection
       id="fondamenta"
-      index={1}
-      label="Fondamenta"
-      title="Colori, testo e spazio, in un solo posto."
-      highlight="in un solo posto."
+      title="Fondamenta"
       description="Tutti i valori vivono come token in globals.css. I componenti usano solo i nomi semantici."
     >
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
@@ -135,7 +131,7 @@ export function FoundationsSection() {
         ))}
       </div>
 
-      <Specimen caption="Scala tipografica 12 / 14 / 16 / 20 / 24 / 32 (Plus Jakarta Sans)">
+      <Specimen caption="Scala tipografica 12 / 14 / 16 / 20 / 24 / 32 (Hanken Grotesk)">
         <Card className="flex flex-col gap-4">
           {TYPE_SCALE.map((row) => (
             <div key={row.token} className="grid items-baseline gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
@@ -175,8 +171,8 @@ export function FoundationsSection() {
         </Specimen>
       </div>
 
-      <Specimen caption="Ombre morbide, tinte di blu (mai nero puro)">
-        <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <Specimen caption="Bordo sottile e ombre di ciò che sta sopra la pagina">
+        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {SHADOWS.map((shadow) => (
             <li key={shadow.token} className={cn("rounded-lg bg-surface p-4", shadow.token)}>
               <p className="text-sm font-semibold">{shadow.token}</p>
@@ -193,7 +189,7 @@ export function FoundationsSection() {
           <AppIcon size={40} />
           <AppIcon size={24} />
           <p className="text-sm font-medium text-fg">
-            Ordine. Efficienza. <span className="text-primary-fg">Una sola app.</span>
+            Ordine. Efficienza. Una sola app.
           </p>
         </Card>
       </Specimen>
