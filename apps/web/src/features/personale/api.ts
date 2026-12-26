@@ -78,6 +78,10 @@ export interface AddChildBody {
   birthDate: string;
   gender?: "FEMALE" | "MALE";
   relation: "PADRE" | "MADRE" | "TUTORE" | "ALTRO";
+  /** The version of the society's privacy notice the parent has read. */
+  privacyVersion: string;
+  /** The declaration of parental responsibility: the server records it together with the child. */
+  guardianDeclaration: true;
 }
 
 export function useAddChild() {
