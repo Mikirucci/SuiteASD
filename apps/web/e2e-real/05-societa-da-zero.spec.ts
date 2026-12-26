@@ -23,6 +23,7 @@ const rita: Person = { firstName: "Rita", lastName: "Bianchi", email: `rita.${st
 const davide: Person = { firstName: "Davide", lastName: "Neri", email: `davide.${stamp}@example.it` };
 const elena: Person = { firstName: "Elena", lastName: "Verdi", email: `elena.${stamp}@example.it` };
 const SARA = { firstName: "Sara", lastName: "Verdi", fullName: "Sara Verdi", birthDate: "2014-05-20" };
+const LUCA = { firstName: "Luca", lastName: "Verdi", fullName: "Luca Verdi", birthDate: "2016-02-29" };
 
 const links = { invitation: "", enrolment: "" };
 
@@ -297,5 +298,32 @@ test.describe("società nuova, dalla registrazione alle convocazioni, sul backen
     await menu.getByRole("link", { name: "Bilancio" }).click();
     await expect(page).toHaveURL(/\/altro\/bilancio$/);
     await expect(page.getByRole("button", { name: "Report per il commercialista" })).toBeVisible();
+  });
+
+  test("Elena aggiunge un secondo figlio: senza la dichiarazione non si va avanti", async ({ page }) => {
+    await signIn(page, elena, "/area-personale/profilo");
+    await page.getByRole("button", { name: "Aggiungi un figlio" }).click();
+    const dialog = page.getByRole("dialog", { name: "Aggiungi un figlio" });
+    await dialog.getByRole("textbox", { name: "Nome", exact: true }).fill(LUCA.firstName);
+    await dialog.getByRole("textbox", { name: "Cognome", exact: true }).fill(LUCA.lastName);
+    await dialog.getByLabel("Data di nascita").fill(LUCA.birthDate);
+    await dialog.getByRole("button", { name: "Aggiungi", exact: true }).click();
+    await expect(dialog.getByText("Per iscrivere un minore serve la tua dichiarazione")).toBeVisible();
+
+    await dialog.getByRole("checkbox", { name: new RegExp(`responsabilità genitoriale.*${LUCA.fullName}`) }).check();
+    await dialog.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
+    await dialog.getByRole("button", { name: "Aggiungi", exact: true }).click();
+    await expect(page.getByText("Figlio aggiunto")).toBeVisible();
+    await expect(dialog).toBeHidden();
+  });
+
+  test("Rita trova nel registro una dichiarazione per ogni figlio e una sola presa visione", async ({ page }) => {
+    await signIn(page, rita, "/societa");
+    const ofElena = page
+      .getByRole("list", { name: "Accettazioni" })
+      .getByRole("listitem")
+      .filter({ hasText: `${elena.firstName} ${elena.lastName}` });
+    await expect(ofElena.filter({ hasText: "Dichiarazione del genitore" })).toHaveCount(2);
+    await expect(ofElena.filter({ hasText: "Presa visione" })).toHaveCount(1);
   });
 });

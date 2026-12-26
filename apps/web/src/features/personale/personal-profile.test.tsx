@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MeResponse } from "@/lib/api";
 import { expectNoA11yViolations } from "@/test/a11y";
+import { TEXTS_UNAVAILABLE_MESSAGE } from "../legal/api";
+import { LEGAL_PAGES } from "../legal/test-support";
 import { ANNA_FERRI, SARA_CONTI, detailOf, member, mockApi, problem, renderScreen } from "../tesserati/test-support";
 import { PersonalProfile } from "./personal-profile";
 import { athleteMe, guardianMe } from "./test-support";
@@ -181,6 +183,7 @@ describe("PersonalProfile", () => {
     });
 
     const childRoutes = {
+      "GET /legal/pages": () => ({ body: LEGAL_PAGES }),
       "GET /members/m-anna": () => ({ body: detailOf(member({ id: "m-anna", firstName: "Anna", lastName: "Conti" })) }),
       "GET /members/m-marta": () => ({ body: detailOf(ANNA_FERRI, { id: "m-marta", firstName: "Marta", lastName: "Conti" }) }),
     };
@@ -202,6 +205,16 @@ describe("PersonalProfile", () => {
       expect(api.calls.find((call) => call.method === "PATCH")?.path).toBe("/members/m-marta/contact");
     });
 
+    const fillChild = async (dialog: HTMLElement) => {
+      await userEvent.type(within(dialog).getByLabelText(/^Nome/, { selector: "input" }), "Luca");
+      await userEvent.type(within(dialog).getByLabelText(/^Cognome/), "Conti");
+      await userEvent.type(within(dialog).getByLabelText(/Data di nascita/), "2016-02-29");
+    };
+    const confirmConsent = async (dialog: HTMLElement) => {
+      await userEvent.click(within(dialog).getByRole("checkbox", { name: /responsabilità genitoriale \(o la tutela\) su Luca Conti/ }));
+      await userEvent.click(await within(dialog).findByRole("checkbox", { name: /informativa privacy.*\(versione 1\.2\)/ }));
+    };
+
     it("adds a child and reloads the user so the child appears everywhere", async () => {
       const api = mockApi({
         ...childRoutes,
@@ -210,11 +223,10 @@ describe("PersonalProfile", () => {
       renderScreen(<PersonalProfile />);
       await userEvent.click(await screen.findByRole("button", { name: "Aggiungi un figlio" }));
       const dialog = await screen.findByRole("dialog", { name: "Aggiungi un figlio" });
-      await userEvent.type(within(dialog).getByLabelText(/Nome/, { selector: "input" }), "Luca");
-      await userEvent.type(within(dialog).getByLabelText(/Cognome/), "Conti");
-      await userEvent.type(within(dialog).getByLabelText(/Data di nascita/), "2016-02-29");
+      await fillChild(dialog);
       await userEvent.selectOptions(within(dialog).getByLabelText("Genere"), "MALE");
       await userEvent.selectOptions(within(dialog).getByLabelText("Tu sei"), "MADRE");
+      await confirmConsent(dialog);
       await userEvent.click(within(dialog).getByRole("button", { name: "Aggiungi" }));
 
       expect(await screen.findByText("Figlio aggiunto")).toBeInTheDocument();
@@ -224,6 +236,8 @@ describe("PersonalProfile", () => {
         birthDate: "2016-02-29",
         relation: "MADRE",
         gender: "MALE",
+        privacyVersion: "1.2",
+        guardianDeclaration: true,
       });
       expect(auth.refresh).toHaveBeenCalledTimes(1);
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -240,12 +254,47 @@ describe("PersonalProfile", () => {
       expect(within(dialog).getByText("Inserisci la data di nascita")).toBeInTheDocument();
       expect(api.calls.some((call) => call.method === "POST")).toBe(false);
 
-      await userEvent.type(within(dialog).getByLabelText(/Nome/, { selector: "input" }), "Luca");
-      await userEvent.type(within(dialog).getByLabelText(/Cognome/), "Conti");
-      await userEvent.type(within(dialog).getByLabelText(/Data di nascita/), "2016-02-29");
+      await fillChild(dialog);
+      await userEvent.click(within(dialog).getByRole("button", { name: "Aggiungi" }));
+      expect(await within(dialog).findByText("Per iscrivere un minore serve la tua dichiarazione")).toBeInTheDocument();
+      expect(within(dialog).getByText("Conferma di aver letto l'informativa privacy")).toBeInTheDocument();
+      expect(api.calls.some((call) => call.method === "POST")).toBe(false);
+
+      await confirmConsent(dialog);
       await userEvent.click(within(dialog).getByRole("button", { name: "Aggiungi" }));
       expect(await within(dialog).findByText("Questo atleta è già registrato.")).toBeInTheDocument();
       expect(auth.refresh).not.toHaveBeenCalled();
+    });
+
+    it("asks to read the notice again when a new version came out meanwhile", async () => {
+      const api = mockApi({ ...childRoutes, "POST /me/children": () => problem(409, "legal_version_outdated") });
+      renderScreen(<PersonalProfile />);
+      await userEvent.click(await screen.findByRole("button", { name: "Aggiungi un figlio" }));
+      const dialog = await screen.findByRole("dialog");
+      await fillChild(dialog);
+      await confirmConsent(dialog);
+      const reads = () => api.calls.filter((call) => call.path === "/legal/pages").length;
+      const before = reads();
+      await userEvent.click(within(dialog).getByRole("button", { name: "Aggiungi" }));
+
+      expect(await within(dialog).findByText(/uscita una versione nuova dei testi/)).toBeInTheDocument();
+      expect(within(dialog).getByRole("checkbox", { name: /informativa privacy/ })).not.toBeChecked();
+      expect(within(dialog).getByRole("checkbox", { name: /responsabilità genitoriale/ })).toBeChecked();
+      await waitFor(() => expect(reads()).toBeGreaterThan(before));
+    });
+
+    it("sends nothing while the legal texts cannot be read", async () => {
+      const api = mockApi({ ...childRoutes, "GET /legal/pages": () => problem(503, "unavailable") });
+      renderScreen(<PersonalProfile />);
+      await userEvent.click(await screen.findByRole("button", { name: "Aggiungi un figlio" }));
+      const dialog = await screen.findByRole("dialog");
+      await fillChild(dialog);
+      await userEvent.click(within(dialog).getByRole("checkbox", { name: /responsabilità genitoriale/ }));
+      await userEvent.click(within(dialog).getByRole("checkbox", { name: /informativa privacy/ }));
+      await userEvent.click(within(dialog).getByRole("button", { name: "Aggiungi" }));
+
+      expect(await within(dialog).findByText(TEXTS_UNAVAILABLE_MESSAGE)).toBeInTheDocument();
+      expect(api.calls.some((call) => call.method === "POST")).toBe(false);
     });
   });
 });

@@ -12,7 +12,13 @@ import { useAuth } from "@/features/auth/auth-provider";
 import { StepHeading, Stepper, useFormSteps } from "@/features/auth/form-steps";
 import { PasswordInput } from "@/features/auth/password-input";
 import { isOutdated, OUTDATED_MESSAGE, TEXTS_UNAVAILABLE_MESSAGE, useLegalPages, useReloadLegalPages, versionOf } from "@/features/legal/api";
-import { LegalLink } from "@/features/legal/legal-link";
+import {
+  DECLARATION_REQUIRED_MESSAGE,
+  GuardianNotice,
+  guardianDeclarationLabel,
+  PRIVACY_REQUIRED_MESSAGE,
+  PrivacyReadLabel,
+} from "@/features/legal/guardian-consent";
 import { teamLabel } from "@/features/tesserati/document-format";
 import { ApiError, describeError } from "@/lib/api";
 import { toDayKey } from "@/lib/dates";
@@ -39,14 +45,14 @@ const enrolSchema = z
     gender: z.enum(["", "FEMALE", "MALE"]),
     fieldRole: z.string().trim().max(40, "Massimo 40 caratteri"),
     guardianDeclaration: z.boolean(),
-    privacyRead: z.boolean().refine((value) => value, "Conferma di aver letto l'informativa privacy"),
+    privacyRead: z.boolean().refine((value) => value, PRIVACY_REQUIRED_MESSAGE),
   })
   .superRefine((values, ctx) => {
     if (values.kind === "GENITORE") {
       if (values.athleteFirstName === "") ctx.addIssue({ code: "custom", path: ["athleteFirstName"], message: "Inserisci il nome dell'atleta" });
       if (values.athleteLastName === "") ctx.addIssue({ code: "custom", path: ["athleteLastName"], message: "Inserisci il cognome dell'atleta" });
       if (!values.guardianDeclaration) {
-        ctx.addIssue({ code: "custom", path: ["guardianDeclaration"], message: "Per iscrivere un minore serve la tua dichiarazione" });
+        ctx.addIssue({ code: "custom", path: ["guardianDeclaration"], message: DECLARATION_REQUIRED_MESSAGE });
       }
     }
   });
@@ -380,33 +386,16 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
               <legend className="sr-only">Conferme</legend>
               {guardian ? (
                 <>
-                  <div className="flex flex-col gap-2 text-sm text-fg-muted">
-                    <p>
-                      Stai inserendo i dati di un minorenne. <strong className="font-semibold text-fg">Tutti i minori, fino a 18 anni, li iscrive e li gestisce un genitore o tutore.</strong>
-                    </p>
-                    <p>
-                      I dati del minore, compreso il certificato medico (un dato sulla salute), servono per l&apos;iscrizione e l&apos;attività sportiva, come
-                      spiegato nell&apos;informativa. Dai 14 anni il ragazzo o la ragazza può avere un proprio accesso solo se lo permetti tu; puoi toglierlo
-                      quando vuoi.
-                    </p>
-                  </div>
+                  <GuardianNotice />
                   <Checkbox
-                    label={`Dichiaro di esercitare la responsabilità genitoriale (o la tutela) su ${childName || "questo minore"} e, per le scelte che lo richiedono, di agire d'accordo con l'altro genitore.`}
+                    label={guardianDeclarationLabel(childName)}
                     error={errors.guardianDeclaration?.message}
                     {...register("guardianDeclaration")}
                   />
                 </>
               ) : null}
               <Checkbox
-                label={
-                  <>
-                    Ho letto l&apos;
-                    <LegalLink slug="privacy" context={{ join: code }}>
-                      informativa privacy
-                    </LegalLink>
-                    {privacyVersion ? ` (versione ${privacyVersion})` : ""}.
-                  </>
-                }
+                label={<PrivacyReadLabel version={privacyVersion} context={{ join: code }} />}
                 error={errors.privacyRead?.message}
                 {...register("privacyRead")}
               />
