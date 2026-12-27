@@ -4,9 +4,9 @@ import { isTwoFactorChallenge, type LoginBody, type MeResponse, type RegisterBod
 
 export interface AuthApi {
   register(body: RegisterBody): Promise<SessionResponse>;
-  /** Starts the session, unless the account asks for the code of its app: then nothing is stored yet. */
+  /** Starts the session, unless the account asks for the code sent by email: then nothing is stored yet. */
   login(body: LoginBody): Promise<SignInResult>;
-  /** The second step: the code of the app (or a recovery code) for the challenge the sign-in returned. */
+  /** The second step: the code of the email for the challenge the sign-in returned. */
   verifyTwoFactor(body: TwoFactorVerifyBody): Promise<SessionResponse>;
   /** Revokes the refresh token on the server (best effort) and forgets the session locally. */
   logout(): Promise<void>;

@@ -1,10 +1,10 @@
 ---
 slug: privacy-gestore
 titolo: Privacy del Gestore di SuiteASD
-versione: "1.0"
-data: 2026-12-12
+versione: "1.1"
+data: 2026-12-27
 ---
-**Versione 1.0 — 12 dicembre 2026**
+**Versione 1.1 — 27 dicembre 2026**
 
 Questa informativa (artt. 13 e 14 GDPR) riguarda i dati che il gestore tratta **per conto proprio**: chi visita il sito, chi amministra una società, la fatturazione e la sicurezza. I dati dei tesserati di una società sono della società, e li descrive la [sua informativa](/privacy).
 
@@ -22,7 +22,7 @@ Il gestore **non ha nominato un responsabile della protezione dei dati (DPO)**, 
 | Società clienti | Denominazione, sede, codice fiscale e partita IVA, IBAN, referente | Fatturare l'abbonamento, tenere la contabilità | Contratto e obbligo di legge (art. 6(1)(b) e (c)) | **10 anni** (obblighi fiscali) |
 | Amministratori delle società | Email | **Novità del prodotto**: avvisi su funzioni nuove; ti disiscrivi in ogni email e dalle impostazioni | Interesse legittimo a informare chi ha già acquistato un servizio analogo (art. 6(1)(f); art. 130, comma 4, Codice privacy) | Finché non ti disiscrivi o la società smette di usare il servizio |
 | Chiunque usi la piattaforma | Indirizzo IP, dispositivo e browser, data e ora di accessi e tentativi, sessioni aperte | Proteggere la piattaforma: limite ai tentativi, blocco di account sotto attacco, chiusura delle sessioni | Interesse legittimo alla sicurezza (art. 6(1)(f)) | Sessioni **30 giorni** dopo la scadenza; registri di sicurezza fino a **6 mesi**; log del server web con l'IP **30 giorni** |
-| Chi attiva la verifica in due passaggi | Chiave dell'app (cifrata) e codici di recupero (solo in forma non leggibile) | Secondo passaggio di accesso | Contratto e sicurezza | Finché la verifica è attiva |
+| Chi attiva la verifica in due passaggi | Codici temporanei inviati via email (salvati solo in forma non leggibile) | Secondo passaggio di accesso | Contratto e sicurezza | **10 minuti** di validità; cancellati entro **7 giorni** dalla scadenza |
 | Chi scrive al gestore | Contenuto del messaggio e contatti | Rispondere | Interesse legittimo e misure precontrattuali (art. 6(1)(b) e (f)) | **2 anni** |
 | Chi accetta i termini | Versione accettata, data e ora, utente, indirizzo IP | Dimostrare l'accettazione di termini e accordo | Interesse legittimo, obbligo probatorio (art. 6(1)(f)) | Durata del contratto + **5 anni** |
 

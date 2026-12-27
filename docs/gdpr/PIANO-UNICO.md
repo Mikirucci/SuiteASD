@@ -120,7 +120,7 @@ Ogni pagina è **pubblica**, ha una **versione** e una **data**, e ogni versione
 | --- | --- | --- | --- |
 | A1 | **Export dei dati di una persona** (JSON leggibile + CSV): account, profilo, schede di tesserato e figli, contatti di emergenza, documenti (dati, non i file), quote e ricevute, convocazioni e presenze, valutazioni, notifiche. Ogni modulo fornisce la sua parte | Diritti di accesso e portabilità (art. 15 e 20) | P0 |
 | A2 | **Registro degli accessi ai dati sensibili** (chi apre un certificato o un documento, quando): tabella con conservazione 6 mesi, consultabile dall'amministratore | Art. 32, accountability; R2 §9 | P0 |
-| A3 | **Autenticazione a due fattori** (TOTP) per amministratore e segreteria; facoltativa per gli altri | R2 §9, P0 | P0 |
+| A3 | **Autenticazione a due fattori** (codice via email, D-69) per amministratore e segreteria; facoltativa per gli altri | R2 §9, P0 | P0 |
 | A4 | **Limitare chi vede i documenti**: allenatori e staff vedono solo lo stato (in regola, in scadenza, mancante) dei tesserati delle proprie squadre, mai i file | Minimizzazione (art. 25) | P0 |
 | A5 | Calendario e convocazioni visibili **per squadra o ruolo** (verificare cosa vede oggi ogni ruolo e chiudere i casi in più) | R2 §4 | P1 |
 | A6 | Togliere o ridurre i **campi liberi** che possono contenere dati di salute (motivo di assenza → scelte) | R1, dati di salute non voluti | P1 |
