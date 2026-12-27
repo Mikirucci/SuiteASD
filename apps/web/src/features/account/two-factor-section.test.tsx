@@ -6,16 +6,16 @@ import { TwoFactorSection } from "./two-factor-section";
 
 const auth = vi.hoisted(() => ({
   refresh: vi.fn(),
-  user: { twoFactorEnabled: false, twoFactorRequired: true, twoFactorGraceEndsAt: "2099-12-11T10:00:00Z" as string | null },
+  user: { email: "rita@aquilevolley.it", twoFactorEnabled: false, twoFactorRequired: true, twoFactorGraceEndsAt: "2099-12-11T10:00:00Z" as string | null },
 }));
 vi.mock("@/features/auth/auth-provider", () => ({ useAuth: () => ({ me: { user: auth.user }, refresh: auth.refresh }) }));
 
-const CODES = ["AAAA-BBBB-CCCC-DDDD", "EEEE-FFFF-GGGG-HHHH"];
+const SENT = () => json(200, { challengeToken: "ch-9", expiresAt: "2099-01-01T10:00:00Z" });
 
 beforeEach(() => {
   auth.refresh.mockReset();
   auth.refresh.mockResolvedValue(undefined);
-  auth.user = { twoFactorEnabled: false, twoFactorRequired: true, twoFactorGraceEndsAt: "2099-12-11T10:00:00Z" };
+  auth.user = { email: "rita@aquilevolley.it", twoFactorEnabled: false, twoFactorRequired: true, twoFactorGraceEndsAt: "2099-12-11T10:00:00Z" };
 });
 
 afterEach(() => {
@@ -29,54 +29,54 @@ describe("TwoFactorSection", () => {
     expect(screen.getByText(/attivala entro il 11 dic 2099/)).toBeInTheDocument();
   });
 
-  it("turns it on with a code of the app and shows the recovery codes once", async () => {
-    const { calls } = stubApi({
-      "POST /auth/2fa/setup": () => json(200, { otpauthUri: "otpauth://totp/SuiteASD:rita?secret=JBSWY3DPEHPK3PXP", secret: "JBSWY3DPEHPK3PXP" }),
-      "POST /auth/2fa/enable": () => json(200, { recoveryCodes: CODES }),
-    });
+  async function openAndSendTheCode(button: string) {
+    await userEvent.click(screen.getByRole("button", { name: button }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Invia il codice" }));
+    expect(await within(dialog).findByText(/Abbiamo mandato un codice a rita@aquilevolley.it/)).toBeInTheDocument();
+    return dialog;
+  }
+
+  it("turns it on with the code sent by email", async () => {
+    const { calls } = stubApi({ "POST /auth/2fa/code": SENT, "POST /auth/2fa/enable": () => new Response(null, { status: 204 }) });
     renderWithProviders(<TwoFactorSection />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Attiva" }));
-    const dialog = await screen.findByRole("dialog", { name: "Attiva la verifica in due passaggi" });
-    expect(await within(dialog).findByText("JBSWY3DPEHPK3PXP")).toBeInTheDocument();
-    await userEvent.type(within(dialog).getByLabelText(/^Codice dell'app/), "123456");
+    const dialog = await openAndSendTheCode("Attiva");
+    await userEvent.type(within(dialog).getByLabelText(/^Codice ricevuto/), "123456");
     await userEvent.click(within(dialog).getByRole("button", { name: "Conferma e attiva" }));
 
-    const codes = await screen.findByRole("list", { name: "Codici di recupero" });
-    expect(within(codes).getAllByRole("listitem").map((item) => item.textContent)).toEqual(CODES);
-    expect(calls.find((call) => call.path === "/auth/2fa/enable")?.body).toEqual({ code: "123456" });
-
-    await userEvent.click(screen.getByRole("button", { name: "Ho salvato i codici" }));
     await waitFor(() => expect(auth.refresh).toHaveBeenCalled());
+    expect(calls.find((call) => call.path === "/auth/2fa/enable")?.body).toEqual({ challengeToken: "ch-9", code: "123456" });
   });
 
   it("keeps the dialog open and says so when the code is wrong", async () => {
-    stubApi({
-      "POST /auth/2fa/setup": () => json(200, { otpauthUri: "otpauth://totp/x?secret=ABC", secret: "ABC" }),
-      "POST /auth/2fa/enable": () => problem(422, "invalid_two_factor_code"),
-    });
+    stubApi({ "POST /auth/2fa/code": SENT, "POST /auth/2fa/enable": () => problem(422, "invalid_two_factor_code") });
     renderWithProviders(<TwoFactorSection />);
-    await userEvent.click(screen.getByRole("button", { name: "Attiva" }));
-    const dialog = await screen.findByRole("dialog");
-    await userEvent.type(await within(dialog).findByLabelText(/^Codice dell'app/), "000000");
+
+    const dialog = await openAndSendTheCode("Attiva");
+    await userEvent.type(within(dialog).getByLabelText(/^Codice ricevuto/), "000000");
     await userEvent.click(within(dialog).getByRole("button", { name: "Conferma e attiva" }));
+
     expect(await within(dialog).findByText(/Codice non corretto/)).toBeInTheDocument();
     expect(auth.refresh).not.toHaveBeenCalled();
   });
 
   it("turns it off with the password and a code", async () => {
-    auth.user = { twoFactorEnabled: true, twoFactorRequired: false, twoFactorGraceEndsAt: null };
-    const { calls } = stubApi({ "POST /auth/2fa/disable": () => new Response(null, { status: 204 }) });
+    auth.user = { email: "rita@aquilevolley.it", twoFactorEnabled: true, twoFactorRequired: false, twoFactorGraceEndsAt: null };
+    const { calls } = stubApi({ "POST /auth/2fa/code": SENT, "POST /auth/2fa/disable": () => new Response(null, { status: 204 }) });
     renderWithProviders(<TwoFactorSection />);
     expect(screen.getByText("Attiva")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Disattiva" }));
-    const dialog = await screen.findByRole("dialog", { name: "Disattivare la verifica in due passaggi?" });
+    const dialog = await openAndSendTheCode("Disattiva");
     await userEvent.type(within(dialog).getByLabelText(/^Password/), "una-password-valida");
-    await userEvent.type(within(dialog).getByLabelText(/^Codice dell'app/), "123456");
+    await userEvent.type(within(dialog).getByLabelText(/^Codice ricevuto/), "123456");
     await userEvent.click(within(dialog).getByRole("button", { name: "Disattiva" }));
 
     await waitFor(() => expect(auth.refresh).toHaveBeenCalled());
-    expect(calls.find((call) => call.path === "/auth/2fa/disable")?.body).toEqual({ password: "una-password-valida", code: "123456" });
+    expect(calls.find((call) => call.path === "/auth/2fa/disable")?.body).toEqual({
+      password: "una-password-valida",
+      challengeToken: "ch-9",
+      code: "123456",
+    });
   });
 });

@@ -9,7 +9,7 @@ import { GoogleSignInButton } from "./google-sign-in-button";
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams("next=/tesserati") }));
 
-const auth = vi.hoisted(() => ({ loginWithGoogle: vi.fn(), verifyTwoFactor: vi.fn() }));
+const auth = vi.hoisted(() => ({ loginWithGoogle: vi.fn() }));
 vi.mock("./auth-provider", () => ({ useAuth: () => auth }));
 
 /** Leaves for Google and comes back with the given answer in the fragment of the address. */
@@ -88,21 +88,13 @@ describe("Accedi con Google", () => {
 
 describe("Coming back from Google", () => {
   it("signs in with the token and removes it from the address", async () => {
-    auth.loginWithGoogle.mockResolvedValue(null);
+    auth.loginWithGoogle.mockResolvedValue(undefined);
     const request = comeBack({ id_token: "token-1" });
     render(<GoogleReturn />);
 
     await waitFor(() => expect(auth.loginWithGoogle).toHaveBeenCalledWith({ idToken: "token-1", nonce: request.searchParams.get("nonce") }));
     expect(window.location.hash).toBe("");
     expect(window.location.search).toBe("?next=%2Ftesserati");
-  });
-
-  it("asks for the second step when the account has it", async () => {
-    auth.loginWithGoogle.mockResolvedValue({ twoFactorRequired: true, challengeToken: "ch-1", expiresAt: "2026-12-27T10:05:00Z" });
-    comeBack({ id_token: "token-1" });
-    render(<GoogleReturn />);
-
-    expect(await screen.findByRole("form", { name: "Verifica in due passaggi" })).toBeInTheDocument();
   });
 
   it("says when no account has the Google address", async () => {

@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
-import { ApiError, describeError, type TwoFactorChallenge } from "@/lib/api";
+import { ApiError, describeError } from "@/lib/api";
 import { useAuth } from "./auth-provider";
 import { GOOGLE_RETURN_PATH, readGoogleReturn } from "./google-sign-in";
-import { TwoFactorStep } from "./two-factor-step";
 
 const FAILED_MESSAGE = "Accesso con Google non riuscito. Riprova.";
 const CANCELLED_MESSAGE = "Hai annullato l'accesso con Google.";
@@ -29,9 +28,8 @@ function describeGoogleError(error: unknown): string {
  * becomes `next`, which the guest guard follows as soon as the session is open.
  */
 export function GoogleReturn() {
-  const { loginWithGoogle, verifyTwoFactor } = useAuth();
+  const { loginWithGoogle } = useAuth();
   const [error, setError] = useState<string | null>(null);
-  const [challenge, setChallenge] = useState<TwoFactorChallenge | null>(null);
   const started = useRef(false);
 
   useEffect(() => {
@@ -44,25 +42,12 @@ export function GoogleReturn() {
       answer.status === "token"
         ? loginWithGoogle({ idToken: answer.idToken, nonce: answer.nonce })
         : Promise.reject(new Error(answer.status));
-    signIn.then(setChallenge, (failure: unknown) => {
+    signIn.catch((failure: unknown) => {
       if (answer.status === "token") setError(describeGoogleError(failure));
       else setError(answer.status === "cancelled" ? CANCELLED_MESSAGE : FAILED_MESSAGE);
     });
   }, [loginWithGoogle]);
 
-  if (challenge) {
-    return (
-      <TwoFactorStep
-        onVerify={async (code) => {
-          await verifyTwoFactor({ challengeToken: challenge.challengeToken, code });
-        }}
-        onRestart={(message) => {
-          setChallenge(null);
-          setError(message);
-        }}
-      />
-    );
-  }
   if (!error) {
     return (
       <p role="status" className="text-base text-fg-muted">

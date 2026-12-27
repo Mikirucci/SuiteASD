@@ -11,7 +11,6 @@ import {
   type MeResponse,
   type RegisterBody,
   type SessionResponse,
-  type SignInResult,
   type TwoFactorChallenge,
   type TwoFactorVerifyBody,
 } from "@/lib/api";
@@ -29,8 +28,8 @@ export interface AuthContextValue {
   me: MeResponse | null;
   /** Signs in, or returns the challenge when the account asks for the code of its app (nothing is signed in yet). */
   login(body: LoginBody): Promise<TwoFactorChallenge | null>;
-  /** Like `login`, with the token Google returned. */
-  loginWithGoogle(body: GoogleLoginBody): Promise<TwoFactorChallenge | null>;
+  /** Signs in with the token Google returned: no code is asked, Google already proved the mailbox. */
+  loginWithGoogle(body: GoogleLoginBody): Promise<void>;
   /** The second step of a sign-in: the code of the app or a recovery code. */
   verifyTwoFactor(body: TwoFactorVerifyBody): Promise<SessionResponse>;
   register(body: RegisterBody): Promise<void>;
@@ -100,19 +99,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [queryClient]);
 
-  const finishFirstStep = useCallback(async (result: SignInResult) => {
+  const login = useCallback(async (body: LoginBody) => {
+    const result = await authApi.login(body);
     if (isTwoFactorChallenge(result)) return result;
     setSessionExpired(false);
     setState({ status: "authenticated", me: await authApi.me() });
     return null;
   }, []);
 
-  const login = useCallback(async (body: LoginBody) => finishFirstStep(await authApi.login(body)), [finishFirstStep]);
-
-  const loginWithGoogle = useCallback(
-    async (body: GoogleLoginBody) => finishFirstStep(await authApi.loginWithGoogle(body)),
-    [finishFirstStep],
-  );
+  const loginWithGoogle = useCallback(async (body: GoogleLoginBody) => {
+    await authApi.loginWithGoogle(body);
+    setSessionExpired(false);
+    setState({ status: "authenticated", me: await authApi.me() });
+  }, []);
 
   const verifyTwoFactor = useCallback(
     async (body: TwoFactorVerifyBody) => {

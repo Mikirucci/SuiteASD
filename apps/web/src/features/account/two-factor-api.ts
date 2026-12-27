@@ -2,36 +2,29 @@
 
 import { useApiMutation } from "@/lib/api";
 
-export interface TwoFactorSetup {
-  /** The `otpauth://` address the authenticator app reads from the QR code. */
-  otpauthUri: string;
-  /** The same secret in Base32, for who types it by hand. */
-  secret: string;
+export interface SentCode {
+  /** Sent back with the code of the email. */
+  challengeToken: string;
+  expiresAt: string;
 }
 
-export interface RecoveryCodes {
-  /** Shown only once: ten codes, each usable a single time instead of the app. */
-  recoveryCodes: string[];
-}
-
-export interface DisableTwoFactorBody {
-  password: string;
+export interface TwoFactorAnswer {
+  challengeToken: string;
   code: string;
 }
 
-/** A new secret to show as a QR code; the sign-in does not change until it is confirmed. */
-export function useStartTwoFactor() {
-  return useApiMutation((_: void, client) => client.post<TwoFactorSetup>("/auth/2fa/setup"));
+export interface DisableTwoFactorBody extends TwoFactorAnswer {
+  password: string;
 }
 
-/** Confirms the secret with a code from the app: from now on the sign-in asks for it. */
+/** Emails the code that confirms turning the second step on or off. */
+export function useSendTwoFactorCode() {
+  return useApiMutation((_: void, client) => client.post<SentCode>("/auth/2fa/code"));
+}
+
+/** From now on the sign-in asks for a code sent by email. */
 export function useEnableTwoFactor() {
-  return useApiMutation((code: string, client) => client.post<RecoveryCodes>("/auth/2fa/enable", { code }));
-}
-
-/** Ten new recovery codes; the old ones stop working. */
-export function useNewRecoveryCodes() {
-  return useApiMutation((code: string, client) => client.post<RecoveryCodes>("/auth/2fa/recovery-codes", { code }));
+  return useApiMutation((body: TwoFactorAnswer, client) => client.post<void>("/auth/2fa/enable", body));
 }
 
 export function useDisableTwoFactor() {

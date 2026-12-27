@@ -150,9 +150,10 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
       <div>
         <AuthHeading
           title="Ancora un passaggio."
-          description={`Il tuo account usa la verifica in due passaggi: scrivi il codice dell'app per entrare in ${info.society.name}.`}
+          description={`Il tuo account usa la verifica in due passaggi: scrivi il codice che ti abbiamo mandato per entrare in ${info.society.name}.`}
         />
         <TwoFactorStep
+          challengeToken={challenge.challengeToken}
           onVerify={async (code) => {
             const session = await verifyTwoFactor({ challengeToken: challenge.challengeToken, code });
             enter(session.roles);
