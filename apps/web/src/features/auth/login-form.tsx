@@ -47,6 +47,7 @@ export function LoginForm() {
   if (challenge) {
     return (
       <TwoFactorStep
+        challengeToken={challenge.challengeToken}
         onVerify={async (code) => {
           await verifyTwoFactor({ challengeToken: challenge.challengeToken, code });
         }}

@@ -27,7 +27,7 @@ export function TwoFactorBanner() {
         <strong className="font-semibold">Attiva la verifica in due passaggi.</strong>{" "}
         {expired
           ? "Con il tuo ruolo è obbligatoria: finché non la attivi non puoi gestire inviti, account e dati della società."
-          : `Con il tuo ruolo è obbligatoria${graceEndsAt ? ` dal ${formatInstantDay(graceEndsAt)}` : ""}: dopo la password ti chiederemo un codice dall'app sul telefono.`}
+          : `Con il tuo ruolo è obbligatoria${graceEndsAt ? ` dal ${formatInstantDay(graceEndsAt)}` : ""}: dopo la password ti chiederemo un codice che ti mandiamo via email.`}
       </p>
       <ButtonLink href="/account" variant="secondary" size="sm">
         Attivala ora

@@ -1,8 +1,9 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, type TwoFactorChallenge } from "@/lib/api";
 import { expectNoA11yViolations } from "@/test/a11y";
+import { problem as apiProblem, renderWithProviders, stubApi } from "@/test/stub-api";
 import { LoginForm } from "./login-form";
 import { TwoFactorBanner } from "./two-factor-banner";
 
@@ -29,9 +30,13 @@ beforeEach(() => {
   auth.me = null;
 });
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 async function signInAndReachTheCode() {
   auth.login.mockResolvedValue(CHALLENGE);
-  render(<LoginForm />);
+  renderWithProviders(<LoginForm />);
   await userEvent.type(screen.getByLabelText(/^Email/), "presidente@aquilevolley.it");
   await userEvent.type(screen.getByLabelText(/^Password/), "una-password-valida");
   await userEvent.click(screen.getByRole("button", { name: "Accedi" }));
@@ -39,11 +44,11 @@ async function signInAndReachTheCode() {
 }
 
 describe("Sign-in with the second step", () => {
-  it("asks for the code of the app and opens the session with it", async () => {
+  it("asks for the code of the email and opens the session with it", async () => {
     auth.verifyTwoFactor.mockResolvedValue({});
     const form = await signInAndReachTheCode();
 
-    await userEvent.type(screen.getByLabelText(/^Codice dell'app/), "123456");
+    await userEvent.type(screen.getByLabelText(/^Codice ricevuto/), "123456");
     await userEvent.click(screen.getByRole("button", { name: "Verifica" }));
 
     await waitFor(() => expect(auth.verifyTwoFactor).toHaveBeenCalledWith({ challengeToken: "ch-1", code: "123456" }));
@@ -54,33 +59,41 @@ describe("Sign-in with the second step", () => {
     auth.verifyTwoFactor.mockRejectedValue(problem(422, "invalid_two_factor_code"));
     await signInAndReachTheCode();
 
-    await userEvent.type(screen.getByLabelText(/^Codice dell'app/), "12");
+    await userEvent.type(screen.getByLabelText(/^Codice ricevuto/), "12");
     await userEvent.click(screen.getByRole("button", { name: "Verifica" }));
-    expect(await screen.findByText("Scrivi le 6 cifre che vedi nell'app.")).toBeInTheDocument();
+    expect(await screen.findByText("Scrivi le 6 cifre che trovi nell'email.")).toBeInTheDocument();
     expect(auth.verifyTwoFactor).not.toHaveBeenCalled();
 
-    await userEvent.clear(screen.getByLabelText(/^Codice dell'app/));
-    await userEvent.type(screen.getByLabelText(/^Codice dell'app/), "654321");
+    await userEvent.clear(screen.getByLabelText(/^Codice ricevuto/));
+    await userEvent.type(screen.getByLabelText(/^Codice ricevuto/), "654321");
     await userEvent.click(screen.getByRole("button", { name: "Verifica" }));
-    expect(await screen.findByText("Codice non corretto. Controlla l'app e riprova.")).toBeInTheDocument();
+    expect(await screen.findByText("Codice non corretto. Controlla l'ultima email e riprova.")).toBeInTheDocument();
   });
 
-  it("accepts a recovery code for who lost the phone", async () => {
-    auth.verifyTwoFactor.mockResolvedValue({});
+  it("sends a new code when asked", async () => {
+    const { calls } = stubApi({ "POST /auth/2fa/resend": () => new Response(null, { status: 204 }) });
     await signInAndReachTheCode();
 
-    await userEvent.click(screen.getByRole("button", { name: /Usa un codice di recupero/ }));
-    await userEvent.type(screen.getByLabelText(/^Codice di recupero/), "abcd-efgh-ijkl-mnop");
-    await userEvent.click(screen.getByRole("button", { name: "Verifica" }));
+    await userEvent.click(screen.getByRole("button", { name: /Invia un nuovo codice/ }));
 
-    await waitFor(() => expect(auth.verifyTwoFactor).toHaveBeenCalledWith({ challengeToken: "ch-1", code: "abcd-efgh-ijkl-mnop" }));
+    expect(await screen.findByText("Ti abbiamo mandato un nuovo codice.")).toBeInTheDocument();
+    expect(calls.find((call) => call.path === "/auth/2fa/resend")?.body).toEqual({ challengeToken: "ch-1" });
+  });
+
+  it("says to wait when a code was just sent", async () => {
+    stubApi({ "POST /auth/2fa/resend": () => apiProblem(429, "two_factor_code_just_sent") });
+    await signInAndReachTheCode();
+
+    await userEvent.click(screen.getByRole("button", { name: /Invia un nuovo codice/ }));
+
+    expect(await screen.findByText(/aspetta un minuto/)).toBeInTheDocument();
   });
 
   it("goes back to the password when the time for the code is over", async () => {
     auth.verifyTwoFactor.mockRejectedValue(problem(401, "invalid_two_factor_challenge"));
     await signInAndReachTheCode();
 
-    await userEvent.type(screen.getByLabelText(/^Codice dell'app/), "123456");
+    await userEvent.type(screen.getByLabelText(/^Codice ricevuto/), "123456");
     await userEvent.click(screen.getByRole("button", { name: "Verifica" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Il tempo per inserire il codice è finito. Accedi di nuovo.");
