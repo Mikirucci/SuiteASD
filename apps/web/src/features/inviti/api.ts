@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { api, useApiMutation, useApiQuery, type Role, type SignInResult } from "@/lib/api";
+import { api, useApiMutation, useApiQuery, type Role, type GoogleCredential, type SignInResult } from "@/lib/api";
 import { useCursorQuery } from "@/lib/use-cursor-query";
 import type { CreateInvitationBody, CreatedInvitation, Invitation } from "./invitation-format";
 
@@ -51,7 +51,9 @@ export function useInvitationInfo(token: string) {
 
 export interface AcceptInvitationBody {
   token: string;
-  password: string;
+  /** Not sent with `google`. */
+  password?: string;
+  google?: GoogleCredential;
   /** Version of the privacy notice of the society the person saw. */
   privacyVersion: string;
   /** Needed only when the invited email has no account yet. */

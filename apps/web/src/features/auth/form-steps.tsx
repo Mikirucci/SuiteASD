@@ -65,8 +65,8 @@ interface Position<TField extends string> {
  * Current step of a form, and the focus that follows its changes: on the first invalid field when there is one
  * (e.g. a server error sending the user back), otherwise on the step heading. Nothing moves on the first render.
  */
-export function useFormSteps<TField extends string>(setFocus: (name: TField) => void) {
-  const [position, setPosition] = useState<Position<TField>>({ step: 0, field: null });
+export function useFormSteps<TField extends string>(setFocus: (name: TField) => void, initialStep = 0) {
+  const [position, setPosition] = useState<Position<TField>>({ step: initialStep, field: null });
   const headingRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 

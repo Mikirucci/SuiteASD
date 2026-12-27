@@ -1,6 +1,6 @@
 # Accordo di trattamento dei dati personali (art. 28 GDPR)
 
-**Versione 1.0 — 12 dicembre 2026**
+**Versione 1.1 — 27 dicembre 2026**
 
 Questo accordo si accetta online con un clic alla registrazione della società e di nuovo a ogni versione sostanziale. La piattaforma salva versione del testo, data e ora, utente e indirizzo IP, e questo vale come sottoscrizione. Si può scaricare in PDF dalle impostazioni della società.
 
@@ -32,7 +32,7 @@ Conservazione, consultazione, aggiornamento, invio di notifiche ed email, copie 
 
 **Interessati:** atleti (anche minorenni), genitori e tutori, allenatori e collaboratori, staff e segreteria, arbitri, referenti di sponsor e partner, pagatori delle quote.
 
-**Dati:** anagrafica e contatti, codice fiscale, contatti di emergenza, dati sportivi (squadre, presenze, convocazioni, valutazioni, statistiche), dati economici (quote, ricevute), dati di accesso (email, password in forma non leggibile, verifica in due passaggi, sessioni, dispositivi, indirizzo IP e browser nei registri). **Dati sulla salute:** tipo, data di rilascio e scadenza del certificato medico sportivo e, solo se il Titolare sceglie di conservarla, la copia del certificato. Nessuna foto o video. Il dettaglio è nel registro dei trattamenti.
+**Dati:** anagrafica e contatti, codice fiscale, contatti di emergenza, dati sportivi (squadre, presenze, convocazioni, valutazioni, statistiche), dati economici (quote, ricevute), dati di accesso (email, password in forma non leggibile, conferma dell'indirizzo ricevuta da Google per chi sceglie di accedere così, verifica in due passaggi con codice via email, sessioni, dispositivi, indirizzo IP e browser nei registri). **Dati sulla salute:** tipo, data di rilascio e scadenza del certificato medico sportivo e, solo se il Titolare sceglie di conservarla, la copia del certificato. Nessuna foto o video. Il dettaglio è nel registro dei trattamenti.
 
 ## 5. Obblighi del Responsabile
 
@@ -71,7 +71,9 @@ Il Responsabile **non ha nominato un responsabile della protezione dei dati (DPO
 
 6.2 Ogni aggiunta o sostituzione è comunicata con almeno **30 giorni** di preavviso, nell'app e per email all'amministratore. Il Titolare può **opporsi per motivi legittimi** entro quel termine; se non si trova un'alternativa, può recedere dal Servizio senza penali.
 
-6.3 Il Responsabile impone a ogni sub-responsabile **gli stessi obblighi** di protezione di questo accordo, con contratto scritto, e risponde verso il Titolare del loro inadempimento (art. 28(4) GDPR).
+6.3 **Google non è un sub-responsabile**: interviene solo quando una persona sceglie di registrarsi o accedere con il proprio account Google, e tratta quell'accesso come titolare autonomo. Non riceve dal Responsabile i dati del Titolare.
+
+6.4 Il Responsabile impone a ogni sub-responsabile **gli stessi obblighi** di protezione di questo accordo, con contratto scritto, e risponde verso il Titolare del loro inadempimento (art. 28(4) GDPR).
 
 ## 7. Trasferimenti fuori dall'Unione europea
 
