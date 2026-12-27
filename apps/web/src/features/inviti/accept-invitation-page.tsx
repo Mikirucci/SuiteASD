@@ -11,7 +11,11 @@ import { Alert, Button, Checkbox, EmptyState, ErrorState, Input, Skeleton } from
 import { useAuth } from "@/features/auth/auth-provider";
 import { hasAdministration } from "@/features/auth/areas";
 import { AuthHeading } from "@/features/auth/auth-frame";
+import { googleErrorMessage } from "@/features/auth/google-errors";
+import { discardGoogleSignUp, forgetGoogleSignUp, type GoogleSignUp } from "@/features/auth/google-sign-in";
+import { GoogleSignUpChoice } from "@/features/auth/google-sign-in-button";
 import { PasswordInput } from "@/features/auth/password-input";
+import { useGoogleSignUp } from "@/features/auth/use-google-sign-up";
 import { isOutdated, OUTDATED_MESSAGE, TEXTS_UNAVAILABLE_MESSAGE, useLegalPages, useReloadLegalPages, versionOf } from "@/features/legal/api";
 import { LegalLink } from "@/features/legal/legal-link";
 import { ROLE_LABELS } from "@/features/shell/role-labels";
@@ -29,11 +33,12 @@ const baseSchema = z.object({
   privacyRead: z.boolean().refine((value) => value, "Conferma di aver letto l'informativa privacy"),
 });
 
-/** A link that names nobody asks for the email: the account is made with it. */
-function schemaFor(needsEmail: boolean) {
-  return needsEmail
-    ? baseSchema.extend({ email: z.email("Inserisci un'email valida").max(254, "L'email è troppo lunga") })
-    : baseSchema;
+/** A link that names nobody asks for the email: the account is made with it. With Google no password is asked. */
+function schemaFor(needsEmail: boolean, google: boolean) {
+  return baseSchema.extend({
+    email: needsEmail ? z.email("Inserisci un'email valida").max(254, "L'email è troppo lunga") : baseSchema.shape.email,
+    password: google ? z.string() : baseSchema.shape.password,
+  });
 }
 
 type AcceptValues = z.infer<typeof baseSchema>;
@@ -67,7 +72,7 @@ function Unusable({ message = DEFAULT_UNUSABLE_MESSAGE }: { message?: string }) 
   );
 }
 
-function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
+function AcceptForm({ token, info, google }: { token: string; info: InvitationInfo; google: GoogleSignUp | null }) {
   const router = useRouter();
   const { adoptSession, verifyTwoFactor } = useAuth();
   const [challenge, setChallenge] = useState<TwoFactorChallenge | null>(null);
@@ -78,7 +83,7 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
   const legalPages = useLegalPages();
   const reloadLegalPages = useReloadLegalPages();
   const privacyVersion = versionOf(legalPages.data, "privacy");
-  const schema = useMemo(() => schemaFor(needsEmail), [needsEmail]);
+  const schema = useMemo(() => schemaFor(needsEmail, google !== null), [needsEmail, google]);
   const {
     register,
     handleSubmit,
@@ -87,7 +92,13 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
     formState: { errors, isSubmitting },
   } = useForm<AcceptValues>({
     resolver: zodResolver(schema),
-    defaultValues: { firstName: "", lastName: "", email: "", password: "", privacyRead: false },
+    defaultValues: {
+      firstName: google?.firstName ?? "",
+      lastName: google?.lastName ?? "",
+      email: google?.email ?? "",
+      password: "",
+      privacyRead: false,
+    },
   });
 
   const onSubmit = handleSubmit(async (values) => {
@@ -100,7 +111,7 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
     try {
       const result = await acceptInvitation({
         token,
-        password: values.password,
+        ...(google ? { google: { idToken: google.idToken, nonce: google.nonce } } : { password: values.password }),
         privacyVersion,
         ...(needsEmail ? { email: values.email } : {}),
         ...(values.firstName ? { firstName: values.firstName } : {}),
@@ -110,6 +121,7 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
         setChallenge(result);
         return;
       }
+      forgetGoogleSignUp();
       await adoptSession(result);
       enter(result.roles);
     } catch (error) {
@@ -117,6 +129,12 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
         setValue("privacyRead", false);
         setFormError(OUTDATED_MESSAGE);
         void reloadLegalPages();
+        return;
+      }
+      const refused = googleErrorMessage(error);
+      if (refused) {
+        discardGoogleSignUp();
+        setFormError(refused);
         return;
       }
       if (error instanceof ApiError) {
@@ -179,6 +197,7 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
       />
       <form onSubmit={onSubmit} noValidate aria-label="Accetta l'invito" className="flex flex-col gap-4">
         {formError ? <Alert tone="danger">{formError}</Alert> : null}
+        <GoogleSignUpChoice signUp={google} draft={() => ({})} />
         {needsEmail ? (
           <Input
             label="Email"
@@ -186,6 +205,7 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
             inputMode="email"
             required
             autoComplete="email"
+            readOnly={google !== null}
             hint="Con questa email entrerai nella piattaforma."
             error={errors.email?.message}
             {...register("email")}
@@ -199,14 +219,16 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
             <Input label="Cognome" autoComplete="family-name" error={errors.lastName?.message} {...register("lastName")} />
           </div>
         </fieldset>
-        <PasswordInput
-          label="Password"
-          required
-          autoComplete="new-password"
-          hint="Almeno 8 caratteri."
-          error={errors.password?.message}
-          {...register("password")}
-        />
+        {google ? null : (
+          <PasswordInput
+            label="Password"
+            required
+            autoComplete="new-password"
+            hint="Almeno 8 caratteri."
+            error={errors.password?.message}
+            {...register("password")}
+          />
+        )}
         <Checkbox
           label={
             <>
@@ -232,6 +254,7 @@ function AcceptForm({ token, info }: { token: string; info: InvitationInfo }) {
 /** Public page of an invitation link: says who invites and as what, then sets the password (and the name, for a new account) and signs the person in. */
 export function AcceptInvitationPage({ token }: { token: string }) {
   const info = useInvitationInfo(token);
+  const google = useGoogleSignUp();
 
   if (info.isLoading) {
     return (
@@ -249,5 +272,5 @@ export function AcceptInvitationPage({ token }: { token: string }) {
     return <ErrorState message={describeError(info.error)} onRetry={() => void info.refetch()} />;
   }
   if (!info.data) return null;
-  return <AcceptForm token={token} info={info.data} />;
+  return <AcceptForm key={google ? "google" : "password"} token={token} info={info.data} google={google} />;
 }

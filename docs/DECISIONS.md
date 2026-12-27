@@ -269,3 +269,8 @@ L'app di autenticazione con i codici di recupero da conservare era scomoda. Ora 
 ## D-70 — Accesso con Google (2026-12-27)
 
 Richiesta: accesso con Google per tutti i ruoli. **Scelte:** (1) entra solo chi ha già un account con la stessa email; Google non ne crea (ruolo e accettazioni arrivano da registrazione, invito o iscrizione). (2) Solo indirizzi Gmail o Google Workspace, quelli di cui Google è garante; gli altri entrano con la password. (3) Nessuno script di Google nelle nostre pagine: si va su Google e si torna su `/accedi/google` con un ID token (flusso OpenID Connect), così la cookie policy resta vera fino al clic. (4) Il pulsante c'è solo se il server ha un client ID. (5) Con Google non si chiede il codice via email di D-69: la casella è già provata, come con il link di accesso. Dettagli in ADR-0029 del backend.
+
+## D-71 — Registrazione con Google e testi legali (2026-12-27)
+
+Richiesta: ci si deve poter registrare con Google, e termini e informative vanno aggiornati. **Scelte:** (1) Google vale al posto della password nella registrazione della società, nell'accettazione di un invito e nell'iscrizione da link; restano testi da accettare, dichiarazione del genitore ed età minima; (2) l'email è quella dell'account Google e non si cambia nel modulo; (3) si chiede a Google anche il nome, solo per precompilare i campi; (4) la risposta di Google sta in `sessionStorage` fino all'invio del modulo; (5) nuove versioni dei testi: privacy 1.1, privacy del gestore 1.2, termini 1.1, cookie 1.1, accordo di trattamento 1.1, sub-responsabili 1.1. Sono bozze non riviste da un legale. Vedi ADR-0029 del backend.
+

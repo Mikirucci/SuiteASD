@@ -4,10 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, authApi } from "@/lib/api";
 import { expectNoA11yViolations } from "@/test/a11y";
 import { GoogleReturn } from "./google-return";
-import { readGoogleReturn, startGoogleSignIn } from "./google-sign-in";
+import { discardGoogleSignUp, keepGoogleSignUp, readGoogleReturn, readGoogleSignUp, startGoogleSignIn } from "./google-sign-in";
 import { GoogleSignInButton } from "./google-sign-in-button";
 
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams("next=/tesserati") }));
+const router = vi.hoisted(() => ({ replace: vi.fn() }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams("next=/tesserati"), useRouter: () => router }));
 
 const auth = vi.hoisted(() => ({ loginWithGoogle: vi.fn() }));
 vi.mock("./auth-provider", () => ({ useAuth: () => auth }));
@@ -20,8 +21,14 @@ function comeBack(answer: Record<string, string>, next = "/tesserati") {
   return request;
 }
 
+function comeBackSigningUp(answer: Record<string, string>) {
+  const state = new URL(startGoogleSignIn("client-1", "/registrazione", {})).searchParams.get("state") ?? "";
+  window.history.replaceState(null, "", `/accedi/google#${new URLSearchParams({ state, ...answer })}`);
+}
+
 beforeEach(() => {
   auth.loginWithGoogle.mockReset();
+  router.replace.mockReset();
   sessionStorage.clear();
   window.history.replaceState(null, "", "/");
 });
@@ -115,5 +122,51 @@ describe("Coming back from Google", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Hai annullato l'accesso con Google.");
     expect(auth.loginWithGoogle).not.toHaveBeenCalled();
+  });
+});
+
+/** A token with these claims: only its content is read in the browser, the server checks the signature. */
+function tokenWith(claims: Record<string, string>): string {
+  const payload = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(claims))));
+  return `header.${payload}.signature`;
+}
+
+describe("Signing up with Google", () => {
+  it("asks for the name too and keeps the answer for the form that asked", async () => {
+    const request = new URL(startGoogleSignIn("client-1", "/registrazione", { societyName: "Aquile" }));
+    const state = request.searchParams.get("state") ?? "";
+    const idToken = tokenWith({ email: "Rita.Bianchi@gmail.com", given_name: "Rita", family_name: "Niccolò" });
+    window.history.replaceState(null, "", `/accedi/google#${new URLSearchParams({ state, id_token: idToken })}`);
+    render(<GoogleReturn />);
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/registrazione"));
+    expect(request.searchParams.get("scope")).toBe("openid email profile");
+    expect(auth.loginWithGoogle).not.toHaveBeenCalled();
+    window.history.replaceState(null, "", "/registrazione");
+    expect(readGoogleSignUp()).toMatchObject({
+      idToken,
+      email: "rita.bianchi@gmail.com",
+      firstName: "Rita",
+      lastName: "Niccolò",
+      draft: { societyName: "Aquile" },
+    });
+    discardGoogleSignUp();
+    expect(readGoogleSignUp()).toBeNull();
+  });
+
+  it("gives the answer to no other page", () => {
+    keepGoogleSignUp(tokenWith({ email: "rita@gmail.com" }), "nonce-1", "/invito/abc", {});
+    window.history.replaceState(null, "", "/registrazione");
+
+    expect(readGoogleSignUp()).toBeNull();
+  });
+
+  it("stops at once on an address Google does not manage", async () => {
+    comeBackSigningUp({ id_token: tokenWith({ email: "rita@example.it" }) });
+    render(<GoogleReturn />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Con questo indirizzo non puoi usare Google");
+    expect(screen.getByRole("link", { name: "Torna al modulo" })).toHaveAttribute("href", "/registrazione");
+    expect(router.replace).not.toHaveBeenCalled();
   });
 });

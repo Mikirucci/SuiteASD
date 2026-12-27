@@ -105,11 +105,18 @@ export interface GoogleLoginBody {
   societyId?: string;
 }
 
+/** Proof of the email with Google, sent when signing up instead of a password. */
+export interface GoogleCredential {
+  idToken: string;
+  nonce: string;
+}
+
 export interface RegisterBody {
   societyName: string;
   admin: {
     email: string;
-    password: string;
+    /** Not sent with `google`. */
+    password?: string;
     firstName: string;
     lastName: string;
   };
@@ -120,4 +127,5 @@ export interface RegisterBody {
     operatorPrivacyVersion: string;
     specificClausesApproved: true;
   };
+  google?: GoogleCredential;
 }

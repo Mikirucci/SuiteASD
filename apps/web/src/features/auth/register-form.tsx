@@ -13,9 +13,13 @@ import { isOutdated, OUTDATED_MESSAGE, TEXTS_UNAVAILABLE_MESSAGE, useLegalPages,
 import { LegalLink } from "@/features/legal/legal-link";
 import { ApiError, describeError } from "@/lib/api";
 import { useAuth } from "./auth-provider";
+import { googleErrorMessage } from "./google-errors";
+import { discardGoogleSignUp, forgetGoogleSignUp, type GoogleSignUp } from "./google-sign-in";
+import { GoogleSignUpChoice } from "./google-sign-in-button";
 import { StepHeading, Stepper, useFormSteps } from "./form-steps";
 import { PasswordInput } from "./password-input";
-import { registerSchema, type RegisterValues } from "./schemas";
+import { googleRegisterSchema, registerSchema, type RegisterValues } from "./schemas";
+import { useGoogleSignUp } from "./use-google-sign-up";
 
 const FIELD_NAMES: readonly string[] = ["societyName", "firstName", "lastName", "email", "password"];
 
@@ -60,6 +64,11 @@ function AfterRegistration() {
 }
 
 export function RegisterForm() {
+  const google = useGoogleSignUp();
+  return <RegisterSteps key={google ? "google" : "password"} google={google} />;
+}
+
+function RegisterSteps({ google }: { google: GoogleSignUp | null }) {
   const { register: registerSociety } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
   const legalPages = useLegalPages();
@@ -71,11 +80,21 @@ export function RegisterForm() {
     setError,
     setFocus,
     setValue,
+    getValues,
     trigger,
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
-    resolver: zodResolver(registerSchema),
-    defaultValues: { societyName: "", firstName: "", lastName: "", email: "", password: "", confirmPassword: "", contractAccepted: false, clausesApproved: false },
+    resolver: zodResolver(google ? googleRegisterSchema : registerSchema),
+    defaultValues: {
+      societyName: google?.draft.societyName ?? "",
+      firstName: google?.firstName ?? "",
+      lastName: google?.lastName ?? "",
+      email: google?.email ?? "",
+      password: "",
+      confirmPassword: "",
+      contractAccepted: false,
+      clausesApproved: false,
+    },
   });
   const societyName = useWatch({ control, name: "societyName" }).trim();
   const termsVersion = versionOf(legalPages.data, "termini");
@@ -95,13 +114,21 @@ export function RegisterForm() {
         societyName: values.societyName,
         admin: {
           email: values.email.trim(),
-          password: values.password,
+          ...(google ? {} : { password: values.password }),
           firstName: values.firstName,
           lastName: values.lastName,
         },
         legal: { termsVersion, dpaVersion, operatorPrivacyVersion, specificClausesApproved: true },
+        ...(google ? { google: { idToken: google.idToken, nonce: google.nonce } } : {}),
       });
+      forgetGoogleSignUp();
     } catch (error) {
+      const refused = googleErrorMessage(error);
+      if (refused) {
+        discardGoogleSignUp();
+        setFormError(refused);
+        return;
+      }
       if (isOutdated(error)) {
         setValue("contractAccepted", false);
         setValue("clausesApproved", false);
@@ -155,6 +182,7 @@ export function RegisterForm() {
               title="La tua società"
               description="Il nome con cui atleti e genitori vedranno la società quando si iscrivono."
             />
+            <GoogleSignUpChoice signUp={google} draft={() => ({ societyName: getValues("societyName") })} />
             <Input
               label="Nome della società"
               autoComplete="organization"
@@ -173,6 +201,7 @@ export function RegisterForm() {
               title="Il tuo accesso"
               description="Sarai l'amministratore della società. Con questi dati entri nell'app."
             />
+            {google ? <GoogleSignUpChoice signUp={google} draft={() => ({})} /> : null}
             <div className="grid gap-5 sm:grid-cols-2">
               <Input
                 label="Nome"
@@ -195,25 +224,30 @@ export function RegisterForm() {
               autoComplete="email"
               inputMode="email"
               required
+              readOnly={google !== null}
               hint="Sarà l'accesso dell'amministratore della società."
               error={errors.email?.message}
               {...register("email")}
             />
-            <PasswordInput
-              label="Password"
-              autoComplete="new-password"
-              required
-              hint="Almeno 8 caratteri."
-              error={errors.password?.message}
-              {...register("password")}
-            />
-            <PasswordInput
-              label="Ripeti la password"
-              autoComplete="new-password"
-              required
-              error={errors.confirmPassword?.message}
-              {...register("confirmPassword")}
-            />
+            {google ? null : (
+              <>
+                <PasswordInput
+                  label="Password"
+                  autoComplete="new-password"
+                  required
+                  hint="Almeno 8 caratteri."
+                  error={errors.password?.message}
+                  {...register("password")}
+                />
+                <PasswordInput
+                  label="Ripeti la password"
+                  autoComplete="new-password"
+                  required
+                  error={errors.confirmPassword?.message}
+                  {...register("confirmPassword")}
+                />
+              </>
+            )}
             <fieldset className="flex flex-col gap-4 border-t border-line pt-5">
               <legend className="sr-only">Testi da accettare</legend>
               <Checkbox

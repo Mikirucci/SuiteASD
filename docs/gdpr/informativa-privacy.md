@@ -1,6 +1,6 @@
 # Informativa privacy per tesserati, famiglie e collaboratori
 
-**Versione 1.0 — 12 dicembre 2026**
+**Versione 1.1 — 27 dicembre 2026**
 
 Questa informativa è data da **{{SOCIETA_NOME}}** a chi partecipa alla sua attività, ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 («GDPR»). Ha una **parte comune** e un **modulo per ogni categoria di persone**: leggi la parte comune e il modulo che ti riguarda. Se sei un genitore, leggi anche il modulo dei figli.
 
@@ -23,16 +23,17 @@ Arrivano di norma **da te** (o dal genitore, per i minori). Alcuni li inserisce 
 - **Nella società, solo chi ne ha bisogno per il proprio ruolo.** Amministratori e segreteria vedono tutto quello che serve a gestire la società. Allenatori e staff vedono i dati sportivi e lo **stato** dei documenti (in regola, in scadenza, mancante) dei tesserati delle proprie squadre, **mai il file** del certificato. Atleti e genitori vedono solo i propri dati e quelli dei figli.
 - **Ogni apertura del file di un certificato è registrata** (chi, quando) e il registro si conserva 6 mesi.
 - **Il gestore della piattaforma e i suoi fornitori**, legati da contratto: **Aruba S.p.A.** (server e copie di sicurezza cifrate, in Italia) e **Resend, Inc.** (invio delle email, dalla regione dell'Unione europea). L'elenco aggiornato è in [/sub-responsabili](/sub-responsabili).
+- **Google**, solo se scegli tu di registrarti o di accedere con il tuo account Google: vai sulle pagine di Google, che ci conferma il tuo indirizzo email e, quando ti registri, ti propone nome e cognome (li puoi cambiare). Google Ireland Limited tratta questi accessi come **titolare autonomo**, secondo la sua [informativa di Google](https://policies.google.com/privacy). Non è obbligatorio: puoi sempre usare email e password.
 - **Federazioni ed enti di promozione sportiva** solo per il tesseramento e le gare, e **chi ha un obbligo di legge** (autorità, consulenti fiscali). Sono titolari autonomi dei dati che ricevono.
 - **Non vendiamo né cediamo i dati** e non li usiamo per pubblicità.
 
 ## 4. Trasferimenti fuori dall'Unione europea
 
-I dati sono conservati in Italia. Resend è una società con sede negli Stati Uniti: le email partono dalla sua regione europea, ma un accesso dagli USA non si può escludere; per questo il trasferimento è coperto dall'**EU-US Data Privacy Framework** e da **clausole contrattuali standard**. Puoi chiedere copia delle garanzie a **{{SOCIETA_EMAIL_PRIVACY}}**.
+I dati sono conservati in Italia. Resend è una società con sede negli Stati Uniti: le email partono dalla sua regione europea, ma un accesso dagli USA non si può escludere; per questo il trasferimento è coperto dall'**EU-US Data Privacy Framework** e da **clausole contrattuali standard**. Puoi chiedere copia delle garanzie a **{{SOCIETA_EMAIL_PRIVACY}}**. Se usi l'accesso con Google, Google può trattare i dati di quell'accesso anche negli Stati Uniti, con le garanzie descritte nella sua [informativa di Google](https://policies.google.com/privacy) (compreso l'EU-US Data Privacy Framework).
 
 ## 5. Accesso alla piattaforma e sicurezza
 
-Per consentirti l'accesso trattiamo email, password (salvata solo in forma non leggibile), verifica in due passaggi se attiva, sessioni e dispositivi, indirizzo IP e browser nei registri di sicurezza. Base giuridica: contratto o rapporto associativo (art. 6(1)(b)) e interesse legittimo alla sicurezza della piattaforma (art. 6(1)(f)). I registri di sicurezza si conservano **6 mesi**, le sessioni **30 giorni** dopo la scadenza.
+Per consentirti l'accesso trattiamo email, password se ne hai scelta una (salvata solo in forma non leggibile) oppure la conferma del tuo indirizzo ricevuta da Google, il codice che ti mandiamo via email se hai attivato la verifica in due passaggi (valido 10 minuti, salvato solo in forma non leggibile), sessioni e dispositivi, indirizzo IP e browser nei registri di sicurezza. Base giuridica: contratto o rapporto associativo (art. 6(1)(b)) e interesse legittimo alla sicurezza della piattaforma (art. 6(1)(f)). I registri di sicurezza si conservano **6 mesi**, le sessioni **30 giorni** dopo la scadenza.
 
 ## 6. Notifiche ed email
 
@@ -50,7 +51,7 @@ Puoi revocare in ogni momento un consenso che hai dato, senza effetti sul passat
 
 ## 8. Cookie
 
-La piattaforma non usa cookie: salva nel browser solo un'informazione tecnica per tenerti collegato ([/cookie](/cookie)).
+La piattaforma non usa cookie: salva nel browser solo le informazioni tecniche che servono a tenerti collegato ([/cookie](/cookie)). Se scegli di usare Google, sulle pagine di Google valgono i suoi cookie.
 
 ## 9. Decisioni automatizzate
 

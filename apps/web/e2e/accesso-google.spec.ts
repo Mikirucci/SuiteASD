@@ -27,3 +27,38 @@ test("signs in with Google and lands on the page that was asked for", async ({ p
   await expect(page).toHaveURL("/sezione-inesistente");
   expect(routed.bodies.get("POST /auth/google")).toMatchObject({ idToken: "google-token" });
 });
+
+test("registers a society with Google, without a password", async ({ page }) => {
+  await mockApi(page);
+  const routed = await routeApi(page, { permissions: [] }, ({ method, path }) => {
+    if (path === "/auth/google") return { body: { clientId: "client-1" } };
+    if (path === "/auth/register" && method === "POST") return { status: 201, body: SESSION };
+    return undefined;
+  });
+  const claims = Buffer.from(JSON.stringify({ email: "rita@gmail.com", given_name: "Rita", family_name: "Bianchi" })).toString("base64url");
+  await page.route("https://accounts.google.com/**", async (route) => {
+    const asked = new URL(route.request().url()).searchParams;
+    const answer = new URLSearchParams({ state: asked.get("state") ?? "", id_token: `header.${claims}.signature` });
+    await route.fulfill({ status: 302, headers: { location: `${asked.get("redirect_uri")}#${answer}` } });
+  });
+
+  await page.goto("/registrazione");
+  await page.getByLabel("Nome della società").fill("Aquile Volley");
+  await page.getByRole("button", { name: "Continua con Google" }).click();
+
+  await expect(page).toHaveURL("/registrazione");
+  await expect(page.getByLabel("Nome della società")).toHaveValue("Aquile Volley");
+  await page.getByRole("button", { name: "Continua", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Email" })).toHaveValue("rita@gmail.com");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
+  expect(await auditAccessibility(page)).toEqual([]);
+  await page.getByRole("checkbox", { name: /Dichiaro di avere i poteri/ }).check();
+  await page.getByRole("checkbox", { name: /Approvo in modo specifico/ }).check();
+  await page.getByRole("button", { name: "Crea la società" }).click();
+
+  await expect.poll(() => routed.bodies.get("POST /auth/register")).toMatchObject({
+    societyName: "Aquile Volley",
+    admin: { email: "rita@gmail.com", firstName: "Rita", lastName: "Bianchi" },
+    google: { idToken: `header.${claims}.signature` },
+  });
+});

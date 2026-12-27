@@ -3,7 +3,9 @@
 > Leggere questo file all'inizio di ogni conversazione. Va aggiornato a ogni tappa e **obbligatoriamente prima di esaurire i token**.
 > Regole del team: `CLAUDE.md`. Specifica: `docs/SPEC.md`. Decisioni: `docs/DECISIONS.md`. Guide: `docs/API.md`, `docs/FRONTEND.md`. Sicurezza e passi per la produzione: `docs/SECURITY.md`.
 
-**Accesso con Google (2026-12-27, branch `claude/project-thread-1l1ts0`, D-70):** pulsante "Accedi con Google" nel login e pagina di ritorno `/accedi/google`; `POST /auth/google` nel backend (ADR-0029). Si vede solo con `GOOGLE_CLIENT_ID` configurato. Verifica: backend `./mvnw verify` 1549 test; web typecheck, lint, 1452 unit, 178 E2E con API simulata. Non provato con un account Google vero (serve il client ID). Da fare prima dei dati reali: nominare Google nell'informativa privacy.
+**Registrazione con Google e testi legali (2026-12-27, branch `claude/project-thread-1l1ts0`, D-71):** "Continua con Google" in registrazione, invito e iscrizione, al posto della password; testi legali nuovi (privacy 1.1, privacy del gestore 1.2, termini, cookie, accordo e sub-responsabili 1.1, bozze non riviste da un legale). Web e backend vanno pubblicati insieme. Verifica: backend `./mvnw verify` 1556 test; web typecheck, lint, 1455 unit, 179 E2E con API simulata. Non provato con un account Google vero.
+
+**Accesso con Google (2026-12-27, branch `claude/project-thread-1l1ts0`, D-70):** pulsante "Accedi con Google" nel login e pagina di ritorno `/accedi/google`; `POST /auth/google` nel backend (ADR-0029). Si vede solo con `GOOGLE_CLIENT_ID` configurato. Verifica: backend `./mvnw verify` 1549 test; web typecheck, lint, 1452 unit, 178 E2E con API simulata. Non provato con un account Google vero (serve il client ID).
 
 **Verifica in due passaggi via email (2026-12-27, branch `claude/project-thread-1n10uq`, D-69):** il codice arriva per email al posto dell'app di autenticazione; tolti QR e codici di recupero. Richiede il backend dello stesso branch (ADR-0028), da pubblicare insieme.
 

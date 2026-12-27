@@ -1,6 +1,6 @@
 # Termini di servizio di SuiteASD
 
-**Versione 1.0 — 12 dicembre 2026**
+**Versione 1.1 — 27 dicembre 2026**
 
 Questi termini regolano l'uso di SuiteASD da parte della società o associazione sportiva che si registra. Si accettano con un clic alla registrazione, insieme all'[Accordo di trattamento dei dati](/accordo-trattamento).
 
@@ -22,7 +22,7 @@ SuiteASD non incassa pagamenti per conto della Società: registra quelli che la 
 
 3.2 La Società decide chi invitare e con quale ruolo (amministratore, segreteria, allenatore, staff, atleta, genitore) e risponde di come i suoi collaboratori usano la piattaforma. Toglie l'accesso a chi non ne ha più titolo.
 
-3.3 Le credenziali sono personali e non si cedono. Per amministratori e segreteria è obbligatoria la **verifica in due passaggi**: finché non è attivata, dopo il periodo di tolleranza mostrato nella piattaforma, le funzioni di gestione non sono disponibili.
+3.3 Le credenziali sono personali e non si cedono. Si entra con email e password oppure, se il Gestore lo ha attivato, con un **account Google** (Gmail o Google Workspace) che ha la stessa email: è una scelta di chi accede, sottostà anche alle condizioni di Google e chi la fa protegge il proprio account Google. Il Gestore non risponde delle interruzioni di Google: si può sempre scegliere una password con «Password dimenticata». La **verifica in due passaggi** è un codice inviato via email e chiesto dopo la password; non è chiesto a chi entra con Google, che ha già provato di possedere la casella. Per amministratori e segreteria la verifica in due passaggi è obbligatoria: finché non è attivata, dopo il periodo di tolleranza mostrato nella piattaforma, le funzioni di gestione non sono disponibili.
 
 3.4 Chi scopre un uso non autorizzato di un account scrive subito a **{{GESTORE_EMAIL_PRIVACY}}**.
 

@@ -2,9 +2,10 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { authApi } from "@/lib/api";
-import { startGoogleSignIn } from "./google-sign-in";
+import { discardGoogleSignUp, startGoogleSignIn, type GoogleSignUp, type SignUpDraft } from "./google-sign-in";
 
 /** The Google mark, in its own colors as the Google branding rules ask. */
 function GoogleMark() {
@@ -18,9 +19,8 @@ function GoogleMark() {
   );
 }
 
-/** "Accedi con Google": shown only when the server has Google configured. */
-export function GoogleSignInButton() {
-  const next = useSearchParams().get("next");
+/** The client id of Google, or null while the sign-in with Google is off (or unknown). */
+function useGoogleClientId(): string | null {
   const [clientId, setClientId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -33,17 +33,55 @@ export function GoogleSignInButton() {
     return () => controller.abort();
   }, []);
 
-  if (!clientId) return null;
+  return clientId;
+}
+
+function LeaveForGoogle({ clientId, label, next, draft }: { clientId: string; label: string; next: () => string; draft?: () => SignUpDraft }) {
   return (
     <Button
       type="button"
       variant="secondary"
       size="lg"
       fullWidth
-      onClick={() => window.location.assign(startGoogleSignIn(clientId, next ?? "/"))}
+      onClick={() => window.location.assign(startGoogleSignIn(clientId, next(), draft?.()))}
     >
       <GoogleMark />
-      Accedi con Google
+      {label}
     </Button>
+  );
+}
+
+/** "Accedi con Google": shown only when the server has Google configured. */
+export function GoogleSignInButton() {
+  const next = useSearchParams().get("next");
+  const clientId = useGoogleClientId();
+
+  if (!clientId) return null;
+  return <LeaveForGoogle clientId={clientId} label="Accedi con Google" next={() => next ?? "/"} />;
+}
+
+/**
+ * At the top of a sign-up form: the way to go on with Google, or, once back from Google, the account in use and the way
+ * to give it up. `draft` is what the form wants to find again.
+ */
+export function GoogleSignUpChoice({ signUp, draft }: { signUp: GoogleSignUp | null; draft: () => SignUpDraft }) {
+  const clientId = useGoogleClientId();
+
+  if (signUp) {
+    return (
+      <Alert tone="info">
+        Continui con Google come <strong className="font-semibold break-all">{signUp.email}</strong>: non serve una password.{" "}
+        <button type="button" onClick={discardGoogleSignUp} className="min-h-11 font-medium underline underline-offset-4">
+          Usa invece email e password
+        </button>
+      </Alert>
+    );
+  }
+  if (!clientId) return null;
+  return (
+    <div className="flex flex-col gap-4">
+      <LeaveForGoogle clientId={clientId} label="Continua con Google" next={() => `${window.location.pathname}${window.location.search}`} draft={draft} />
+      <p className="text-center text-sm text-fg-muted">oppure compila il modulo</p>
+    </div>
   );
 }

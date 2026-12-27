@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { api, useApiMutation, useApiQuery, type SessionResponse } from "@/lib/api";
+import { api, useApiMutation, useApiQuery, type GoogleCredential, type SessionResponse } from "@/lib/api";
 
 export type JoinLinkStatus = "ACTIVE" | "EXPIRED" | "REVOKED" | "EXHAUSTED";
 
@@ -60,8 +60,10 @@ export function useJoinInfo(code: string) {
 }
 
 export interface EnrolBody {
+  /** Instead of the account password. */
+  google?: GoogleCredential;
   kind: "ATLETA" | "GENITORE";
-  account: { email: string; password: string; firstName: string; lastName: string; phone?: string };
+  account: { email: string; password?: string; firstName: string; lastName: string; phone?: string };
   athlete: {
     firstName?: string;
     lastName?: string;
