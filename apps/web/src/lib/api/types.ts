@@ -93,6 +93,18 @@ export interface LoginBody {
   societyId?: string;
 }
 
+/** The client id of Google, or null while the sign-in with Google is off. */
+export interface GoogleSignInSettings {
+  clientId: string | null;
+}
+
+export interface GoogleLoginBody {
+  idToken: string;
+  /** The nonce this browser sent to Google for this attempt. */
+  nonce: string;
+  societyId?: string;
+}
+
 export interface RegisterBody {
   societyName: string;
   admin: {

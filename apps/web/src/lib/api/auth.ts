@@ -1,11 +1,14 @@
 import type { ApiClient } from "./client";
 import type { SessionChange, TokenStore } from "./token-store";
-import { isTwoFactorChallenge, type LoginBody, type MeResponse, type RegisterBody, type SessionResponse, type SignInResult, type TwoFactorVerifyBody } from "./types";
+import { isTwoFactorChallenge, type GoogleLoginBody, type GoogleSignInSettings, type LoginBody, type MeResponse, type RegisterBody, type SessionResponse, type SignInResult, type TwoFactorVerifyBody } from "./types";
 
 export interface AuthApi {
   register(body: RegisterBody): Promise<SessionResponse>;
   /** Starts the session, unless the account asks for the code of its app: then nothing is stored yet. */
   login(body: LoginBody): Promise<SignInResult>;
+  googleSettings(signal?: AbortSignal): Promise<GoogleSignInSettings>;
+  /** Like `login`, with the token Google returned instead of the password. */
+  loginWithGoogle(body: GoogleLoginBody): Promise<SignInResult>;
   /** The second step: the code of the app (or a recovery code) for the challenge the sign-in returned. */
   verifyTwoFactor(body: TwoFactorVerifyBody): Promise<SessionResponse>;
   /** Revokes the refresh token on the server (best effort) and forgets the session locally. */
@@ -25,14 +28,17 @@ export function createAuthApi(client: ApiClient, tokens: TokenStore): AuthApi {
     return session;
   }
 
+  async function firstStep(promise: Promise<SignInResult>): Promise<SignInResult> {
+    const result = await promise;
+    if (!isTwoFactorChallenge(result)) tokens.setTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
+    return result;
+  }
+
   return {
     register: (body) => startSession(client.post<SessionResponse>("/auth/register", body, { auth: false })),
-    login: async (body) => {
-      const result = await client.post<SignInResult>("/auth/login", body, { auth: false });
-      if (isTwoFactorChallenge(result)) return result;
-      tokens.setTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
-      return result;
-    },
+    login: (body) => firstStep(client.post<SignInResult>("/auth/login", body, { auth: false })),
+    googleSettings: (signal) => client.get<GoogleSignInSettings>("/auth/google", { auth: false, signal }),
+    loginWithGoogle: (body) => firstStep(client.post<SignInResult>("/auth/google", body, { auth: false })),
     verifyTwoFactor: (body) => startSession(client.post<SessionResponse>("/auth/2fa/verify", body, { auth: false })),
     logout: async () => {
       const refreshToken = tokens.getRefreshToken();

@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "./auth-provider";
+import { GoogleSignInButton } from "./google-sign-in-button";
 import {
   describeLoginError,
   PASSWORD_UPDATED_MESSAGE,
@@ -88,6 +89,7 @@ export function LoginForm() {
       <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
         Accedi
       </Button>
+      <GoogleSignInButton />
       <p className="text-center text-sm text-fg-muted">
         Non hai ancora una società?{" "}
         <Link href="/registrazione" className="font-medium text-primary-fg underline-offset-4 hover:underline">

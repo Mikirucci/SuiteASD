@@ -106,7 +106,7 @@ Griglia 3×4 nella home "Altro". Implementare in fasi successive (MVP minimo = l
 
 - **Frontend:** Next.js (App Router) + TypeScript + Tailwind + shadcn/ui; Framer Motion per le animazioni. Il frontend consuma **le stesse API pubbliche** che userà l'app mobile (niente logica di business o accessi diretti al DB nel frontend). PWA/Web Push rimandati.
 - **Backend:** servizio API separato e indipendente dal frontend (es. NestJS o Fastify, REST + OpenAPI; **no tRPC**, perché legato a un client TypeScript); **PostgreSQL** (Prisma o Drizzle) con **Row-Level Security / tenant_id** su ogni tabella; storage file S3-compatibile per documenti.
-- **Auth:** **token-based** (access token JWT breve + refresh token ruotato) utilizzabile sia dal web sia da un client mobile; email+password e magic link, 2FA opzionale, inviti per ruolo; collegamento genitore↔atleta.
+- **Auth:** **token-based** (access token JWT breve + refresh token ruotato) utilizzabile sia dal web sia da un client mobile; email+password, magic link e accesso con Google (D-70), 2FA opzionale, inviti per ruolo; collegamento genitore↔atleta.
 - **Job/automazioni:** scheduler + coda (es. BullMQ/Redis o pg-boss) per promemoria, convocazioni, ricevute, ricalcolo classifiche; ogni job idempotente e loggato.
 - **Email:** Resend + React Email per template. **PDF:** ricevute e moduli.
 - **Qualità:** test unitari su regole di business (classifica, scadenze, soglie), test e2e sui flussi chiave, CI, migrazioni versionate, seed demo.

@@ -6,10 +6,12 @@ import {
   authApi,
   api,
   isTwoFactorChallenge,
+  type GoogleLoginBody,
   type LoginBody,
   type MeResponse,
   type RegisterBody,
   type SessionResponse,
+  type SignInResult,
   type TwoFactorChallenge,
   type TwoFactorVerifyBody,
 } from "@/lib/api";
@@ -27,6 +29,8 @@ export interface AuthContextValue {
   me: MeResponse | null;
   /** Signs in, or returns the challenge when the account asks for the code of its app (nothing is signed in yet). */
   login(body: LoginBody): Promise<TwoFactorChallenge | null>;
+  /** Like `login`, with the token Google returned. */
+  loginWithGoogle(body: GoogleLoginBody): Promise<TwoFactorChallenge | null>;
   /** The second step of a sign-in: the code of the app or a recovery code. */
   verifyTwoFactor(body: TwoFactorVerifyBody): Promise<SessionResponse>;
   register(body: RegisterBody): Promise<void>;
@@ -96,13 +100,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [queryClient]);
 
-  const login = useCallback(async (body: LoginBody) => {
-    const result = await authApi.login(body);
+  const finishFirstStep = useCallback(async (result: SignInResult) => {
     if (isTwoFactorChallenge(result)) return result;
     setSessionExpired(false);
     setState({ status: "authenticated", me: await authApi.me() });
     return null;
   }, []);
+
+  const login = useCallback(async (body: LoginBody) => finishFirstStep(await authApi.login(body)), [finishFirstStep]);
+
+  const loginWithGoogle = useCallback(
+    async (body: GoogleLoginBody) => finishFirstStep(await authApi.loginWithGoogle(body)),
+    [finishFirstStep],
+  );
 
   const verifyTwoFactor = useCallback(
     async (body: TwoFactorVerifyBody) => {
@@ -143,8 +153,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status: state.status, sessionExpired, me: state.me, login, verifyTwoFactor, register, logout, adoptSession, refresh }),
-    [state, sessionExpired, login, verifyTwoFactor, register, logout, adoptSession, refresh],
+    () => ({ status: state.status, sessionExpired, me: state.me, login, loginWithGoogle, verifyTwoFactor, register, logout, adoptSession, refresh }),
+    [state, sessionExpired, login, loginWithGoogle, verifyTwoFactor, register, logout, adoptSession, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
