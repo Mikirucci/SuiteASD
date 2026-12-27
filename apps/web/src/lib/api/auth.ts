@@ -1,11 +1,14 @@
 import type { ApiClient } from "./client";
 import type { SessionChange, TokenStore } from "./token-store";
-import { isTwoFactorChallenge, type LoginBody, type MeResponse, type RegisterBody, type SessionResponse, type SignInResult, type TwoFactorVerifyBody } from "./types";
+import { isTwoFactorChallenge, type GoogleLoginBody, type GoogleSignInSettings, type LoginBody, type MeResponse, type RegisterBody, type SessionResponse, type SignInResult, type TwoFactorVerifyBody } from "./types";
 
 export interface AuthApi {
   register(body: RegisterBody): Promise<SessionResponse>;
   /** Starts the session, unless the account asks for the code sent by email: then nothing is stored yet. */
   login(body: LoginBody): Promise<SignInResult>;
+  googleSettings(signal?: AbortSignal): Promise<GoogleSignInSettings>;
+  /** Like `login` with the token Google returned, without the second step: Google already proved the mailbox. */
+  loginWithGoogle(body: GoogleLoginBody): Promise<SessionResponse>;
   /** The second step: the code of the email for the challenge the sign-in returned. */
   verifyTwoFactor(body: TwoFactorVerifyBody): Promise<SessionResponse>;
   /** Revokes the refresh token on the server (best effort) and forgets the session locally. */
@@ -33,6 +36,8 @@ export function createAuthApi(client: ApiClient, tokens: TokenStore): AuthApi {
       tokens.setTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
       return result;
     },
+    googleSettings: (signal) => client.get<GoogleSignInSettings>("/auth/google", { auth: false, signal }),
+    loginWithGoogle: (body) => startSession(client.post<SessionResponse>("/auth/google", body, { auth: false })),
     verifyTwoFactor: (body) => startSession(client.post<SessionResponse>("/auth/2fa/verify", body, { auth: false })),
     logout: async () => {
       const refreshToken = tokens.getRefreshToken();

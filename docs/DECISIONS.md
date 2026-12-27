@@ -265,3 +265,7 @@ Stesso stile di D-67 su tutte le pagine di chi gestisce la società. Per l'aspet
 
 ### D-69. Il secondo passaggio è un codice via email (richiesta del 27/12/2026)
 L'app di autenticazione con i codici di recupero da conservare era scomoda. Ora dopo la password arriva un codice di 6 cifre via email (10 minuti, un nuovo invio al massimo una volta al minuto); attivazione e disattivazione si confermano allo stesso modo. Tolti codice QR, codici di recupero e la dipendenza `qrcode`. Protegge meno di prima: chi controlla la casella può reimpostare la password e ricevere il codice. Il link di accesso non chiede il codice. In locale, senza Resend, il codice si legge nel log del backend. Decisione tecnica: ADR-0028 del backend. Web e backend vanno rilasciati insieme.
+
+## D-70 — Accesso con Google (2026-12-27)
+
+Richiesta: accesso con Google per tutti i ruoli. **Scelte:** (1) entra solo chi ha già un account con la stessa email; Google non ne crea (ruolo e accettazioni arrivano da registrazione, invito o iscrizione). (2) Solo indirizzi Gmail o Google Workspace, quelli di cui Google è garante; gli altri entrano con la password. (3) Nessuno script di Google nelle nostre pagine: si va su Google e si torna su `/accedi/google` con un ID token (flusso OpenID Connect), così la cookie policy resta vera fino al clic. (4) Il pulsante c'è solo se il server ha un client ID. (5) Con Google non si chiede il codice via email di D-69: la casella è già provata, come con il link di accesso. Dettagli in ADR-0029 del backend.
