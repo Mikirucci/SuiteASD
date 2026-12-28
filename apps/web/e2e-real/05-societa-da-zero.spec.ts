@@ -59,14 +59,17 @@ function pathOf(text: string | null, pattern: RegExp): string {
 test.describe("società nuova, dalla registrazione alle convocazioni, sul backend reale", () => {
   test("Rita registra la società e trova la home con il percorso Per iniziare e il menu a gruppi", async ({ page }) => {
     await page.goto("/registrazione");
-    await page.getByLabel("Nome della società").fill(SOCIETY);
-    await page.getByRole("button", { name: "Continua" }).click();
-
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
     await page.getByRole("textbox", { name: "Nome", exact: true }).fill(rita.firstName);
     await page.getByRole("textbox", { name: "Cognome", exact: true }).fill(rita.lastName);
     await page.getByRole("textbox", { name: "Email" }).fill(rita.email);
     await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
     await page.getByLabel("Ripeti la password").fill(DEMO_PASSWORD);
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+    await page.getByLabel("Nome della società").fill(SOCIETY);
+    await page.getByLabel("Sport").selectOption("VOLLEY");
+    await page.getByLabel("Tipo di società").selectOption("ASD");
+    await page.getByLabel("Quanti atleti").selectOption("UP_TO_50");
     await page.getByRole("checkbox", { name: /Dichiaro di avere i poteri/ }).check();
     await page.getByRole("checkbox", { name: /clausole indicate al punto 13/ }).check();
     await page.getByRole("button", { name: "Crea la società" }).click();

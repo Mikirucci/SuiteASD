@@ -47,9 +47,11 @@ async function openPage(token: string) {
   return view;
 }
 
+const haveAccount = () => userEvent.click(screen.getByRole("radio", { name: "Ho già un account" }));
+
 async function fill({ first = "Marco", last = "Bianchi", password = "Sup3rSegreta!" } = {}) {
-  if (first) await userEvent.type(screen.getByLabelText("Nome"), first);
-  if (last) await userEvent.type(screen.getByLabelText("Cognome"), last);
+  if (first) await userEvent.type(screen.getByLabelText(/^Nome/), first);
+  if (last) await userEvent.type(screen.getByLabelText(/^Cognome/), last);
   await userEvent.type(screen.getByLabelText(/^Password/), password);
   await userEvent.click(await screen.findByRole("checkbox", { name: /Ho letto l'informativa privacy.*di Aquile Volley \(versione 1\.2\)/ }));
 }
@@ -61,7 +63,7 @@ describe("AcceptInvitationPage", () => {
     stubApi({ "GET /legal/pages": legalPages, "GET /invitations/tok": info });
     const { container } = await openPage("tok");
     expect(screen.getByText(/L'invito è per m\*\*\*@example\.test/)).toBeInTheDocument();
-    expect(screen.getByText("Solo se non hai ancora un account.")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Sono nuovo" })).toBeChecked();
     await expectNoA11yViolations(container);
   });
 
@@ -84,7 +86,7 @@ describe("AcceptInvitationPage", () => {
       stubApi({ "GET /legal/pages": legalPages, "GET /invitations/tok": () => json(200, NAMELESS) });
       const { container } = await openPage("tok");
       expect(screen.getByLabelText(/^Email/)).toBeInTheDocument();
-      expect(screen.getByText(/Scrivi la tua email e scegli una password/)).toBeInTheDocument();
+      expect(screen.getByText("Crea il tuo account, o accedi se ne hai già uno.")).toBeInTheDocument();
       expect(screen.queryByText(/L'invito è per/)).not.toBeInTheDocument();
       await expectNoA11yViolations(container);
     });
@@ -191,6 +193,8 @@ describe("AcceptInvitationPage", () => {
   it("sends only the password when the person already has an account", async () => {
     const api = stubApi({ "GET /legal/pages": legalPages, "GET /invitations/tok": info, "POST /invitations/accept": () => json(200, SESSION) });
     await openPage("tok");
+    await haveAccount();
+    expect(screen.queryByLabelText(/^Nome/)).not.toBeInTheDocument();
     await fill({ first: "", last: "" });
     await submit();
     await vi.waitFor(() => expect(mocks.replace).toHaveBeenCalled());
@@ -237,16 +241,19 @@ describe("AcceptInvitationPage", () => {
   it("asks for the name when the invited email has no account yet", async () => {
     stubApi({ "GET /legal/pages": legalPages, "GET /invitations/tok": info, "POST /invitations/accept": () => problem(422, "profile_required") });
     await openPage("tok");
+    await haveAccount();
     await fill({ first: "", last: "" });
     await submit();
     expect(await screen.findByRole("alert")).toHaveTextContent("Per creare il tuo accesso servono nome e cognome.");
     expect(screen.getAllByText("Scrivilo: serve per creare il tuo accesso.")).toHaveLength(2);
+    expect(screen.getByRole("radio", { name: "Sono nuovo" })).toBeChecked();
     expect(mocks.replace).not.toHaveBeenCalled();
   });
 
   it("tells somebody with an account that the password does not match", async () => {
     stubApi({ "GET /legal/pages": legalPages, "GET /invitations/tok": info, "POST /invitations/accept": () => problem(401, "unauthorized") });
     await openPage("tok");
+    await haveAccount();
     await fill({ first: "", last: "" });
     await submit();
     expect(await screen.findByRole("alert")).toHaveTextContent("scrivi la password del tuo account");

@@ -9,7 +9,7 @@ export interface KindChoiceProps extends Omit<ComponentPropsWithRef<"input">, "t
 }
 
 /** One big selectable option of a radio group: the whole tile is the click target, the native radio keeps the keyboard. */
-function KindChoice({ icon: Icon, title, description, ...props }: KindChoiceProps) {
+export function KindChoice({ icon: Icon, title, description, ...props }: KindChoiceProps) {
   const titleId = useId();
   const descriptionId = useId();
   return (

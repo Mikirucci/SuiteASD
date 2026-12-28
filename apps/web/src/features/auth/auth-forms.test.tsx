@@ -9,7 +9,8 @@ import { LoginForm } from "./login-form";
 import { RegisterForm } from "./register-form";
 
 const search = vi.hoisted(() => ({ current: "" }));
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(search.current) }));
+const push = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(search.current), useRouter: () => ({ push }) }));
 
 const login = vi.fn();
 const registerSociety = vi.fn();
@@ -26,6 +27,7 @@ beforeEach(() => {
   search.current = "";
   login.mockReset();
   registerSociety.mockReset();
+  push.mockReset();
 });
 
 describe("LoginForm", () => {
@@ -118,13 +120,15 @@ describe("RegisterForm", () => {
     await userEvent.click(clausesBox());
   }
 
-  async function fillSociety() {
-    await userEvent.type(screen.getByLabelText(/^Nome della società/), "Aquile Volley");
-    await userEvent.click(screen.getByRole("button", { name: "Continua" }));
-    await screen.findByRole("heading", { level: 2, name: "Il tuo accesso" });
+  const next = () => userEvent.click(screen.getByRole("button", { name: "Continua" }));
+
+  /** From "Chi sei" to the account step. */
+  async function openAccount() {
+    await next();
+    await screen.findByRole("heading", { level: 2, name: "Il tuo account" });
   }
 
-  async function fillAccess(overrides: { email?: string; confirm?: string } = {}) {
+  async function fillAccount(overrides: { email?: string; confirm?: string } = {}) {
     await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Michele");
     await userEvent.type(screen.getByLabelText(/^Cognome/), "Rucci");
     await userEvent.type(screen.getByLabelText(/^Email/), overrides.email ?? "presidente@aquilevolley.it");
@@ -132,101 +136,133 @@ describe("RegisterForm", () => {
     await userEvent.type(screen.getByLabelText(/^Ripeti la password/), overrides.confirm ?? "una-password-valida");
   }
 
-  async function fillValid(overrides: { email?: string; confirm?: string } = {}) {
+  async function fillSociety() {
+    await userEvent.type(screen.getByLabelText(/^Nome della società/), "Aquile Volley");
+    await userEvent.selectOptions(screen.getByLabelText(/^Sport/), "VOLLEY");
+    await userEvent.selectOptions(screen.getByLabelText(/^Tipo di società/), "ASD");
+    await userEvent.selectOptions(screen.getByLabelText(/^Quanti atleti/), "UP_TO_50");
+  }
+
+  /** Up to the society step, ready to be filled. */
+  async function openSociety() {
+    await openAccount();
+    await fillAccount();
+    await next();
+    await screen.findByRole("heading", { level: 2, name: "La società" });
+  }
+
+  async function fillValid() {
+    await openSociety();
     await fillSociety();
-    await fillAccess(overrides);
     await acceptTexts();
   }
 
-  it("starts with the society only, with the progress and what happens next", () => {
+  const create = () => userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
+
+  it("starts by asking who the person is, with all the steps in sight", () => {
     renderWithProviders(<RegisterForm />);
-    expect(screen.getByText("Passo 1 di 2")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "La tua società" })).toBeInTheDocument();
+    expect(screen.getByText("Passo 1 di 3")).toBeInTheDocument();
     const steps = within(screen.getByRole("list", { name: "Passi del modulo" })).getAllByRole("listitem");
-    expect(steps).toHaveLength(2);
+    expect(steps.map((step) => step.textContent)).toEqual(["Chi sei", "Il tuo account", "La società"]);
     expect(steps[0]).toHaveAttribute("aria-current", "step");
-    expect(screen.getByLabelText(/^Nome della società/)).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Registro la mia società" })).toBeChecked();
     expect(screen.queryByLabelText(/^Email/)).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(/^Password/)).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Cosa succede dopo" })).toBeInTheDocument();
-    expect(within(screen.getByRole("list", { name: "Cosa succede dopo" })).getAllByRole("listitem")).toHaveLength(3);
   });
 
-  it("validates the society before moving on", async () => {
+  it("asks an athlete or a parent for the link of the society, and opens only links of this site", async () => {
     renderWithProviders(<RegisterForm />);
-    await userEvent.click(screen.getByRole("button", { name: "Continua" }));
-    expect(await screen.findByText("Il nome della società deve avere almeno 2 caratteri")).toBeInTheDocument();
-    expect(screen.getByLabelText(/^Nome della società/)).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByText("Passo 1 di 2")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: /Sono un atleta/ }));
+    await next();
+    expect(await screen.findByRole("heading", { level: 2, name: "Il link della società" })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Password/)).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/^Link ricevuto/), "https://altrove.example/qualcosa");
+    await userEvent.click(screen.getByRole("button", { name: "Apri il link" }));
+    expect(await screen.findByText(/Non è un link di SuiteASD/)).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+    await userEvent.clear(screen.getByLabelText(/^Link ricevuto/));
+    await userEvent.type(screen.getByLabelText(/^Link ricevuto/), "https://altrove.example/iscrizione/AbC123");
+    await userEvent.click(screen.getByRole("button", { name: "Apri il link" }));
+    expect(push).toHaveBeenCalledWith("/iscrizione/AbC123");
+  });
+
+  it("validates the account before moving on to the society", async () => {
+    renderWithProviders(<RegisterForm />);
+    await openAccount();
+    await next();
+    expect(await screen.findByText("Inserisci il nome")).toBeInTheDocument();
+    expect(screen.getByText("Inserisci il cognome")).toBeInTheDocument();
+    expect(screen.getByText("Inserisci un'email valida")).toBeInTheDocument();
+    expect(screen.getByText("Passo 2 di 3")).toBeInTheDocument();
+    expect(registerSociety).not.toHaveBeenCalled();
+  });
+
+  it("rejects short passwords and mismatching confirmation on the account step", async () => {
+    renderWithProviders(<RegisterForm />);
+    await openAccount();
+    await userEvent.type(screen.getByLabelText(/^Password/), "corta");
+    await next();
+    expect(await screen.findByText("La password deve avere almeno 8 caratteri")).toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText(/^Password/));
+    await fillAccount({ confirm: "un-altra-password" });
+    await next();
+    expect(await screen.findByText("Le password non coincidono")).toBeInTheDocument();
+    expect(screen.getByText("Passo 2 di 3")).toBeInTheDocument();
     expect(registerSociety).not.toHaveBeenCalled();
   });
 
   it("moves on with the Enter key and puts the focus on the new step", async () => {
     renderWithProviders(<RegisterForm />);
-    await userEvent.type(screen.getByLabelText(/^Nome della società/), "Aquile Volley{Enter}");
-    const heading = await screen.findByRole("heading", { level: 2, name: "Il tuo accesso" });
+    await openAccount();
+    await fillAccount();
+    await userEvent.type(screen.getByLabelText(/^Ripeti la password/), "{Enter}");
+    const heading = await screen.findByRole("heading", { level: 2, name: "La società" });
     await waitFor(() => expect(heading).toHaveFocus());
-    expect(screen.getByText("Passo 2 di 2")).toBeInTheDocument();
+    expect(screen.getByText("Passo 3 di 3")).toBeInTheDocument();
     expect(registerSociety).not.toHaveBeenCalled();
   });
 
   it("keeps what was typed when going back and forth", async () => {
     renderWithProviders(<RegisterForm />);
-    await fillSociety();
-    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Michele");
+    await openSociety();
+    await userEvent.type(screen.getByLabelText(/^Nome della società/), "Aquile Volley");
     await userEvent.click(screen.getByRole("button", { name: "Indietro" }));
-    const heading = await screen.findByRole("heading", { level: 2, name: "La tua società" });
+    const heading = await screen.findByRole("heading", { level: 2, name: "Il tuo account" });
     await waitFor(() => expect(heading).toHaveFocus());
-    expect(screen.getByLabelText(/^Nome della società/)).toHaveValue("Aquile Volley");
-    await userEvent.click(screen.getByRole("button", { name: "Continua" }));
-    expect(await screen.findByRole("textbox", { name: "Nome" })).toHaveValue("Michele");
+    expect(screen.getByRole("textbox", { name: "Nome" })).toHaveValue("Michele");
+    await next();
+    expect(await screen.findByLabelText(/^Nome della società/)).toHaveValue("Aquile Volley");
   });
 
-  it("rejects short passwords and mismatching confirmation without calling the API", async () => {
+  it("asks about the society before creating it", async () => {
     renderWithProviders(<RegisterForm />);
-    await fillSociety();
-    await userEvent.type(screen.getByLabelText(/^Password/), "corta");
-    await userEvent.type(screen.getByLabelText(/^Ripeti la password/), "diversa");
-    await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
-    expect(await screen.findByText("La password deve avere almeno 8 caratteri")).toBeInTheDocument();
+    await openSociety();
+    await create();
+    expect(await screen.findByText("Il nome della società deve avere almeno 2 caratteri")).toBeInTheDocument();
+    expect(screen.getByText("Scegli lo sport")).toBeInTheDocument();
+    expect(screen.getByText("Scegli il tipo di società")).toBeInTheDocument();
+    expect(screen.getByText("Indica quanti atleti avete")).toBeInTheDocument();
     expect(registerSociety).not.toHaveBeenCalled();
-  });
-
-  it("asks for the name and the email on the access step", async () => {
-    renderWithProviders(<RegisterForm />);
-    await fillSociety();
-    await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
-    expect(await screen.findByText("Inserisci il nome")).toBeInTheDocument();
-    expect(screen.getByText("Inserisci il cognome")).toBeInTheDocument();
-    expect(screen.getByText("Inserisci un'email valida")).toBeInTheDocument();
-    expect(registerSociety).not.toHaveBeenCalled();
-  });
-
-  it("shows a mismatch message when the confirmation differs", async () => {
-    renderWithProviders(<RegisterForm />);
-    await fillValid({ confirm: "un-altra-password" });
-    await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
-    expect(await screen.findByText("Le password non coincidono")).toBeInTheDocument();
   });
 
   it("maps the form to the API payload", async () => {
     registerSociety.mockResolvedValue(undefined);
     renderWithProviders(<RegisterForm />);
     await fillValid();
-    await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
+    await create();
     await waitFor(() =>
       expect(registerSociety).toHaveBeenCalledWith({
         societyName: "Aquile Volley",
         admin: { email: "presidente@aquilevolley.it", password: "una-password-valida", firstName: "Michele", lastName: "Rucci" },
         legal: { termsVersion: "1.0", dpaVersion: "1.1", operatorPrivacyVersion: "1.3", specificClausesApproved: true },
+        profile: { sport: "VOLLEY", legalForm: "ASD", athletes: "UP_TO_50" },
       }),
     );
   });
 
   it("needs both confirmations, and links the texts in another tab", async () => {
     renderWithProviders(<RegisterForm />);
+    await openSociety();
     await fillSociety();
-    await fillAccess();
     for (const [name, href] of [
       [/^Termini di servizio/, "/termini"],
       [/^Accordo di trattamento/, "/accordo-trattamento"],
@@ -255,8 +291,8 @@ describe("RegisterForm", () => {
   it("does not register while the versions of the texts are unknown", async () => {
     stubApi({});
     renderWithProviders(<RegisterForm />);
+    await openSociety();
     await fillSociety();
-    await fillAccess();
     await userEvent.click(screen.getByRole("checkbox", { name: /poteri per registrare/ }));
     await userEvent.click(clausesBox());
     await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
@@ -282,30 +318,28 @@ describe("RegisterForm", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Alcuni dati non sono validi");
   });
 
-  it("sends the user back to the society step when the server rejects the society name", async () => {
+  it("shows a rejected society name on its field", async () => {
     registerSociety.mockRejectedValue(problem(422, "validation_failed", [{ path: "societyName", message: "Too long" }]));
     renderWithProviders(<RegisterForm />);
     await fillValid();
-    await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
-    const field = await screen.findByLabelText(/^Nome della società/);
-    expect(field).toHaveAttribute("aria-invalid", "true");
-    await waitFor(() => expect(field).toHaveFocus());
-    expect(screen.getByText("Passo 1 di 2")).toBeInTheDocument();
+    await create();
+    const field = screen.getByLabelText(/^Nome della società/);
+    await waitFor(() => expect(field).toHaveAttribute("aria-invalid", "true"));
     expect(screen.getByRole("alert")).toHaveTextContent("Alcuni dati non sono validi");
-    await userEvent.click(screen.getByRole("button", { name: "Continua" }));
-    expect(await screen.findByRole("textbox", { name: "Nome" })).toHaveValue("Michele");
   });
 
-  it("has no detectable accessibility violations on either step, with errors too", async () => {
+  it("has no detectable accessibility violations on any step, with errors too", async () => {
     const { container } = renderWithProviders(<RegisterForm />);
     await expectNoA11yViolations(container);
-    await userEvent.click(screen.getByRole("button", { name: "Continua" }));
-    await screen.findByText("Il nome della società deve avere almeno 2 caratteri");
-    await expectNoA11yViolations(container);
-    await fillSociety();
-    await expectNoA11yViolations(container);
-    await userEvent.click(screen.getByRole("button", { name: "Crea la società" }));
+    await openAccount();
+    await next();
     await screen.findByText("Inserisci il cognome");
+    await expectNoA11yViolations(container);
+    await fillAccount();
+    await next();
+    await screen.findByRole("heading", { level: 2, name: "La società" });
+    await create();
+    await screen.findByText("Scegli lo sport");
     await expectNoA11yViolations(container);
   });
 });

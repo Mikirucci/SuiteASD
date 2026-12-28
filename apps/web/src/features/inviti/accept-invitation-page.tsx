@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Alert, Button, Checkbox, EmptyState, ErrorState, Input, Skeleton } from "@/components/ui";
+import { AccountModeSwitch, type AccountMode } from "@/features/auth/account-mode";
 import { useAuth } from "@/features/auth/auth-provider";
 import { hasAdministration } from "@/features/auth/areas";
 import { AuthHeading } from "@/features/auth/auth-frame";
@@ -24,6 +25,7 @@ import { ApiError, describeError, isTwoFactorChallenge, type Role, type TwoFacto
 import { acceptInvitation, useInvitationInfo, type InvitationInfo } from "./api";
 
 const name = z.string().trim().max(80, "Massimo 80 caratteri");
+const PROFILE_MESSAGE = "Scrivilo: serve per creare il tuo accesso.";
 
 const baseSchema = z.object({
   firstName: name,
@@ -33,17 +35,23 @@ const baseSchema = z.object({
   privacyRead: z.boolean().refine((value) => value, "Conferma di aver letto l'informativa privacy"),
 });
 
-/** A link that names nobody asks for the email: the account is made with it. With Google no password is asked. */
-function schemaFor(needsEmail: boolean, google: boolean) {
+const requiredName = name.min(1, PROFILE_MESSAGE);
+
+/**
+ * A link that names nobody asks for the email: the account is made with it. A new account needs a name; with Google no
+ * password is asked, and the account may already exist.
+ */
+function schemaFor(needsEmail: boolean, google: boolean, mode: AccountMode) {
+  const askedName = mode === "new" && !google ? requiredName : name;
   return baseSchema.extend({
+    firstName: askedName,
+    lastName: askedName,
     email: needsEmail ? z.email("Inserisci un'email valida").max(254, "L'email è troppo lunga") : baseSchema.shape.email,
     password: google ? z.string() : baseSchema.shape.password,
   });
 }
 
 type AcceptValues = z.infer<typeof baseSchema>;
-
-const PROFILE_MESSAGE = "Scrivilo: serve per creare il tuo accesso.";
 
 const UNUSABLE_MESSAGES: Record<string, string> = {
   invitation_expired: "Questo invito è scaduto. Chiedi a chi ti ha invitato di mandartene uno nuovo.",
@@ -83,7 +91,9 @@ function AcceptForm({ token, info, google }: { token: string; info: InvitationIn
   const legalPages = useLegalPages();
   const reloadLegalPages = useReloadLegalPages();
   const privacyVersion = versionOf(legalPages.data, "privacy");
-  const schema = useMemo(() => schemaFor(needsEmail, google !== null), [needsEmail, google]);
+  const [mode, setMode] = useState<AccountMode>("new");
+  const existing = mode === "existing" && !google;
+  const schema = useMemo(() => schemaFor(needsEmail, google !== null, mode), [needsEmail, google, mode]);
   const {
     register,
     handleSubmit,
@@ -114,8 +124,8 @@ function AcceptForm({ token, info, google }: { token: string; info: InvitationIn
         ...(google ? { google: { idToken: google.idToken, nonce: google.nonce } } : { password: values.password }),
         privacyVersion,
         ...(needsEmail ? { email: values.email } : {}),
-        ...(values.firstName ? { firstName: values.firstName } : {}),
-        ...(values.lastName ? { lastName: values.lastName } : {}),
+        ...(!existing && values.firstName ? { firstName: values.firstName } : {}),
+        ...(!existing && values.lastName ? { lastName: values.lastName } : {}),
       });
       if (isTwoFactorChallenge(result)) {
         setChallenge(result);
@@ -147,6 +157,7 @@ function AcceptForm({ token, info, google }: { token: string; info: InvitationIn
           return;
         }
         if (error.code === "profile_required") {
+          setMode("new");
           setError("firstName", { message: PROFILE_MESSAGE });
           setError("lastName", { message: PROFILE_MESSAGE });
           setFormError("Per creare il tuo accesso servono nome e cognome.");
@@ -191,11 +202,12 @@ function AcceptForm({ token, info, google }: { token: string; info: InvitationIn
         title={`Sei stato invitato da ${info.society.name} come ${ROLE_LABELS[info.role].toLowerCase()}.`}
         description={
           info.maskedEmail
-            ? `L'invito è per ${info.maskedEmail}. Scegli una password per entrare. Se hai già un account, scrivi la password che usi di solito.`
-            : "Scrivi la tua email e scegli una password per entrare. Se hai già un account con quell'email, scrivi la password che usi di solito."
+            ? `L'invito è per ${info.maskedEmail}. Crea il tuo account, o accedi se ne hai già uno.`
+            : "Crea il tuo account, o accedi se ne hai già uno."
         }
       />
       <form onSubmit={onSubmit} noValidate aria-label="Accetta l'invito" className="flex flex-col gap-4">
+        {google ? null : <AccountModeSwitch value={mode} onChange={setMode} />}
         {formError ? <Alert tone="danger">{formError}</Alert> : null}
         <GoogleSignUpChoice signUp={google} draft={() => ({})} />
         {needsEmail ? (
@@ -211,20 +223,18 @@ function AcceptForm({ token, info, google }: { token: string; info: InvitationIn
             {...register("email")}
           />
         ) : null}
-        <fieldset className="flex flex-col gap-4">
-          <legend className="mb-3 text-xs font-semibold text-fg-muted">Chi sei</legend>
-          <p className="-mt-1 text-sm text-fg-muted">Solo se non hai ancora un account.</p>
+        {existing ? null : (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Nome" autoComplete="given-name" error={errors.firstName?.message} {...register("firstName")} />
-            <Input label="Cognome" autoComplete="family-name" error={errors.lastName?.message} {...register("lastName")} />
+            <Input label="Nome" required={!google} autoComplete="given-name" error={errors.firstName?.message} {...register("firstName")} />
+            <Input label="Cognome" required={!google} autoComplete="family-name" error={errors.lastName?.message} {...register("lastName")} />
           </div>
-        </fieldset>
+        )}
         {google ? null : (
           <PasswordInput
             label="Password"
             required
-            autoComplete="new-password"
-            hint="Almeno 8 caratteri."
+            autoComplete={existing ? "current-password" : "new-password"}
+            hint={existing ? "La password del tuo account SuiteASD." : "Almeno 8 caratteri."}
             error={errors.password?.message}
             {...register("password")}
           />

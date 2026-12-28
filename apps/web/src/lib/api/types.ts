@@ -111,6 +111,22 @@ export interface GoogleCredential {
   nonce: string;
 }
 
+export type Sport =
+  | "VOLLEY"
+  | "FOOTBALL"
+  | "BASKETBALL"
+  | "RUGBY"
+  | "SWIMMING"
+  | "ATHLETICS"
+  | "GYMNASTICS"
+  | "DANCE"
+  | "MARTIAL_ARTS"
+  | "TENNIS"
+  | "MULTISPORT"
+  | "OTHER";
+
+export type AthleteRange = "UP_TO_50" | "FROM_51_TO_150" | "FROM_151_TO_300" | "OVER_300";
+
 export interface RegisterBody {
   societyName: string;
   admin: {
@@ -128,4 +144,10 @@ export interface RegisterBody {
     specificClausesApproved: true;
   };
   google?: GoogleCredential;
+  /** What the society tells about itself, to understand who uses the product. */
+  profile?: {
+    sport: Sport;
+    legalForm: "ASD" | "SSD" | "APS" | "OTHER";
+    athletes: AthleteRange;
+  };
 }

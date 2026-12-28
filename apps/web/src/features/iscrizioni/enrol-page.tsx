@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 import { useForm, useWatch, type Path } from "react-hook-form";
 import { z } from "zod";
 import { Alert, Button, Checkbox, EmptyState, ErrorState, Input, Select, Skeleton } from "@/components/ui";
+import { AccountModeSwitch, type AccountMode } from "@/features/auth/account-mode";
 import { useAuth } from "@/features/auth/auth-provider";
 import { StepHeading, Stepper, useFormSteps } from "@/features/auth/form-steps";
 import { googleErrorMessage } from "@/features/auth/google-errors";
@@ -240,6 +241,8 @@ function EnrolForm({ code, info, google }: { code: string; info: JoinInfo; googl
     },
   });
   const { step, goTo, headingRef } = useFormSteps<EnrolField>(setFocus, google ? ACCOUNT_STEP : CHOICE_STEP);
+  const [mode, setMode] = useState<AccountMode>("new");
+  const existing = mode === "existing";
   const kind = useWatch({ control, name: "kind" });
   const guardian = kind === "GENITORE";
   const [childFirstName, childLastName] = useWatch({ control, name: ["athleteFirstName", "athleteLastName"] });
@@ -362,6 +365,7 @@ function EnrolForm({ code, info, google }: { code: string; info: JoinInfo; googl
                   : "Con questi dati entri nella tua area personale."
               }
             />
+            {google ? null : <AccountModeSwitch value={mode} onChange={setMode} />}
             <GoogleSignUpChoice
               signUp={google}
               draft={() => ({ kind: getValues("kind"), relation: getValues("relation"), phone: getValues("phone") })}
@@ -376,8 +380,8 @@ function EnrolForm({ code, info, google }: { code: string; info: JoinInfo; googl
               <PasswordInput
                 label="Password"
                 required
-                autoComplete="new-password"
-                hint="Almeno 8 caratteri. Se hai già un account, scrivi la tua password di sempre."
+                autoComplete={existing ? "current-password" : "new-password"}
+                hint={existing ? "La password del tuo account SuiteASD." : "Almeno 8 caratteri."}
                 error={errors.password?.message}
                 {...register("password")}
               />

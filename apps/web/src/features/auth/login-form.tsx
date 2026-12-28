@@ -65,6 +65,7 @@ export function LoginForm() {
       {sessionExpired ? <Alert tone="info">{SESSION_EXPIRED_MESSAGE}</Alert> : null}
       {passwordUpdated ? <Alert tone="success">{PASSWORD_UPDATED_MESSAGE}</Alert> : null}
       {formError ? <Alert tone="danger">{formError}</Alert> : null}
+      <GoogleSignInButton />
       <Input
         label="Email"
         type="email"
@@ -90,11 +91,10 @@ export function LoginForm() {
       <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
         Accedi
       </Button>
-      <GoogleSignInButton />
       <p className="text-center text-sm text-fg-muted">
-        Non hai ancora una società?{" "}
+        Non hai un account?{" "}
         <Link href="/registrazione" className="font-medium text-primary-fg underline-offset-4 hover:underline">
-          Registrala
+          Registrati
         </Link>
       </p>
     </form>

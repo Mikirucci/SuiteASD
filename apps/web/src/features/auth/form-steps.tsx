@@ -11,24 +11,26 @@ export interface StepperProps {
   className?: string;
 }
 
-/** Progress of a multi-step form: "Passo 2 di 3" and a thin bar. The names of the steps are for screen readers, the heading below shows the current one. */
+/** Progress of a multi-step form: the names of all the steps, so the person sees where they are and what comes next. */
 export function Stepper({ steps, current, className }: StepperProps) {
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
-      <p className="text-sm font-medium text-fg-muted">
+    <div className={className}>
+      <p className="sr-only">
         Passo {current + 1} di {steps.length}
       </p>
-      <ol aria-label="Passi del modulo" className="grid auto-cols-fr grid-flow-col gap-1">
+      <ol aria-label="Passi del modulo" className="grid auto-cols-fr grid-flow-col gap-2">
         {steps.map((step, index) => (
           <li
             key={step}
             aria-current={index === current ? "step" : undefined}
-            className={cn("h-1 rounded-full transition-colors duration-150 ease-soft", index <= current ? "bg-primary" : "bg-ink-200")}
+            className={cn(
+              "border-t-4 pt-2 text-xs transition-colors duration-150 ease-soft",
+              index <= current ? "border-primary" : "border-ink-200",
+              index === current ? "font-semibold text-fg" : "text-fg-muted",
+            )}
           >
-            <span className="sr-only">
-              {step}
-              {index < current ? " (completato)" : null}
-            </span>
+            {step}
+            {index < current ? <span className="sr-only"> (completato)</span> : null}
           </li>
         ))}
       </ol>
