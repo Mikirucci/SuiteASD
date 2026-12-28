@@ -82,3 +82,18 @@ export interface EnrolBody {
 export function enrol(code: string, body: EnrolBody): Promise<SessionResponse> {
   return api.post<SessionResponse>(`/join/${code}`, body, { auth: false });
 }
+
+export interface SocietyLinkBody {
+  code: string;
+  kind: EnrolBody["kind"];
+  athlete: EnrolBody["athlete"];
+  phone?: string;
+  relation: EnrolBody["relation"];
+  privacyVersion: string;
+  guardianDeclaration?: true;
+}
+
+/** Brings the signed-in personal account into the society of the code: the answer is a new session inside it. */
+export function linkToSociety(body: SocietyLinkBody): Promise<SessionResponse> {
+  return api.post<SessionResponse>("/me/society-link", body);
+}

@@ -126,15 +126,70 @@ test.describe("society registration", () => {
     expect(await auditAccessibility(page)).toEqual([]);
   });
 
-  test("sends an athlete from the pasted link to the enrolment", async ({ page }) => {
+  test("gives an athlete an account with a locked dashboard, which the code of the society opens", async ({ page }) => {
     await mockApi(page);
+    let linked = false;
+    const user = { id: "u9", email: "marco@example.it", firstName: "Marco", lastName: "Riva", emailVerified: true };
+    const society = { id: "s1", name: "Aquile Volley" };
+    const session = (inside: boolean) => ({
+      accessToken: "access-token-9",
+      refreshToken: "refresh-token-9",
+      tokenType: "Bearer",
+      expiresIn: 900,
+      user,
+      society: inside ? society : null,
+      roles: inside ? ["ATLETA"] : [],
+    });
+    const me = () => ({
+      user: { ...user, phone: null },
+      society: linked ? { ...society, slug: "aquile-volley" } : null,
+      signedUpAs: "ATLETA",
+      roles: linked ? ["ATLETA"] : [],
+      permissions: [],
+      societies: linked ? [{ ...society, roles: ["ATLETA"] }] : [],
+      member: null,
+      children: [],
+    });
+    const headers = {
+      "access-control-allow-origin": "http://localhost:3000",
+      "access-control-allow-headers": "authorization,content-type,idempotency-key",
+      "content-type": "application/json",
+    };
+    await page.route(/\/api\/v1\/(auth\/register\/account|me|me\/society-link|join\/[^/]+)$/, async (route) => {
+      const request = route.request();
+      if (request.method() === "OPTIONS") return route.fallback();
+      const path = new URL(request.url()).pathname.replace(/^\/api\/v1/, "");
+      if (path === "/me") return route.fulfill({ headers, json: me() });
+      if (path === "/auth/register/account") return route.fulfill({ status: 201, headers, json: session(false) });
+      if (path === "/me/society-link") {
+        linked = true;
+        return route.fulfill({ headers, json: session(true) });
+      }
+      return route.fulfill({ headers, json: { society: { name: society.name }, team: null } });
+    });
+
     await page.goto("/registrazione");
-    await page.getByText("Sono un atleta, un genitore o un collaboratore").click();
+    await page.getByText("Sono un atleta", { exact: true }).click();
     await next(page);
+    await fillAccount(page, user.email, MOCK.password);
+    await page.getByRole("checkbox", { name: "Ho almeno 18 anni." }).check();
+    await page.getByRole("checkbox", { name: /Ho letto la Privacy del Gestore/ }).check();
+    await page.getByRole("button", { name: "Crea il mio account" }).click();
+
+    await expect(page).toHaveURL("/area-personale");
+    await expect(page.getByText("Il tuo account non è ancora collegato a una società.")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Sezioni bloccate" })).toContainText("Documenti");
     expect(await auditAccessibility(page)).toEqual([]);
-    await page.getByLabel("Link ricevuto").fill("https://suiteasd.example/iscrizione/AbC123");
-    await page.getByRole("button", { name: "Apri il link" }).click();
-    await expect(page).toHaveURL("/iscrizione/AbC123");
+
+    await page.getByLabel("Codice o link della società").fill("https://suiteasd.example/iscrizione/Ab3_dE-9fGhIjKl");
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+    await page.getByLabel("Data di nascita").fill("1998-04-12");
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
+    expect(await auditAccessibility(page)).toEqual([]);
+    await page.getByRole("button", { name: "Sblocca la mia area" }).click();
+
+    await expect(page.getByRole("navigation", { name: "Sezioni" }).getByRole("link", { name: "Documenti" })).toBeVisible();
+    await expect(page.getByText("Il tuo account non è ancora collegato a una società.")).toBeHidden();
   });
 
   test("validates each step before moving on and before sending", async ({ page }) => {

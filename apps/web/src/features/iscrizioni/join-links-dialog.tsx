@@ -108,12 +108,12 @@ function LinkRow({ link, onRevoke }: { link: JoinLink; onRevoke: (link: JoinLink
   const chip = STATUS_CHIPS[link.status];
   const name = link.label ?? "Link senza nome";
 
-  async function copy() {
+  async function copy(text: string, done: string) {
     try {
-      await navigator.clipboard.writeText(link.url);
-      toast({ title: "Link copiato", description: "Incollalo in un messaggio o in una mail.", tone: "success" });
+      await navigator.clipboard.writeText(text);
+      toast({ title: done, description: "Incollalo in un messaggio o in una mail.", tone: "success" });
     } catch {
-      toast({ title: "Non sono riuscito a copiarlo", description: link.url, tone: "danger" });
+      toast({ title: "Non sono riuscito a copiarlo", description: text, tone: "danger" });
     }
   }
 
@@ -131,9 +131,14 @@ function LinkRow({ link, onRevoke }: { link: JoinLink; onRevoke: (link: JoinLink
       </div>
       <p className="break-all rounded-md bg-surface-muted px-3 py-2 text-xs text-fg-muted">{link.url}</p>
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" leftIcon={<Copy />} aria-label={`Copia il link ${name}`} onClick={() => void copy()}>
+        <Button variant="secondary" size="sm" leftIcon={<Copy />} aria-label={`Copia il link ${name}`} onClick={() => void copy(link.url, "Link copiato")}>
           Copia il link
         </Button>
+        {link.status === "ACTIVE" ? (
+          <Button variant="ghost" size="sm" leftIcon={<Copy />} aria-label={`Copia il codice ${name}`} onClick={() => void copy(link.code, "Codice copiato")}>
+            Copia il codice
+          </Button>
+        ) : null}
         {link.status === "ACTIVE" ? (
           <Button variant="ghost" size="sm" leftIcon={<Ban />} aria-label={`Revoca il link ${name}`} onClick={() => onRevoke(link)}>
             Revoca
@@ -162,7 +167,7 @@ export function JoinLinksDialog({ open, onOpenChange, teams }: JoinLinksDialogPr
       <DialogContent
         className="max-w-xl"
         title="Link di iscrizione"
-        description="Chi apre il link si registra da solo, nella squadra che scegli: niente da approvare, niente da trascrivere."
+        description="Chi apre il link si registra da solo, nella squadra che scegli. Chi ha già un account può inserire il codice dalla sua area."
         footer={
           <DialogClose asChild>
             <Button variant="secondary">Chiudi</Button>

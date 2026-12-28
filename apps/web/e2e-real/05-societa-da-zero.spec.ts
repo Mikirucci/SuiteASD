@@ -329,4 +329,38 @@ test.describe("società nuova, dalla registrazione alle convocazioni, sul backen
     await expect(ofElena.filter({ hasText: "Dichiarazione del genitore" })).toHaveCount(2);
     await expect(ofElena.filter({ hasText: "Presa visione" })).toHaveCount(1);
   });
+
+  test("Marco crea il suo account, trova l'area bloccata e la sblocca con il codice della società", async ({ page }) => {
+    const code = links.enrolment.split("/").pop() ?? "";
+    await page.goto("/registrazione");
+    await page.getByText("Sono un atleta", { exact: true }).click();
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+    await page.getByRole("textbox", { name: "Nome", exact: true }).fill("Marco");
+    await page.getByRole("textbox", { name: "Cognome", exact: true }).fill("Riva");
+    await page.getByRole("textbox", { name: "Email" }).fill(`marco.${stamp}@example.it`);
+    await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
+    await page.getByLabel("Ripeti la password").fill(DEMO_PASSWORD);
+    await page.getByRole("checkbox", { name: "Ho almeno 18 anni." }).check();
+    await page.getByRole("checkbox", { name: /Ho letto la Privacy del Gestore/ }).check();
+    await page.getByRole("button", { name: "Crea il mio account" }).click();
+
+    await expect(page).toHaveURL(/\/area-personale$/);
+    await expect(page.getByText("Il tuo account non è ancora collegato a una società.")).toBeVisible();
+    await expect(page.getByText(SOCIETY)).toHaveCount(0);
+    // The address of a locked section brings back to the home
+    await page.goto("/area-personale/documenti");
+    await expect(page).toHaveURL(/\/area-personale$/);
+
+    await page.getByLabel("Codice o link della società").fill(code);
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 3, name: SOCIETY })).toBeVisible();
+    await page.getByLabel("Data di nascita").fill("1998-04-12");
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
+    await page.getByRole("button", { name: "Sblocca la mia area" }).click();
+
+    await expect(menuOf(page).getByRole("link", { name: "Documenti" })).toBeVisible();
+    await expect(page.getByRole("main").getByText(SOCIETY)).toBeVisible();
+    await menuOf(page).getByRole("link", { name: "Documenti" }).click();
+    await expect(page).toHaveURL(/\/area-personale\/documenti$/);
+  });
 });

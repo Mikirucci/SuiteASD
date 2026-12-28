@@ -219,7 +219,7 @@ function PromotionForm({ promotion, onClose, onBusyChange }: FormProps) {
             badge: badge.trim() || null,
             template,
             validTo,
-            societyName: auth.me?.society.name ?? "La tua società",
+            societyName: auth.me?.society?.name ?? "La tua società",
             holderName: "Nome Cognome",
             representedBy: null,
           }}

@@ -42,7 +42,8 @@ export interface SessionResponse {
   /** Access token lifetime in seconds. */
   expiresIn: number;
   user: UserSummary;
-  society: SocietySummary;
+  /** Null while no society has linked a personal account. */
+  society: SocietySummary | null;
   roles: Role[];
 }
 
@@ -69,6 +70,21 @@ export interface TwoFactorVerifyBody {
 
 export type GuardianRelation = "PADRE" | "MADRE" | "TUTORE" | "ALTRO";
 
+export type PersonalAccountKind = "ATLETA" | "GENITORE";
+
+/** The account of an athlete or a guardian who has no society yet. */
+export interface RegisterAccountBody {
+  kind: PersonalAccountKind;
+  email: string;
+  password?: string;
+  firstName: string;
+  lastName: string;
+  adultDeclaration: true;
+  /** Version of the privacy notice of the operator the person saw. */
+  privacyVersion: string;
+  google?: GoogleCredential;
+}
+
 export interface MeResponse {
   user: UserSummary & {
     phone: string | null;
@@ -78,7 +94,10 @@ export interface MeResponse {
     /** Until when management still works without it; null when it is not required or already on. */
     twoFactorGraceEndsAt: string | null;
   };
-  society: SocietySummary & { slug: string };
+  /** Null while no society has linked a personal account: nothing of any society can be read yet. */
+  society: (SocietySummary & { slug: string }) | null;
+  /** Who the person said they are when they created the account on their own; null for the others. */
+  signedUpAs: PersonalAccountKind | null;
   roles: Role[];
   permissions: string[];
   societies: Array<SocietySummary & { roles: Role[] }>;

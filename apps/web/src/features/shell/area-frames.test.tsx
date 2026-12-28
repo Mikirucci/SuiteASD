@@ -12,12 +12,14 @@ const mocks = vi.hoisted(() => ({
   replace: vi.fn<(url: string) => void>(),
   pathname: { current: "/" },
   permissions: { current: ["members:read"] as string[] },
+  linked: { current: true },
 }));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mocks.pathname.current,
   useRouter: () => ({ replace: mocks.replace }),
 }));
+vi.mock("@/features/personale/locked-area", () => ({ LockedArea: () => <p>area bloccata</p> }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode } & Record<string, unknown>) => (
     <a href={href} {...props}>
@@ -29,7 +31,7 @@ vi.mock("@/features/auth/auth-provider", () => ({
   useAuth: () => ({
     status: mocks.signedIn.current ? "authenticated" : "loading",
     me: mocks.signedIn.current
-      ? { user: { firstName: "Sara", lastName: "Conti" }, society: { name: "Aquile Volley" }, roles: mocks.roles.current as Role[], permissions: mocks.permissions.current }
+      ? { user: { firstName: "Sara", lastName: "Conti" }, society: mocks.linked.current ? { name: "Aquile Volley" } : null, roles: mocks.roles.current as Role[], permissions: mocks.permissions.current }
       : null,
     logout: vi.fn(),
   }),
@@ -38,6 +40,7 @@ vi.mock("@/features/auth/auth-provider", () => ({
 beforeEach(() => {
   mocks.roles.current = ["ADMIN"];
   mocks.signedIn.current = true;
+  mocks.linked.current = true;
   mocks.pathname.current = "/";
   mocks.permissions.current = ["members:read"];
   mocks.replace.mockReset();
@@ -170,5 +173,22 @@ describe("PersonalFrame", () => {
     renderWithQuery(<PersonalFrame>contenuto</PersonalFrame>);
     expect(screen.queryByText("contenuto")).not.toBeInTheDocument();
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/"));
+  });
+
+  it("gives an account with no society the locked dashboard instead of the pages", () => {
+    mocks.linked.current = false;
+    mocks.roles.current = [];
+    renderWithQuery(<PersonalFrame>contenuto</PersonalFrame>);
+    expect(screen.getByText("area bloccata")).toBeInTheDocument();
+    expect(screen.queryByText("contenuto")).not.toBeInTheDocument();
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
+  it("brings an account with no society back to the home of the area", async () => {
+    mocks.linked.current = false;
+    mocks.roles.current = [];
+    mocks.pathname.current = "/area-personale/documenti";
+    renderWithQuery(<PersonalFrame>contenuto</PersonalFrame>);
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/area-personale"));
   });
 });

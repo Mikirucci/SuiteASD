@@ -17,7 +17,7 @@ export function PersonalHome() {
 
   return (
     <div className="flex flex-col gap-6 lg:gap-8">
-      <SectionHeading as="h1" title={`Ciao ${me.user.firstName}`} description={me.society.name} />
+      <SectionHeading as="h1" title={`Ciao ${me.user.firstName}`} description={me.society?.name} />
       {subjects.length === 0 ? (
         <EmptyState
           icon={UserRound}

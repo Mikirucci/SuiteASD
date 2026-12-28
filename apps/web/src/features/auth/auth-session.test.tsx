@@ -9,6 +9,7 @@ import { AuthGuard, GuestGuard } from "./guards";
 const ME: MeResponse = {
   user: { id: "u1", email: "p@aquilevolley.it", firstName: "Michele", lastName: "Rucci", emailVerified: true, phone: null, twoFactorEnabled: false, twoFactorRequired: false, twoFactorGraceEndsAt: null },
   society: { id: "s1", name: "Aquile Volley", slug: "aquile-volley" },
+  signedUpAs: null,
   roles: ["ADMIN"],
   permissions: [],
   societies: [],

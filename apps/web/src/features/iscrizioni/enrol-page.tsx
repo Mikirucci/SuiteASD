@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarCheck, FileCheck2, UserCheck, Users, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useForm, useWatch, type Path } from "react-hook-form";
 import { z } from "zod";
 import { Alert, Button, Checkbox, EmptyState, ErrorState, Input, Select, Skeleton } from "@/components/ui";
@@ -29,9 +29,7 @@ import { ApiError, describeError } from "@/lib/api";
 import { toDayKey } from "@/lib/dates";
 import { enrol, useJoinInfo, type EnrolBody, type JoinInfo } from "./api";
 import { KindChoiceGroup } from "./kind-choice";
-
-/** Every minor is enrolled by a parent or a guardian (GDPR decision D3). */
-const MIN_SELF_ENROLMENT_AGE = 18;
+import { ageOn, GENDERS, GONE_MESSAGES, MIN_SELF_ENROLMENT_AGE, RELATIONS, SERVER_MESSAGES } from "./enrolment";
 
 const name = (label: string) => z.string().trim().min(1, `Inserisci ${label}`).max(80, "Massimo 80 caratteri");
 
@@ -85,40 +83,6 @@ const GAINS: ReadonlyArray<{ icon: LucideIcon; title: string; text: string }> = 
   { icon: CalendarCheck, title: "Convocazioni", text: "vedi le partite e gli allenamenti a cui sei convocato." },
   { icon: Wallet, title: "Quote", text: "vedi cosa è stato pagato e cosa resta da pagare." },
 ];
-
-const RELATIONS = [
-  { value: "MADRE", label: "Madre" },
-  { value: "PADRE", label: "Padre" },
-  { value: "TUTORE", label: "Tutore" },
-  { value: "ALTRO", label: "Altro familiare" },
-] as const;
-
-const GENDERS = [
-  { value: "FEMALE", label: "Femmina" },
-  { value: "MALE", label: "Maschio" },
-] as const;
-
-/** Whole years between a birth day ("YYYY-MM-DD") and today. */
-export function ageOn(birthDate: string, today: Date): number {
-  const [year = 0, month = 1, day = 1] = birthDate.split("-").map(Number);
-  const age = today.getFullYear() - year;
-  const birthdayPassed = today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day);
-  return birthdayPassed ? age : age - 1;
-}
-
-const GONE_MESSAGES: Record<string, string> = {
-  join_link_revoked: "Questo link non è più valido: la società lo ha disattivato.",
-  join_link_expired: "Questo link è scaduto.",
-  join_link_exhausted: "Questo link ha raggiunto il numero di iscrizioni consentite.",
-};
-
-const SERVER_MESSAGES: Record<string, string> = {
-  member_already_exists: "Sei già iscritto a questa società: accedi con la tua email.",
-  fiscal_code_taken: "Questo atleta è già registrato. Chiedi alla segreteria di mandarti un invito.",
-  guardian_required: "Chi ha meno di 18 anni lo iscrive un genitore o un tutore: scegli «Iscrivo mio figlio o mia figlia».",
-  guardian_declaration_required: "Per iscrivere un minore serve la tua dichiarazione: conferma la casella.",
-  invalid_birth_date: "La data di nascita non può essere nel futuro.",
-};
 
 function describeEnrolError(error: unknown): string {
   if (isOutdated(error)) return OUTDATED_MESSAGE;
@@ -447,6 +411,14 @@ function EnrolForm({ code, info, google }: { code: string; info: JoinInfo; googl
 export function EnrolPage({ code }: { code: string }) {
   const info = useJoinInfo(code);
   const google = useGoogleSignUp();
+  const router = useRouter();
+  const { me } = useAuth();
+  // Someone with an account and no society yet does not type it again: the code is used from their dashboard
+  const unlinked = me !== null && me.society === null;
+
+  useEffect(() => {
+    if (unlinked) router.replace(`/area-personale?codice=${encodeURIComponent(code)}`);
+  }, [unlinked, code, router]);
 
   if (info.isLoading) {
     return (

@@ -1,15 +1,17 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "@/test/a11y";
 import { LEGAL_PAGES } from "../legal/test-support";
 import { mockApi, problem, renderScreen } from "../tesserati/test-support";
-import { EnrolPage, ageOn } from "./enrol-page";
+import { EnrolPage } from "./enrol-page";
+import { ageOn } from "./enrolment";
 
 const mocks = vi.hoisted(() => ({
   replace: vi.fn<(url: string) => void>(),
   adoptSession: vi.fn<(session: unknown) => Promise<void>>(),
+  me: { current: null as null | { society: null } },
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }) }));
 vi.mock("next/link", () => ({
@@ -20,7 +22,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 vi.mock("@/features/auth/auth-provider", () => ({
-  useAuth: () => ({ status: "unauthenticated", me: null, adoptSession: mocks.adoptSession }),
+  useAuth: () => ({ status: "unauthenticated", me: mocks.me.current, adoptSession: mocks.adoptSession }),
 }));
 
 const INFO = { society: { name: "Aquile Volley" }, team: { name: "Under 16", category: "U16" } };
@@ -28,6 +30,7 @@ const SESSION = { accessToken: "a", refreshToken: "r" };
 const TITLE = "Ti stai iscrivendo a Aquile Volley";
 
 beforeEach(() => {
+  mocks.me.current = null;
   mocks.replace.mockReset();
   mocks.adoptSession.mockReset();
   mocks.adoptSession.mockResolvedValue(undefined);
@@ -442,5 +445,14 @@ describe("EnrolPage", () => {
     const alert = await screen.findByRole("alert");
     await userEvent.click(alert.querySelector("button") as HTMLButtonElement);
     expect(await screen.findByRole("heading", { level: 1, name: TITLE })).toBeInTheDocument();
+  });
+});
+
+describe("EnrolPage, signed in with no society", () => {
+  it("takes the code to the dashboard instead of asking for the account again", async () => {
+    mocks.me.current = { society: null };
+    open();
+    renderScreen(<EnrolPage code="CODICE" />);
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/area-personale?codice=CODICE"));
   });
 });

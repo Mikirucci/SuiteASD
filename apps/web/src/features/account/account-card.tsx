@@ -33,7 +33,7 @@ export function AccountCard() {
               )}
             </span>
           </InfoRow>
-          <InfoRow label="Società">{me.society.name}</InfoRow>
+          <InfoRow label="Società">{me.society?.name}</InfoRow>
           <InfoRow label="Ruolo">{describeRoles(me.roles)}</InfoRow>
         </InfoRows>
         <div>

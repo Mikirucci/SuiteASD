@@ -78,7 +78,7 @@ function PromotionItem({
           badge: promotion.badge,
           template: promotion.template,
           validTo: promotion.validTo,
-          societyName: auth.me?.society.name ?? "",
+          societyName: auth.me?.society?.name ?? "",
           holderName: "Nome Cognome",
           representedBy: null,
         }}

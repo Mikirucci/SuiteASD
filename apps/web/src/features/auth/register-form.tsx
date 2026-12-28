@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Building2, UserRound } from "lucide-react";
+import { Building2, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useForm, useWatch, type Path } from "react-hook-form";
@@ -14,37 +14,46 @@ import { KindChoice } from "@/features/iscrizioni/kind-choice";
 import { LEGAL_FORMS } from "@/features/societa/society-schema";
 import { isOutdated, OUTDATED_MESSAGE, TEXTS_UNAVAILABLE_MESSAGE, useLegalPages, useReloadLegalPages, versionOf } from "@/features/legal/api";
 import { LegalLink } from "@/features/legal/legal-link";
-import { ApiError, describeError, type RegisterBody } from "@/lib/api";
+import { ApiError, describeError, type PersonalAccountKind, type RegisterBody } from "@/lib/api";
 import { useAuth } from "./auth-provider";
 import { googleErrorMessage } from "./google-errors";
 import { discardGoogleSignUp, forgetGoogleSignUp, type GoogleSignUp } from "./google-sign-in";
 import { GoogleSignUpChoice } from "./google-sign-in-button";
 import { StepHeading, Stepper, useFormSteps } from "./form-steps";
-import { JoinByLink } from "./join-by-link";
 import { PasswordInput } from "./password-input";
-import { googleRegisterSchema, registerSchema, type RegisterValues } from "./schemas";
+import { googlePersonalSchema, googleRegisterSchema, personalSchema, registerSchema, type RegisterValues } from "./schemas";
 import { ATHLETE_RANGES, SPORTS } from "./society-options";
 import { useGoogleSignUp } from "./use-google-sign-up";
 
-type Who = "SOCIETY" | "MEMBER";
+type Who = "SOCIETY" | PersonalAccountKind;
 
 const SOCIETY_STEPS = ["Chi sei", "Il tuo account", "La società"] as const;
-const MEMBER_STEPS = ["Chi sei", "Il link della società"] as const;
+const PERSONAL_STEPS = ["Chi sei", "Il tuo account"] as const;
 const WHO_STEP = 0;
 const ACCOUNT_STEP = 1;
 const SOCIETY_STEP = 2;
 
+const CHOICES = [
+  { value: "SOCIETY", icon: Building2, title: "Registro la mia società", description: "Crei il tuo account, poi la società. Sarai l'amministratore." },
+  { value: "ATLETA", icon: UserRound, title: "Sono un atleta", description: "Crei il tuo account e ti colleghi alla società con il codice che ti dà." },
+  { value: "GENITORE", icon: UsersRound, title: "Sono un genitore o un tutore", description: "Crei il tuo account e colleghi tuo figlio o tua figlia alla società." },
+] as const;
+
 const ACCOUNT_FIELDS = ["firstName", "lastName", "email", "password", "confirmPassword"] as const;
 const SOCIETY_FIELDS = ["societyName", "sport", "legalForm", "athletes"] as const;
-const FIELD_NAMES: readonly string[] = [...ACCOUNT_FIELDS, ...SOCIETY_FIELDS];
+const FIELD_NAMES: readonly string[] = [...ACCOUNT_FIELDS, ...SOCIETY_FIELDS, "adultDeclaration"];
 
 const WHO_HEADING_ID = "register-who-heading";
 
 /** What the form had when the person gave up the Google account, to keep it in the email and password form. */
 interface Resume {
+  who: Who;
   values: RegisterValues;
   error: string | null;
 }
+
+/** The versions of the legal texts are not loaded: nothing can be accepted or acknowledged yet. */
+class TextsUnavailable extends Error {}
 
 /** API paths look like "admin.email": keep the last segment when it is a field of this form. */
 function formFieldOf(apiPath: string): Path<RegisterValues> | null {
@@ -56,11 +65,16 @@ function stepOfField(field: Path<RegisterValues>): number {
   return (SOCIETY_FIELDS as readonly string[]).includes(field) ? SOCIETY_STEP : ACCOUNT_STEP;
 }
 
+function whoOf(draft: string | undefined): Who {
+  return draft === "ATLETA" || draft === "GENITORE" ? draft : "SOCIETY";
+}
+
 /** Where the form opens: at the start, or where the person was before leaving for Google or giving it up. */
 function firstStep(google: GoogleSignUp | null, resume: Resume | null): number {
   if (resume) return ACCOUNT_STEP;
   if (!google) return WHO_STEP;
-  return google.firstName && google.lastName ? SOCIETY_STEP : ACCOUNT_STEP;
+  // A personal account ends at the account step, with its two confirmations
+  return google.firstName && google.lastName && whoOf(google.draft.who) === "SOCIETY" ? SOCIETY_STEP : ACCOUNT_STEP;
 }
 
 export function RegisterForm() {
@@ -76,9 +90,10 @@ interface RegisterStepsProps {
 }
 
 function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) {
-  const { register: registerSociety } = useAuth();
+  const { register: registerSociety, registerAccount } = useAuth();
   const [formError, setFormError] = useState<string | null>(resume?.error ?? null);
-  const [who, setWho] = useState<Who>("SOCIETY");
+  const [who, setWho] = useState<Who>(resume?.who ?? whoOf(google?.draft.who));
+  const personal = who !== "SOCIETY";
   const legalPages = useLegalPages();
   const reloadLegalPages = useReloadLegalPages();
   const {
@@ -92,7 +107,10 @@ function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) 
     trigger,
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
-    resolver: zodResolver(google ? googleRegisterSchema : registerSchema),
+    // Each path checks its own fields; the two schemas share those of the account
+    resolver: personal
+      ? zodResolver(google ? googlePersonalSchema : personalSchema)
+      : zodResolver(google ? googleRegisterSchema : registerSchema),
     defaultValues: resume?.values ?? {
       firstName: google?.firstName ?? "",
       lastName: google?.lastName ?? "",
@@ -105,6 +123,8 @@ function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) 
       athletes: google?.draft.athletes ?? "",
       contractAccepted: false,
       clausesApproved: false,
+      adultDeclaration: false,
+      privacyRead: false,
     },
   });
   const societyName = useWatch({ control, name: "societyName" }).trim();
@@ -115,31 +135,50 @@ function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) 
 
   /** Keeps what was typed while the form is rebuilt for email and password. */
   const keepForPassword = (error: string | null) =>
-    onGoogleDropped({ values: { ...getValues(), password: "", confirmPassword: "" }, error });
+    onGoogleDropped({ who, values: { ...getValues(), password: "", confirmPassword: "" }, error });
+
+  const createSociety = async (values: RegisterValues) => {
+    if (!termsVersion || !dpaVersion || !operatorPrivacyVersion) throw new TextsUnavailable();
+    await registerSociety({
+      societyName: values.societyName,
+      admin: {
+        email: values.email.trim(),
+        ...(google ? {} : { password: values.password }),
+        firstName: values.firstName,
+        lastName: values.lastName,
+      },
+      legal: { termsVersion, dpaVersion, operatorPrivacyVersion, specificClausesApproved: true },
+      ...(google ? { google: { idToken: google.idToken, nonce: google.nonce } } : {}),
+      // The values come from the options of the selects
+      profile: { sport: values.sport, legalForm: values.legalForm, athletes: values.athletes } as RegisterBody["profile"],
+    });
+  };
+
+  const createPersonalAccount = async (values: RegisterValues, kind: PersonalAccountKind) => {
+    if (!operatorPrivacyVersion) throw new TextsUnavailable();
+    await registerAccount({
+      kind,
+      email: values.email.trim(),
+      ...(google ? {} : { password: values.password }),
+      firstName: values.firstName,
+      lastName: values.lastName,
+      adultDeclaration: true,
+      privacyVersion: operatorPrivacyVersion,
+      ...(google ? { google: { idToken: google.idToken, nonce: google.nonce } } : {}),
+    });
+  };
 
   const submit = handleSubmit(async (values) => {
     setFormError(null);
-    if (!termsVersion || !dpaVersion || !operatorPrivacyVersion) {
-      setFormError(TEXTS_UNAVAILABLE_MESSAGE);
-      void legalPages.refetch();
-      return;
-    }
     try {
-      await registerSociety({
-        societyName: values.societyName,
-        admin: {
-          email: values.email.trim(),
-          ...(google ? {} : { password: values.password }),
-          firstName: values.firstName,
-          lastName: values.lastName,
-        },
-        legal: { termsVersion, dpaVersion, operatorPrivacyVersion, specificClausesApproved: true },
-        ...(google ? { google: { idToken: google.idToken, nonce: google.nonce } } : {}),
-        // The values come from the options of the selects
-        profile: { sport: values.sport, legalForm: values.legalForm, athletes: values.athletes } as RegisterBody["profile"],
-      });
+      await (who === "SOCIETY" ? createSociety(values) : createPersonalAccount(values, who));
       forgetGoogleSignUp();
     } catch (error) {
+      if (error instanceof TextsUnavailable) {
+        setFormError(TEXTS_UNAVAILABLE_MESSAGE);
+        void legalPages.refetch();
+        return;
+      }
       const refused = googleErrorMessage(error);
       if (refused) {
         keepForPassword(refused);
@@ -149,6 +188,7 @@ function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) 
       if (isOutdated(error)) {
         setValue("contractAccepted", false);
         setValue("clausesApproved", false);
+        setValue("privacyRead", false);
         setFormError(OUTDATED_MESSAGE);
         void reloadLegalPages();
         return;
@@ -176,8 +216,10 @@ function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) 
     }
   });
 
+  const lastStep = personal ? ACCOUNT_STEP : SOCIETY_STEP;
+
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    if (step === SOCIETY_STEP) {
+    if (step === lastStep) {
       void submit(event);
       return;
     }
@@ -191,7 +233,7 @@ function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) 
     });
   };
 
-  const steps = who === "MEMBER" ? MEMBER_STEPS : SOCIETY_STEPS;
+  const steps = personal ? PERSONAL_STEPS : SOCIETY_STEPS;
   const back = (
     <Button variant="ghost" size="lg" onClick={() => goTo(step - 1)}>
       Indietro
@@ -206,16 +248,6 @@ function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) 
     </p>
   );
 
-  if (who === "MEMBER" && step === ACCOUNT_STEP) {
-    return (
-      <div className="flex flex-col gap-6">
-        <Stepper steps={steps} current={step} />
-        <JoinByLink headingRef={headingRef} onBack={() => goTo(WHO_STEP)} />
-        {login}
-      </div>
-    );
-  }
-
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       <Stepper steps={steps} current={step} />
@@ -224,23 +256,19 @@ function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) 
         <>
           <StepHeading id={WHO_HEADING_ID} headingRef={headingRef} title="Chi sei?" />
           <div role="radiogroup" aria-labelledby={WHO_HEADING_ID} className="grid gap-3">
-            <KindChoice
-              icon={Building2}
-              title="Registro la mia società"
-              description="Crei il tuo account, poi la società. Sarai l'amministratore."
-              name="who"
-              checked={who === "SOCIETY"}
-              onChange={() => setWho("SOCIETY")}
-            />
-            <KindChoice
-              icon={UserRound}
-              title="Sono un atleta, un genitore o un collaboratore"
-              description="Entri in una società che usa già SuiteASD."
-              name="who"
-              checked={who === "MEMBER"}
-              onChange={() => setWho("MEMBER")}
-            />
+            {CHOICES.map((choice) => (
+              <KindChoice
+                key={choice.value}
+                icon={choice.icon}
+                title={choice.title}
+                description={choice.description}
+                name="who"
+                checked={who === choice.value}
+                onChange={() => setWho(choice.value)}
+              />
+            ))}
           </div>
+          <p className="text-sm text-fg-muted">Alleni o lavori in segreteria? Apri il link d&apos;invito che ti ha mandato la società.</p>
           <Button type="submit" size="lg" fullWidth>
             Continua
           </Button>
@@ -252,11 +280,16 @@ function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) 
           <StepHeading
             headingRef={headingRef}
             title="Il tuo account"
-            description="Con questo account entri nell'app. Subito dopo inserisci la società."
+            description={
+              personal
+                ? "Con questo account entri nella tua area. Da lì ti colleghi alla società."
+                : "Con questo account entri nell'app. Subito dopo inserisci la società."
+            }
           />
           <GoogleSignUpChoice
             signUp={google}
             draft={() => ({
+              who,
               societyName: getValues("societyName"),
               sport: getValues("sport"),
               legalForm: getValues("legalForm"),
@@ -297,10 +330,26 @@ function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) 
               />
             </>
           )}
+          {personal ? (
+            <fieldset className="flex flex-col gap-4 border-t border-line pt-5">
+              <legend className="sr-only">Conferme</legend>
+              <Checkbox label="Ho almeno 18 anni." error={errors.adultDeclaration?.message} {...register("adultDeclaration")} />
+              <Checkbox
+                label={
+                  <>
+                    Ho letto la <LegalLink slug="privacy-gestore">Privacy del Gestore</LegalLink>
+                    {operatorPrivacyVersion ? ` (versione ${operatorPrivacyVersion})` : ""}.
+                  </>
+                }
+                error={errors.privacyRead?.message}
+                {...register("privacyRead")}
+              />
+            </fieldset>
+          ) : null}
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
             {back}
-            <Button type="submit" size="lg">
-              Continua
+            <Button type="submit" size="lg" loading={personal && isSubmitting}>
+              {personal ? "Crea il mio account" : "Continua"}
             </Button>
           </div>
         </>

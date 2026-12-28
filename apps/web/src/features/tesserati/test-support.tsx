@@ -82,6 +82,7 @@ export function meWith(permissions: string[]): MeResponse {
   return {
     user: { id: "u1", email: "presidente@aquilevolley.it", firstName: "Michele", lastName: "Rucci", emailVerified: true, phone: null, twoFactorEnabled: false, twoFactorRequired: false, twoFactorGraceEndsAt: null },
     society: { id: "s1", name: "Aquile Volley", slug: "aquile-volley" },
+    signedUpAs: null,
     roles: ["ADMIN"],
     permissions,
     societies: [],

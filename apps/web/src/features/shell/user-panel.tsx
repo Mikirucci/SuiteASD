@@ -50,7 +50,7 @@ export function UserPanel({ onNavigate, labelled = false }: UserPanelProps) {
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold text-fg">{fullName}</span>
           <span className="block truncate text-xs text-fg-muted">
-            {me.society.name}, {describeRoles(me.roles)}
+            {me.society?.name}, {describeRoles(me.roles)}
           </span>
           <span className="sr-only">Il mio profilo</span>
         </span>

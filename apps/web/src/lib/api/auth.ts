@@ -1,9 +1,11 @@
 import type { ApiClient } from "./client";
 import type { SessionChange, TokenStore } from "./token-store";
-import { isTwoFactorChallenge, type GoogleLoginBody, type GoogleSignInSettings, type LoginBody, type MeResponse, type RegisterBody, type SessionResponse, type SignInResult, type TwoFactorVerifyBody } from "./types";
+import { isTwoFactorChallenge, type GoogleLoginBody, type GoogleSignInSettings, type LoginBody, type MeResponse, type RegisterAccountBody, type RegisterBody, type SessionResponse, type SignInResult, type TwoFactorVerifyBody } from "./types";
 
 export interface AuthApi {
   register(body: RegisterBody): Promise<SessionResponse>;
+  /** An athlete or a guardian with no society yet: signed in, with the dashboard still locked. */
+  registerAccount(body: RegisterAccountBody): Promise<SessionResponse>;
   /** Starts the session, unless the account asks for the code sent by email: then nothing is stored yet. */
   login(body: LoginBody): Promise<SignInResult>;
   googleSettings(signal?: AbortSignal): Promise<GoogleSignInSettings>;
@@ -30,6 +32,7 @@ export function createAuthApi(client: ApiClient, tokens: TokenStore): AuthApi {
 
   return {
     register: (body) => startSession(client.post<SessionResponse>("/auth/register", body, { auth: false })),
+    registerAccount: (body) => startSession(client.post<SessionResponse>("/auth/register/account", body, { auth: false })),
     login: async (body) => {
       const result = await client.post<SignInResult>("/auth/login", body, { auth: false });
       if (isTwoFactorChallenge(result)) return result;

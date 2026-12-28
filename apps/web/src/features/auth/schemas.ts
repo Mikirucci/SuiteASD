@@ -18,7 +18,7 @@ const personName = (label: string) =>
 
 const chosen = (message: string) => z.string().min(1, message);
 
-const registerFields = z.object({
+const accountFields = z.object({
   firstName: personName("il nome"),
   lastName: personName("il cognome"),
   email,
@@ -27,6 +27,36 @@ const registerFields = z.object({
     .min(PASSWORD_MIN, `La password deve avere almeno ${PASSWORD_MIN} caratteri`)
     .max(PASSWORD_MAX, `Massimo ${PASSWORD_MAX} caratteri`),
   confirmPassword: z.string().min(1, "Ripeti la password"),
+});
+
+const passwords = accountFields.pick({ password: true, confirmPassword: true });
+
+const samePasswords = (values: { password: string; confirmPassword: string }) => values.password === values.confirmPassword;
+
+const MISMATCH = {
+  path: ["confirmPassword"],
+  message: "Le password non coincidono",
+  // Checked on the account step too, while the fields that follow are still empty
+  when: (payload: { value: unknown }) => passwords.safeParse(payload.value).success,
+};
+
+/** Signing up with Google asks for no password. */
+const NO_PASSWORD = { password: z.string(), confirmPassword: z.string() };
+
+/** The fields of each path are left unchecked by the other, so both forms hold the same values. */
+const UNCHECKED_SOCIETY = {
+  societyName: z.string(),
+  sport: z.string(),
+  legalForm: z.string(),
+  athletes: z.string(),
+  contractAccepted: z.boolean(),
+  clausesApproved: z.boolean(),
+};
+const UNCHECKED_PERSONAL = { adultDeclaration: z.boolean(), privacyRead: z.boolean() };
+
+/** A society and its first administrator. */
+const societyFields = accountFields.extend({
+  ...UNCHECKED_PERSONAL,
   societyName: z
     .string()
     .trim()
@@ -39,16 +69,16 @@ const registerFields = z.object({
   clausesApproved: z.boolean().refine((value) => value, "Approva le clausole indicate al punto 13 dei Termini"),
 });
 
-const passwords = registerFields.pick({ password: true, confirmPassword: true });
-
-export const registerSchema = registerFields.refine((values) => values.password === values.confirmPassword, {
-  path: ["confirmPassword"],
-  message: "Le password non coincidono",
-  // Checked on the account step too, while the fields of the society are still empty
-  when: (payload) => passwords.safeParse(payload.value).success,
+/** The account of an athlete or a guardian, with no society yet. */
+const personalFields = accountFields.extend({
+  ...UNCHECKED_SOCIETY,
+  adultDeclaration: z.boolean().refine((value) => value, "Per creare un account devi avere almeno 18 anni"),
+  privacyRead: z.boolean().refine((value) => value, "Conferma di aver letto la Privacy del Gestore"),
 });
 
-/** Signing up with Google asks for no password. */
-export const googleRegisterSchema = registerFields.extend({ password: z.string(), confirmPassword: z.string() });
+export const registerSchema = societyFields.refine(samePasswords, MISMATCH);
+export const googleRegisterSchema = societyFields.extend(NO_PASSWORD);
+export const personalSchema = personalFields.refine(samePasswords, MISMATCH);
+export const googlePersonalSchema = personalFields.extend(NO_PASSWORD);
 
 export type RegisterValues = z.infer<typeof registerSchema>;

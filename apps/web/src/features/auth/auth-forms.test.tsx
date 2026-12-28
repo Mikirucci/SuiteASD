@@ -9,14 +9,14 @@ import { LoginForm } from "./login-form";
 import { RegisterForm } from "./register-form";
 
 const search = vi.hoisted(() => ({ current: "" }));
-const push = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(search.current), useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(search.current), useRouter: () => ({ push: vi.fn() }) }));
 
 const login = vi.fn();
 const registerSociety = vi.fn();
+const registerAccount = vi.fn();
 
 vi.mock("./auth-provider", () => ({
-  useAuth: () => ({ status: "unauthenticated", me: null, login, register: registerSociety, logout: vi.fn() }),
+  useAuth: () => ({ status: "unauthenticated", me: null, login, register: registerSociety, registerAccount, logout: vi.fn() }),
 }));
 
 function problem(status: number, code: string, errors?: Array<{ path: string; message: string }>) {
@@ -27,7 +27,7 @@ beforeEach(() => {
   search.current = "";
   login.mockReset();
   registerSociety.mockReset();
-  push.mockReset();
+  registerAccount.mockReset();
 });
 
 describe("LoginForm", () => {
@@ -169,20 +169,46 @@ describe("RegisterForm", () => {
     expect(screen.queryByLabelText(/^Email/)).not.toBeInTheDocument();
   });
 
-  it("asks an athlete or a parent for the link of the society, and opens only links of this site", async () => {
+  async function openPersonalAccount(kind: RegExp) {
+    await userEvent.click(screen.getByRole("radio", { name: kind }));
+    await openAccount();
+    expect(screen.getByText("Passo 2 di 2")).toBeInTheDocument();
+  }
+
+  const createAccount = () => userEvent.click(screen.getByRole("button", { name: "Crea il mio account" }));
+
+  it.each([
+    [/Sono un atleta/, "ATLETA"],
+    [/Sono un genitore/, "GENITORE"],
+  ])("creates the account of who chooses %s without asking for a society or a link", async (choice, kind) => {
     renderWithProviders(<RegisterForm />);
-    await userEvent.click(screen.getByRole("radio", { name: /Sono un atleta/ }));
-    await next();
-    expect(await screen.findByRole("heading", { level: 2, name: "Il link della società" })).toBeInTheDocument();
-    expect(screen.queryByLabelText(/^Password/)).not.toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText(/^Link ricevuto/), "https://altrove.example/qualcosa");
-    await userEvent.click(screen.getByRole("button", { name: "Apri il link" }));
-    expect(await screen.findByText(/Non è un link di SuiteASD/)).toBeInTheDocument();
-    expect(push).not.toHaveBeenCalled();
-    await userEvent.clear(screen.getByLabelText(/^Link ricevuto/));
-    await userEvent.type(screen.getByLabelText(/^Link ricevuto/), "https://altrove.example/iscrizione/AbC123");
-    await userEvent.click(screen.getByRole("button", { name: "Apri il link" }));
-    expect(push).toHaveBeenCalledWith("/iscrizione/AbC123");
+    await openPersonalAccount(choice);
+    await fillAccount();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Ho almeno 18 anni." }));
+    await userEvent.click(await screen.findByRole("checkbox", { name: /Privacy del Gestore.*versione/ }));
+    await createAccount();
+    await waitFor(() =>
+      expect(registerAccount).toHaveBeenCalledWith({
+        kind,
+        email: "presidente@aquilevolley.it",
+        password: "una-password-valida",
+        firstName: "Michele",
+        lastName: "Rucci",
+        adultDeclaration: true,
+        privacyVersion: expect.any(String),
+      }),
+    );
+    expect(registerSociety).not.toHaveBeenCalled();
+  });
+
+  it("creates no personal account without the age declaration and the privacy notice", async () => {
+    renderWithProviders(<RegisterForm />);
+    await openPersonalAccount(/Sono un atleta/);
+    await fillAccount();
+    await createAccount();
+    expect(await screen.findByText("Per creare un account devi avere almeno 18 anni")).toBeInTheDocument();
+    expect(screen.getByText("Conferma di aver letto la Privacy del Gestore")).toBeInTheDocument();
+    expect(registerAccount).not.toHaveBeenCalled();
   });
 
   it("validates the account before moving on to the society", async () => {
