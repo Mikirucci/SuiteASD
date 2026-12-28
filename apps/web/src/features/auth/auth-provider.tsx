@@ -9,6 +9,7 @@ import {
   type GoogleLoginBody,
   type LoginBody,
   type MeResponse,
+  type RegisterAccountBody,
   type RegisterBody,
   type SessionResponse,
   type TwoFactorChallenge,
@@ -33,6 +34,8 @@ export interface AuthContextValue {
   /** The second step of a sign-in: the code of the app or a recovery code. */
   verifyTwoFactor(body: TwoFactorVerifyBody): Promise<SessionResponse>;
   register(body: RegisterBody): Promise<void>;
+  /** Creates the personal account of an athlete or a guardian who has no society yet. */
+  registerAccount(body: RegisterAccountBody): Promise<void>;
   logout(): Promise<void>;
   /** Signs in with the session a public flow returned (enrolment with a link). */
   adoptSession(session: SessionResponse): Promise<void>;
@@ -130,6 +133,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ status: "authenticated", me: await authApi.me() });
   }, []);
 
+  const registerAccount = useCallback(async (body: RegisterAccountBody) => {
+    await authApi.registerAccount(body);
+    setSessionExpired(false);
+    setState({ status: "authenticated", me: await authApi.me() });
+  }, []);
+
   const adoptSession = useCallback(
     async (session: SessionResponse) => {
       authApi.adoptSession(session);
@@ -152,8 +161,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status: state.status, sessionExpired, me: state.me, login, loginWithGoogle, verifyTwoFactor, register, logout, adoptSession, refresh }),
-    [state, sessionExpired, login, loginWithGoogle, verifyTwoFactor, register, logout, adoptSession, refresh],
+    () => ({ status: state.status, sessionExpired, me: state.me, login, loginWithGoogle, verifyTwoFactor, register, registerAccount, logout, adoptSession, refresh }),
+    [state, sessionExpired, login, loginWithGoogle, verifyTwoFactor, register, registerAccount, logout, adoptSession, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

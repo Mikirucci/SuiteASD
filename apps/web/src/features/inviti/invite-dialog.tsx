@@ -94,10 +94,10 @@ export function InviteResult({ invitation }: { invitation: CreatedInvitation }) 
   const { toast } = useToast();
   const link = invitationLink(window.location.origin, invitation.token);
 
-  async function copy() {
+  async function copy(text: string, done: string) {
     try {
-      await navigator.clipboard.writeText(link);
-      toast({ title: "Link copiato", description: "Incollalo in un messaggio.", tone: "success" });
+      await navigator.clipboard.writeText(text);
+      toast({ title: done, description: "Incollalo in un messaggio.", tone: "success" });
     } catch {
       toast({ title: "Non sono riuscito a copiarlo", description: "Selezionalo e copialo a mano.", tone: "danger" });
     }
@@ -111,9 +111,12 @@ export function InviteResult({ invitation }: { invitation: CreatedInvitation }) 
       <div className="flex flex-col gap-2">
         <p className="text-sm font-semibold text-fg">Il link da mandare</p>
         <p className="break-all rounded-md bg-surface-muted px-3 py-2 text-xs text-fg-muted">{link}</p>
-        <div>
-          <Button variant="secondary" size="sm" leftIcon={<Copy />} onClick={() => void copy()}>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" leftIcon={<Copy />} onClick={() => void copy(link, "Link copiato")}>
             Copia il link
+          </Button>
+          <Button variant="ghost" size="sm" leftIcon={<Copy />} onClick={() => void copy(invitation.token, "Codice copiato")}>
+            Copia il codice
           </Button>
         </div>
       </div>

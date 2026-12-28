@@ -41,13 +41,17 @@ function dayAhead(days: number): string {
 test.describe("società nuova: documento, pagamento segnalato, ricevuta", () => {
   test("Gianni registra la società, crea la squadra, il piano quota e il link di iscrizione", async ({ page }) => {
     await page.goto("/registrazione");
-    await page.getByLabel("Nome della società").fill(SOCIETY);
-    await page.getByRole("button", { name: "Continua" }).click();
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
     await page.getByRole("textbox", { name: "Nome", exact: true }).fill(gianni.firstName);
     await page.getByRole("textbox", { name: "Cognome", exact: true }).fill(gianni.lastName);
     await page.getByRole("textbox", { name: "Email" }).fill(gianni.email);
     await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
     await page.getByLabel("Ripeti la password").fill(DEMO_PASSWORD);
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+    await page.getByLabel("Nome della società").fill(SOCIETY);
+    await page.getByLabel("Sport").selectOption("VOLLEY");
+    await page.getByLabel("Tipo di società").selectOption("ASD");
+    await page.getByLabel("Quanti atleti").selectOption("UP_TO_50");
     await page.getByRole("checkbox", { name: /Dichiaro di avere i poteri/ }).check();
     await page.getByRole("checkbox", { name: /clausole indicate al punto 13/ }).check();
     await page.getByRole("button", { name: "Crea la società" }).click();

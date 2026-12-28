@@ -80,7 +80,7 @@ describe("Accedi con Google", () => {
     vi.spyOn(authApi, "googleSettings").mockResolvedValue({ clientId: "client-1" });
     render(<GoogleSignInButton />);
 
-    const button = await screen.findByRole("button", { name: "Accedi con Google" });
+    const button = await screen.findByRole("button", { name: "Continua con Google" });
     await expectNoA11yViolations(button);
   });
 

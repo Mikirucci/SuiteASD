@@ -3,21 +3,24 @@ import { useId, type ComponentPropsWithRef } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 
 export interface KindChoiceProps extends Omit<ComponentPropsWithRef<"input">, "type" | "children"> {
-  icon: LucideIcon;
+  /** Left out in the lighter, second level of a choice. */
+  icon?: LucideIcon;
   title: string;
   description: string;
 }
 
 /** One big selectable option of a radio group: the whole tile is the click target, the native radio keeps the keyboard. */
-function KindChoice({ icon: Icon, title, description, ...props }: KindChoiceProps) {
+export function KindChoice({ icon: Icon, title, description, ...props }: KindChoiceProps) {
   const titleId = useId();
   const descriptionId = useId();
   return (
     <label className="group flex min-h-11 cursor-pointer items-start gap-3 rounded-lg bg-surface p-4 shadow-soft ring-1 ring-inset ring-line-control transition-colors duration-150 ease-soft hover:bg-ink-50 has-[:checked]:bg-primary-soft has-[:checked]:ring-2 has-[:checked]:ring-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus">
       <input type="radio" className="sr-only" aria-labelledby={titleId} aria-describedby={descriptionId} {...props} />
-      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-fg group-has-[:checked]:bg-surface">
-        <Icon className="size-5" />
-      </span>
+      {Icon ? (
+        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-fg group-has-[:checked]:bg-surface">
+          <Icon className="size-5" />
+        </span>
+      ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span id={titleId} className="text-base font-semibold text-fg">
           {title}

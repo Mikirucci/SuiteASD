@@ -20,6 +20,7 @@ function base(roles: Role[], permissions: string[]): MeResponse {
   return {
     user: { id: "u-1", email: "sara@example.test", firstName: "Sara", lastName: "Conti", emailVerified: true, phone: null, twoFactorEnabled: false, twoFactorRequired: false, twoFactorGraceEndsAt: null },
     society: { id: "s-1", name: "Aquile Volley", slug: "aquile-volley" },
+    signedUpAs: null,
     roles,
     permissions,
     societies: [],

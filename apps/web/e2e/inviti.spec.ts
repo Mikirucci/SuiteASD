@@ -151,8 +151,8 @@ test.describe("invito (pagina pubblica)", () => {
     await page.getByRole("button", { name: "Entra nella società" }).click();
     await expect(page.getByText("La password deve avere almeno 8 caratteri")).toBeVisible();
 
-    await page.getByLabel("Nome", { exact: true }).fill("Marco");
-    await page.getByLabel("Cognome", { exact: true }).fill("Bianchi");
+    await page.getByRole("textbox", { name: "Nome", exact: true }).fill("Marco");
+    await page.getByRole("textbox", { name: "Cognome", exact: true }).fill("Bianchi");
     await page.getByLabel(/^Password/).fill("una-password-valida");
     await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Entra nella società" }).click();
@@ -179,7 +179,7 @@ test.describe("invito (pagina pubblica)", () => {
       false,
     );
 
-    await expect(page.getByText(/Scrivi la tua email e scegli una password/)).toBeVisible();
+    await expect(page.getByText("Crea il tuo account, o accedi se ne hai già uno.")).toBeVisible();
     await expect(page.getByText(/L'invito è per/)).toHaveCount(0);
     expect(await auditAccessibility(page)).toEqual([]);
 
@@ -187,8 +187,8 @@ test.describe("invito (pagina pubblica)", () => {
     await expect(page.getByText("Inserisci un'email valida")).toBeVisible();
 
     await page.getByLabel(/^Email/).fill("marco@example.test");
-    await page.getByLabel("Nome", { exact: true }).fill("Marco");
-    await page.getByLabel("Cognome", { exact: true }).fill("Bianchi");
+    await page.getByRole("textbox", { name: "Nome", exact: true }).fill("Marco");
+    await page.getByRole("textbox", { name: "Cognome", exact: true }).fill("Bianchi");
     await page.getByLabel(/^Password/).fill("una-password-valida");
     await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Entra nella società" }).click();
@@ -231,6 +231,7 @@ test.describe("invito (pagina pubblica)", () => {
       },
       false,
     );
+    await page.getByText("Ho già un account").click();
     await page.getByLabel(/^Password/).fill("una-password-valida");
     await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Entra nella società" }).click();

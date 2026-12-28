@@ -36,7 +36,7 @@ function useGoogleClientId(): string | null {
   return clientId;
 }
 
-function LeaveForGoogle({ clientId, label, next, draft }: { clientId: string; label: string; next: () => string; draft?: () => SignUpDraft }) {
+function LeaveForGoogle({ clientId, next, draft }: { clientId: string; next: () => string; draft?: () => SignUpDraft }) {
   return (
     <Button
       type="button"
@@ -46,32 +46,54 @@ function LeaveForGoogle({ clientId, label, next, draft }: { clientId: string; la
       onClick={() => window.location.assign(startGoogleSignIn(clientId, next(), draft?.()))}
     >
       <GoogleMark />
-      {label}
+      Continua con Google
     </Button>
   );
 }
 
-/** "Accedi con Google": shown only when the server has Google configured. */
+/** Separates the way through Google, always first, from the one with email and password. */
+function OrDivider() {
+  return (
+    <p className="flex items-center gap-3 text-sm text-fg-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+      oppure
+    </p>
+  );
+}
+
+/** At the top of the login form: shown only when the server has Google configured. */
 export function GoogleSignInButton() {
   const next = useSearchParams().get("next");
   const clientId = useGoogleClientId();
 
   if (!clientId) return null;
-  return <LeaveForGoogle clientId={clientId} label="Accedi con Google" next={() => next ?? "/"} />;
+  return (
+    <>
+      <LeaveForGoogle clientId={clientId} next={() => next ?? "/"} />
+      <OrDivider />
+    </>
+  );
 }
 
 /**
- * At the top of a sign-up form: the way to go on with Google, or, once back from Google, the account in use and the way
- * to give it up. `draft` is what the form wants to find again.
+ * At the top of the account part of a sign-up form: the way to go on with Google, or, once back from Google, the account
+ * in use and the way to give it up. `draft` is what the form wants to find again; `onDiscard` runs before the form goes
+ * back to email and password.
  */
-export function GoogleSignUpChoice({ signUp, draft }: { signUp: GoogleSignUp | null; draft: () => SignUpDraft }) {
+export function GoogleSignUpChoice({ signUp, draft, onDiscard }: { signUp: GoogleSignUp | null; draft: () => SignUpDraft; onDiscard?: () => void }) {
   const clientId = useGoogleClientId();
 
   if (signUp) {
     return (
       <Alert tone="info">
         Continui con Google come <strong className="font-semibold break-all">{signUp.email}</strong>: non serve una password.{" "}
-        <button type="button" onClick={discardGoogleSignUp} className="min-h-11 font-medium underline underline-offset-4">
+        <button
+          type="button"
+          onClick={() => {
+            onDiscard?.();
+            discardGoogleSignUp();
+          }}
+          className="min-h-11 font-medium underline underline-offset-4"
+        >
           Usa invece email e password
         </button>
       </Alert>
@@ -79,9 +101,9 @@ export function GoogleSignUpChoice({ signUp, draft }: { signUp: GoogleSignUp | n
   }
   if (!clientId) return null;
   return (
-    <div className="flex flex-col gap-4">
-      <LeaveForGoogle clientId={clientId} label="Continua con Google" next={() => `${window.location.pathname}${window.location.search}`} draft={draft} />
-      <p className="text-center text-sm text-fg-muted">oppure compila il modulo</p>
-    </div>
+    <>
+      <LeaveForGoogle clientId={clientId} next={() => `${window.location.pathname}${window.location.search}`} draft={draft} />
+      <OrDivider />
+    </>
   );
 }

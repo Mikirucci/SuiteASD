@@ -19,7 +19,7 @@ test("signs in with Google and lands on the page that was asked for", async ({ p
   });
 
   await page.goto("/login?next=%2Fsezione-inesistente");
-  const button = page.getByRole("button", { name: "Accedi con Google" });
+  const button = page.getByRole("button", { name: "Continua con Google" });
   await expect(button).toBeVisible();
   expect(await auditAccessibility(page)).toEqual([]);
   await button.click();
@@ -43,14 +43,20 @@ test("registers a society with Google, without a password", async ({ page }) => 
   });
 
   await page.goto("/registrazione");
-  await page.getByLabel("Nome della società").fill("Aquile Volley");
+  await page.getByRole("button", { name: "Continua", exact: true }).click();
   await page.getByRole("button", { name: "Continua con Google" }).click();
 
+  // Back from Google the account is done: the society is next, and the account is one step behind
   await expect(page).toHaveURL("/registrazione");
-  await expect(page.getByLabel("Nome della società")).toHaveValue("Aquile Volley");
-  await page.getByRole("button", { name: "Continua", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "La società" })).toBeVisible();
+  await page.getByRole("button", { name: "Indietro" }).click();
   await expect(page.getByRole("textbox", { name: "Email" })).toHaveValue("rita@gmail.com");
   await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Continua", exact: true }).click();
+  await page.getByLabel("Nome della società").fill("Aquile Volley");
+  await page.getByLabel("Sport").selectOption("VOLLEY");
+  await page.getByLabel("Tipo di società").selectOption("ASD");
+  await page.getByLabel("Quanti atleti").selectOption("UP_TO_50");
   expect(await auditAccessibility(page)).toEqual([]);
   await page.getByRole("checkbox", { name: /Dichiaro di avere i poteri/ }).check();
   await page.getByRole("checkbox", { name: /Approvo in modo specifico/ }).check();

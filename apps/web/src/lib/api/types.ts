@@ -42,7 +42,8 @@ export interface SessionResponse {
   /** Access token lifetime in seconds. */
   expiresIn: number;
   user: UserSummary;
-  society: SocietySummary;
+  /** Null while no society has linked a personal account. */
+  society: SocietySummary | null;
   roles: Role[];
 }
 
@@ -69,6 +70,22 @@ export interface TwoFactorVerifyBody {
 
 export type GuardianRelation = "PADRE" | "MADRE" | "TUTORE" | "ALTRO";
 
+/** Who a person said they are when creating their own account: it grants nothing, the role comes from the society. */
+export type PersonalAccountKind = "ATLETA" | "GENITORE" | "SEGRETERIA" | "ALLENATORE" | "STAFF";
+
+/** The account of a person who has no society yet. */
+export interface RegisterAccountBody {
+  kind: PersonalAccountKind;
+  email: string;
+  password?: string;
+  firstName: string;
+  lastName: string;
+  adultDeclaration: true;
+  /** Version of the privacy notice of the operator the person saw. */
+  privacyVersion: string;
+  google?: GoogleCredential;
+}
+
 export interface MeResponse {
   user: UserSummary & {
     phone: string | null;
@@ -78,7 +95,10 @@ export interface MeResponse {
     /** Until when management still works without it; null when it is not required or already on. */
     twoFactorGraceEndsAt: string | null;
   };
-  society: SocietySummary & { slug: string };
+  /** Null while no society has linked a personal account: nothing of any society can be read yet. */
+  society: (SocietySummary & { slug: string }) | null;
+  /** Who the person said they are when they created the account on their own; null for the others. */
+  signedUpAs: PersonalAccountKind | null;
   roles: Role[];
   permissions: string[];
   societies: Array<SocietySummary & { roles: Role[] }>;
@@ -111,6 +131,22 @@ export interface GoogleCredential {
   nonce: string;
 }
 
+export type Sport =
+  | "VOLLEY"
+  | "FOOTBALL"
+  | "BASKETBALL"
+  | "RUGBY"
+  | "SWIMMING"
+  | "ATHLETICS"
+  | "GYMNASTICS"
+  | "DANCE"
+  | "MARTIAL_ARTS"
+  | "TENNIS"
+  | "MULTISPORT"
+  | "OTHER";
+
+export type AthleteRange = "UP_TO_50" | "FROM_51_TO_150" | "FROM_151_TO_300" | "OVER_300";
+
 export interface RegisterBody {
   societyName: string;
   admin: {
@@ -128,4 +164,10 @@ export interface RegisterBody {
     specificClausesApproved: true;
   };
   google?: GoogleCredential;
+  /** What the society tells about itself, to understand who uses the product. */
+  profile?: {
+    sport: Sport;
+    legalForm: "ASD" | "SSD" | "APS" | "OTHER";
+    athletes: AthleteRange;
+  };
 }
