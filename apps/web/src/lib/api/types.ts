@@ -70,9 +70,10 @@ export interface TwoFactorVerifyBody {
 
 export type GuardianRelation = "PADRE" | "MADRE" | "TUTORE" | "ALTRO";
 
-export type PersonalAccountKind = "ATLETA" | "GENITORE";
+/** Who a person said they are when creating their own account: it grants nothing, the role comes from the society. */
+export type PersonalAccountKind = "ATLETA" | "GENITORE" | "SEGRETERIA" | "ALLENATORE" | "STAFF";
 
-/** The account of an athlete or a guardian who has no society yet. */
+/** The account of a person who has no society yet. */
 export interface RegisterAccountBody {
   kind: PersonalAccountKind;
   email: string;

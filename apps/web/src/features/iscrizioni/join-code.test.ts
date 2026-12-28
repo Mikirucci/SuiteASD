@@ -1,18 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { joinCode } from "./join-code";
+import { parseCode } from "./join-code";
 
-describe("joinCode", () => {
-  it.each([
-    "Ab3_dE-9fGhIjKl",
-    "  Ab3_dE-9fGhIjKl  ",
-    "https://app.example.it/iscrizione/Ab3_dE-9fGhIjKl",
-    "app.example.it/iscrizione/Ab3_dE-9fGhIjKl/",
-    "/iscrizione/Ab3_dE-9fGhIjKl?fbclid=123",
-  ])("reads the code from %s", (pasted) => {
-    expect(joinCode(pasted)).toBe("Ab3_dE-9fGhIjKl");
+const CODE = "Ab3_dE-9fGhIjKl";
+
+describe("parseCode", () => {
+  it.each([CODE, `  ${CODE}  `])("reads a bare code, which can be of either kind: %j", (pasted) => {
+    expect(parseCode(pasted)).toEqual({ source: null, code: CODE });
   });
 
-  it.each(["", "ciao", "due parole qui", "https://app.example.it/invito/abc", "https://app.example.it/iscrizione/"])("refuses %j", (pasted) => {
-    expect(joinCode(pasted)).toBeNull();
+  it.each([`https://app.example.it/iscrizione/${CODE}`, `app.example.it/iscrizione/${CODE}/`, `/iscrizione/${CODE}?fbclid=123`])(
+    "reads the code of an enrolment link from %s",
+    (pasted) => {
+      expect(parseCode(pasted)).toEqual({ source: "join", code: CODE });
+    },
+  );
+
+  it.each([`https://app.example.it/invito/${CODE}`, `/invito/${CODE}/`, `https://app.example.it/invito?token=${CODE}`])(
+    "reads the code of an invitation from %s",
+    (pasted) => {
+      expect(parseCode(pasted)).toEqual({ source: "invite", code: CODE });
+    },
+  );
+
+  it.each(["", "ciao", "due parole qui", "https://app.example.it/invito", "https://app.example.it/iscrizione/"])("refuses %j", (pasted) => {
+    expect(parseCode(pasted)).toBeNull();
   });
 });

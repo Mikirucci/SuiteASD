@@ -10,6 +10,7 @@ import { AcceptInvitationPage } from "./accept-invitation-page";
 const mocks = vi.hoisted(() => ({
   replace: vi.fn<(url: string) => void>(),
   adoptSession: vi.fn<(session: unknown) => Promise<void>>(),
+  me: { current: null as { society: null } | null },
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }) }));
 vi.mock("next/link", () => ({
@@ -20,7 +21,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 vi.mock("@/features/auth/auth-provider", () => ({
-  useAuth: () => ({ status: "unauthenticated", me: null, adoptSession: mocks.adoptSession }),
+  useAuth: () => ({ status: "unauthenticated", me: mocks.me.current, adoptSession: mocks.adoptSession }),
 }));
 
 const SESSION = { accessToken: "a", refreshToken: "r", roles: ["ALLENATORE"] };
@@ -32,6 +33,7 @@ beforeEach(() => {
   mocks.replace.mockReset();
   mocks.adoptSession.mockReset();
   mocks.adoptSession.mockResolvedValue(undefined);
+  mocks.me.current = null;
 });
 
 afterEach(() => {
@@ -136,6 +138,14 @@ describe("AcceptInvitationPage", () => {
       await vi.waitFor(() => expect(mocks.replace).toHaveBeenCalled());
       expect(api.calls.find((call) => call.method === "POST")?.body).not.toHaveProperty("email");
     });
+  });
+
+  it("takes who is signed in without a society to their own dashboard, with the invitation", async () => {
+    mocks.me.current = { society: null };
+    stubApi({ "GET /legal/pages": legalPages, "GET /invitations/tok": info });
+    renderWithProviders(<AcceptInvitationPage token="tok" />);
+    await vi.waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/area-personale?codice=%2Finvito%2Ftok"));
+    expect(screen.queryByRole("button", { name: "Entra nella società" })).not.toBeInTheDocument();
   });
 
   it("shows a loading state while the invitation is read, without the form", () => {

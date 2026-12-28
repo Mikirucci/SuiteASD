@@ -1,11 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { Alert, Button, Checkbox, ErrorState, Input, Select, Skeleton } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
+import { useInvitationInfo } from "@/features/inviti/api";
+import { LinkInvitation } from "@/features/inviti/link-invitation";
 import { isOutdated, OUTDATED_MESSAGE, TEXTS_UNAVAILABLE_MESSAGE, useLegalPages, useReloadLegalPages, versionOf } from "@/features/legal/api";
 import {
   DECLARATION_REQUIRED_MESSAGE,
@@ -19,7 +21,7 @@ import { ApiError, describeError, type PersonalAccountKind } from "@/lib/api";
 import { toDayKey } from "@/lib/dates";
 import { linkToSociety, useJoinInfo, type JoinInfo } from "./api";
 import { ageOn, GENDERS, GONE_MESSAGES, MIN_SELF_ENROLMENT_AGE, RELATIONS, SERVER_MESSAGES } from "./enrolment";
-import { joinCode } from "./join-code";
+import { parseCode, type CodeSource, type PastedCode } from "./join-code";
 import { KindChoiceGroup } from "./kind-choice";
 
 const NOT_A_CODE = "Non è un codice di SuiteASD. Copialo per intero dal messaggio della tua società.";
@@ -37,6 +39,12 @@ function describeLinkError(error: unknown): string {
   const known = error instanceof ApiError && error.code ? LINK_MESSAGES[error.code] : undefined;
   return known ?? describeError(error);
 }
+
+const INVITATION_GONE_MESSAGES: Record<string, string> = {
+  invitation_expired: "Questo invito è scaduto. Chiedi a chi ti ha invitato di mandartene uno nuovo.",
+  invitation_revoked: "Questo invito è stato annullato. Chiedi a chi ti ha invitato di mandartene uno nuovo.",
+  invitation_used: "Questo invito è già stato usato.",
+};
 
 const childName = z.string().trim().max(80, "Massimo 80 caratteri");
 
@@ -80,7 +88,7 @@ function LinkForm({ code, info, signedUpAs, onBack }: { code: string; info: Join
   } = useForm<LinkValues>({
     resolver: zodResolver(linkSchema),
     defaultValues: {
-      kind: signedUpAs,
+      kind: signedUpAs === "GENITORE" ? "GENITORE" : "ATLETA",
       relation: "MADRE",
       athleteFirstName: "",
       athleteLastName: "",
@@ -191,51 +199,97 @@ function LinkForm({ code, info, signedUpAs, onBack }: { code: string; info: Join
   );
 }
 
-/** What the code is for, then the data of the athlete: nothing of the society is shown until the code is right. */
-function FoundSociety({ code, signedUpAs, onBack }: { code: string; signedUpAs: PersonalAccountKind; onBack: () => void }) {
-  const info = useJoinInfo(code);
-  if (info.isLoading) {
-    return (
-      <div role="status" aria-label="Controllo del codice" className="flex flex-col gap-4">
-        <Skeleton className="h-6 w-2/3" />
-        <Skeleton className="h-11 w-full" />
-      </div>
-    );
-  }
-  if (info.error) {
-    const { status, code: reason } = info.error;
-    const refused = status === 404 ? "Questo codice non esiste. Controlla di averlo copiato per intero." : status === 410 ? (reason && GONE_MESSAGES[reason]) || "Questo codice non è più valido." : null;
-    const again = (
+interface LookupProps {
+  code: string;
+  signedUpAs: PersonalAccountKind;
+  onBack: () => void;
+  /** Set when a bare code can still be of the other kind: called instead of saying that it does not exist. */
+  onMissing: (() => void) | null;
+}
+
+function Looking() {
+  return (
+    <div role="status" aria-label="Controllo del codice" className="flex flex-col gap-4">
+      <Skeleton className="h-6 w-2/3" />
+      <Skeleton className="h-11 w-full" />
+    </div>
+  );
+}
+
+/** Why a code cannot be used, or the retry when the server could not be asked. */
+function LookupFailed({ error, onRetry, onBack }: { error: ApiError; onRetry: () => void; onBack: () => void }) {
+  const { status, code: reason } = error;
+  const refused =
+    status === 404
+      ? "Questo codice non esiste. Controlla di averlo copiato per intero."
+      : status === 410
+        ? (reason && (GONE_MESSAGES[reason] ?? INVITATION_GONE_MESSAGES[reason])) || "Questo codice non è più valido."
+        : null;
+  if (!refused) return <ErrorState message={describeError(error)} onRetry={onRetry} />;
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Alert tone="danger">{refused}</Alert>
       <Button variant="secondary" onClick={onBack}>
         Prova con un altro codice
       </Button>
-    );
-    return refused ? (
-      <div className="flex flex-col items-start gap-3">
-        <Alert tone="danger">{refused}</Alert>
-        {again}
-      </div>
-    ) : (
-      <ErrorState message={describeError(info.error)} onRetry={() => void info.refetch()} />
-    );
-  }
+    </div>
+  );
+}
+
+function useTryOtherKind(error: ApiError | null, onMissing: (() => void) | null): boolean {
+  const missing = error?.status === 404 && onMissing !== null;
+  useEffect(() => {
+    if (missing) onMissing?.();
+  }, [missing, onMissing]);
+  return missing;
+}
+
+/** An enrolment code: what it is for, then the data of the athlete. */
+function FoundEnrolment({ code, signedUpAs, onBack, onMissing }: LookupProps) {
+  const info = useJoinInfo(code);
+  const missing = useTryOtherKind(info.error, onMissing);
+  if (info.isLoading || missing) return <Looking />;
+  if (info.error) return <LookupFailed error={info.error} onRetry={() => void info.refetch()} onBack={onBack} />;
   return info.data ? <LinkForm code={code} info={info.data} signedUpAs={signedUpAs} onBack={onBack} /> : null;
 }
 
+/** An invitation code: who invites and as what. */
+function FoundInvitation({ code, signedUpAs, onBack, onMissing }: LookupProps) {
+  const info = useInvitationInfo(code);
+  const missing = useTryOtherKind(info.error, onMissing);
+  if (info.isLoading || missing) return <Looking />;
+  if (info.error) return <LookupFailed error={info.error} onRetry={() => void info.refetch()} onBack={onBack} />;
+  return info.data ? <LinkInvitation token={code} info={info.data} signedUpAs={signedUpAs} onBack={onBack} /> : null;
+}
+
+/**
+ * Nothing of the society is shown until the code is right. A bare code is looked up first as what the person is likely
+ * to have received: athletes and parents an enrolment code, collaborators an invitation.
+ */
+function FoundSociety({ pasted, signedUpAs, onBack }: { pasted: PastedCode; signedUpAs: PersonalAccountKind; onBack: () => void }) {
+  const likely: CodeSource = signedUpAs === "ATLETA" || signedUpAs === "GENITORE" ? "join" : "invite";
+  const first = pasted.source ?? likely;
+  const [source, setSource] = useState<CodeSource>(first);
+  const tryOther = useCallback(() => setSource(first === "join" ? "invite" : "join"), [first]);
+  const Found = source === "join" ? FoundEnrolment : FoundInvitation;
+  const onMissing = pasted.source === null && source === first ? tryOther : null;
+  return <Found code={pasted.code} signedUpAs={signedUpAs} onBack={onBack} onMissing={onMissing} />;
+}
+
 /** The section that unlocks the area: a code or a link from the administrator of the society. */
-export function LinkSociety({ signedUpAs, initialCode }: { signedUpAs: PersonalAccountKind; initialCode: string | null }) {
-  const [code, setCode] = useState<string | null>(initialCode);
+export function LinkSociety({ signedUpAs, initialCode }: { signedUpAs: PersonalAccountKind; initialCode: PastedCode | null }) {
+  const [pasted, setPasted] = useState<PastedCode | null>(initialCode);
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const found = joinCode(typed);
-    if (found) setCode(found);
+    const found = parseCode(typed);
+    if (found) setPasted(found);
     else setError(NOT_A_CODE);
   }
 
-  if (code) return <FoundSociety code={code} signedUpAs={signedUpAs} onBack={() => setCode(null)} />;
+  if (pasted) return <FoundSociety pasted={pasted} signedUpAs={signedUpAs} onBack={() => setPasted(null)} />;
 
   return (
     <form onSubmit={search} noValidate className="flex flex-col gap-4 sm:flex-row sm:items-start">

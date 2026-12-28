@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { api, useApiMutation, useApiQuery, type Role, type GoogleCredential, type SignInResult } from "@/lib/api";
+import { api, useApiMutation, useApiQuery, type Role, type GoogleCredential, type SessionResponse, type SignInResult } from "@/lib/api";
 import { useCursorQuery } from "@/lib/use-cursor-query";
 import type { CreateInvitationBody, CreatedInvitation, Invitation } from "./invitation-format";
 
@@ -66,4 +66,9 @@ export interface AcceptInvitationBody {
 /** An existing account with the verification in two steps on gets the challenge instead of the session. */
 export function acceptInvitation(body: AcceptInvitationBody): Promise<SignInResult> {
   return api.post<SignInResult>("/invitations/accept", body, { auth: false });
+}
+
+/** Brings the signed-in personal account into the society of the invitation: the answer is a new session inside it. */
+export function linkWithInvitation(body: { token: string; privacyVersion: string }): Promise<SessionResponse> {
+  return api.post<SessionResponse>("/me/society-link/invitation", body);
 }

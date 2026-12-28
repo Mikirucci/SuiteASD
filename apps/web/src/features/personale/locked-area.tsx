@@ -6,18 +6,19 @@ import { SectionHeading } from "@/components/ui";
 import { Logo } from "@/components/ui/logo";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { useAuth } from "@/features/auth/auth-provider";
-import { joinCode } from "@/features/iscrizioni/join-code";
+import { parseCode } from "@/features/iscrizioni/join-code";
 import { LinkSociety } from "@/features/iscrizioni/link-society";
 import { LogoutButton } from "@/features/shell/logout-button";
-import { PERSONAL_NAV_ITEMS } from "@/features/shell/nav-items";
+import { ADMIN_ENTRIES, HOME_ITEM, PERSONAL_NAV_ITEMS } from "@/features/shell/nav-items";
 
 /** The address of the home can carry the code of a link the person opened while already signed in. */
 export const CODE_PARAM = "codice";
 
 const HOME_ID = "casa";
 const PROFILE_ID = "profilo";
-/** The sections that open once the account is linked, as the menu of the personal area names them. */
-const LOCKED_ITEMS = PERSONAL_NAV_ITEMS.filter((item) => item.id !== HOME_ID && item.id !== PROFILE_ID);
+/** The sections that open once the account is linked, as the menu of the area the person will work in names them. */
+const PERSONAL_SECTIONS = PERSONAL_NAV_ITEMS.filter((item) => item.id !== HOME_ID && item.id !== PROFILE_ID);
+const OFFICE_SECTIONS = ADMIN_ENTRIES.filter((entry) => entry.id !== HOME_ITEM.id);
 
 /**
  * The dashboard of an account that no society has linked yet. The menu is there but closed: nothing is asked to the
@@ -28,6 +29,8 @@ export function LockedArea() {
   const linkCode = useSearchParams().get(CODE_PARAM);
   if (!me) return null;
   const fullName = `${me.user.firstName} ${me.user.lastName}`;
+  const signedUpAs = me.signedUpAs ?? "ATLETA";
+  const sections = signedUpAs === "ATLETA" || signedUpAs === "GENITORE" ? PERSONAL_SECTIONS : OFFICE_SECTIONS;
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -36,7 +39,7 @@ export function LockedArea() {
           <Logo size={32} />
         </span>
         <ul aria-label="Sezioni bloccate" className="flex flex-1 flex-col gap-1 overflow-y-auto">
-          {LOCKED_ITEMS.map((item) => (
+          {sections.map((item) => (
             <li key={item.id} className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-fg-muted">
               <item.icon aria-hidden="true" className="size-5 shrink-0" />
               <span className="flex-1">{item.label}</span>
@@ -69,14 +72,14 @@ export function LockedArea() {
               </h2>
               <p className="text-sm text-fg-muted">Con il codice sblocchi la tua area e vedi i tuoi dati.</p>
             </div>
-            <LinkSociety signedUpAs={me.signedUpAs ?? "ATLETA"} initialCode={linkCode ? joinCode(linkCode) : null} />
+            <LinkSociety signedUpAs={signedUpAs} initialCode={linkCode ? parseCode(linkCode) : null} />
           </section>
           <section aria-labelledby="locked-title" className="flex flex-col gap-3 lg:hidden">
             <h2 id="locked-title" className="text-sm font-semibold text-fg">
               Si sbloccano con il codice
             </h2>
             <ul className="divide-y divide-line">
-              {LOCKED_ITEMS.map((item) => (
+              {sections.map((item) => (
                 <li key={item.id} className="flex min-h-11 items-center gap-3 text-sm text-fg-muted">
                   <item.icon aria-hidden="true" className="size-5 shrink-0" />
                   <span className="flex-1">{item.label}</span>

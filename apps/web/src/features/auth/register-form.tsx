@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Building2, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useForm, useWatch, type Path } from "react-hook-form";
@@ -33,17 +32,43 @@ const WHO_STEP = 0;
 const ACCOUNT_STEP = 1;
 const SOCIETY_STEP = 2;
 
-const CHOICES = [
-  { value: "SOCIETY", icon: Building2, title: "Registro la mia società", description: "Crei il tuo account, poi la società. Sarai l'amministratore." },
-  { value: "ATLETA", icon: UserRound, title: "Sono un atleta", description: "Crei il tuo account e ti colleghi alla società con il codice che ti dà." },
-  { value: "GENITORE", icon: UsersRound, title: "Sono un genitore o un tutore", description: "Crei il tuo account e colleghi tuo figlio o tua figlia alla società." },
+type Area = "OFFICE" | "ATHLETES";
+
+const AREAS = [
+  { value: "OFFICE", title: "Area segreteria", description: "Società, dirigenti, allenatori e staff." },
+  { value: "ATHLETES", title: "Area atleta", description: "Atleti e genitori." },
 ] as const;
+
+/** The roles inside each area; the first is chosen when the area is picked. */
+const ROLES = {
+  OFFICE: {
+    question: "Qual è il tuo ruolo?",
+    choices: [
+      { value: "SOCIETY", title: "Registro la mia società", description: "Sarai l'amministratore." },
+      { value: "SEGRETERIA", title: "Sono un dirigente o lavoro in segreteria", description: "La società esiste già: ti colleghi con il suo invito." },
+      { value: "ALLENATORE", title: "Sono un allenatore", description: "Ti colleghi alla società con il suo invito." },
+      { value: "STAFF", title: "Faccio parte dello staff", description: "Ti colleghi alla società con il suo invito." },
+    ],
+  },
+  ATHLETES: {
+    question: "Sei l'atleta o il genitore?",
+    choices: [
+      { value: "ATLETA", title: "Sono un atleta", description: "Ti colleghi alla società con il codice che ti dà." },
+      { value: "GENITORE", title: "Sono un genitore o un tutore", description: "Colleghi uno o più figli alla società." },
+    ],
+  },
+} as const;
+
+function areaOf(who: Who): Area {
+  return who === "ATLETA" || who === "GENITORE" ? "ATHLETES" : "OFFICE";
+}
 
 const ACCOUNT_FIELDS = ["firstName", "lastName", "email", "password", "confirmPassword"] as const;
 const SOCIETY_FIELDS = ["societyName", "sport", "legalForm", "athletes"] as const;
 const FIELD_NAMES: readonly string[] = [...ACCOUNT_FIELDS, ...SOCIETY_FIELDS, "adultDeclaration"];
 
 const WHO_HEADING_ID = "register-who-heading";
+const ROLE_QUESTION_ID = "register-role-question";
 
 /** What the form had when the person gave up the Google account, to keep it in the email and password form. */
 interface Resume {
@@ -66,7 +91,8 @@ function stepOfField(field: Path<RegisterValues>): number {
 }
 
 function whoOf(draft: string | undefined): Who {
-  return draft === "ATLETA" || draft === "GENITORE" ? draft : "SOCIETY";
+  const known = [...ROLES.OFFICE.choices, ...ROLES.ATHLETES.choices].find((choice) => choice.value === draft);
+  return known?.value ?? "SOCIETY";
 }
 
 /** Where the form opens: at the start, or where the person was before leaving for Google or giving it up. */
@@ -94,6 +120,7 @@ function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) 
   const [formError, setFormError] = useState<string | null>(resume?.error ?? null);
   const [who, setWho] = useState<Who>(resume?.who ?? whoOf(google?.draft.who));
   const personal = who !== "SOCIETY";
+  const area = areaOf(who);
   const legalPages = useLegalPages();
   const reloadLegalPages = useReloadLegalPages();
   const {
@@ -255,20 +282,35 @@ function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) 
       {step === WHO_STEP ? (
         <>
           <StepHeading id={WHO_HEADING_ID} headingRef={headingRef} title="Chi sei?" />
-          <div role="radiogroup" aria-labelledby={WHO_HEADING_ID} className="grid gap-3">
-            {CHOICES.map((choice) => (
+          <div role="radiogroup" aria-labelledby={WHO_HEADING_ID} className="grid gap-3 sm:grid-cols-2">
+            {AREAS.map((choice) => (
               <KindChoice
                 key={choice.value}
-                icon={choice.icon}
                 title={choice.title}
                 description={choice.description}
-                name="who"
-                checked={who === choice.value}
-                onChange={() => setWho(choice.value)}
+                name="area"
+                checked={area === choice.value}
+                onChange={() => setWho(ROLES[choice.value].choices[0].value)}
               />
             ))}
           </div>
-          <p className="text-sm text-fg-muted">Alleni o lavori in segreteria? Apri il link d&apos;invito che ti ha mandato la società.</p>
+          <div className="flex flex-col gap-3">
+            <p id={ROLE_QUESTION_ID} className="text-sm font-medium text-fg">
+              {ROLES[area].question}
+            </p>
+            <div role="radiogroup" aria-labelledby={ROLE_QUESTION_ID} className="grid gap-2">
+              {ROLES[area].choices.map((choice) => (
+                <KindChoice
+                  key={choice.value}
+                  title={choice.title}
+                  description={choice.description}
+                  name="who"
+                  checked={who === choice.value}
+                  onChange={() => setWho(choice.value)}
+                />
+              ))}
+            </div>
+          </div>
           <Button type="submit" size="lg" fullWidth>
             Continua
           </Button>

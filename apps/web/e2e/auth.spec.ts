@@ -169,7 +169,7 @@ test.describe("society registration", () => {
     });
 
     await page.goto("/registrazione");
-    await page.getByText("Sono un atleta", { exact: true }).click();
+    await page.getByText("Area atleta", { exact: true }).click();
     await next(page);
     await fillAccount(page, user.email, MOCK.password);
     await page.getByRole("checkbox", { name: "Ho almeno 18 anni." }).check();

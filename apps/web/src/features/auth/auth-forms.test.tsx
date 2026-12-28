@@ -169,20 +169,33 @@ describe("RegisterForm", () => {
     expect(screen.queryByLabelText(/^Email/)).not.toBeInTheDocument();
   });
 
-  async function openPersonalAccount(kind: RegExp) {
-    await userEvent.click(screen.getByRole("radio", { name: kind }));
+  async function openPersonalAccount(area: string, role: RegExp) {
+    await userEvent.click(screen.getByRole("radio", { name: area }));
+    await userEvent.click(screen.getByRole("radio", { name: role }));
     await openAccount();
     expect(screen.getByText("Passo 2 di 2")).toBeInTheDocument();
   }
 
   const createAccount = () => userEvent.click(screen.getByRole("button", { name: "Crea il mio account" }));
 
-  it.each([
-    [/Sono un atleta/, "ATLETA"],
-    [/Sono un genitore/, "GENITORE"],
-  ])("creates the account of who chooses %s without asking for a society or a link", async (choice, kind) => {
+  it("shows the roles of one area at a time", async () => {
     renderWithProviders(<RegisterForm />);
-    await openPersonalAccount(choice);
+    expect(screen.getByRole("radio", { name: "Area segreteria" })).toBeChecked();
+    expect(screen.queryByRole("radio", { name: /Sono un atleta/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: "Area atleta" }));
+    expect(screen.getByRole("radio", { name: "Sono un atleta" })).toBeChecked();
+    expect(screen.queryByRole("radio", { name: "Sono un allenatore" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["Area atleta", /Sono un atleta/, "ATLETA"],
+    ["Area atleta", /Sono un genitore/, "GENITORE"],
+    ["Area segreteria", /Sono un dirigente/, "SEGRETERIA"],
+    ["Area segreteria", /Sono un allenatore/, "ALLENATORE"],
+    ["Area segreteria", /Faccio parte dello staff/, "STAFF"],
+  ])("creates the account in the %s of who chooses %s without asking for a society or a link", async (area, role, kind) => {
+    renderWithProviders(<RegisterForm />);
+    await openPersonalAccount(area, role);
     await fillAccount();
     await userEvent.click(screen.getByRole("checkbox", { name: "Ho almeno 18 anni." }));
     await userEvent.click(await screen.findByRole("checkbox", { name: /Privacy del Gestore.*versione/ }));
@@ -203,7 +216,7 @@ describe("RegisterForm", () => {
 
   it("creates no personal account without the age declaration and the privacy notice", async () => {
     renderWithProviders(<RegisterForm />);
-    await openPersonalAccount(/Sono un atleta/);
+    await openPersonalAccount("Area atleta", /Sono un atleta/);
     await fillAccount();
     await createAccount();
     expect(await screen.findByText("Per creare un account devi avere almeno 18 anni")).toBeInTheDocument();

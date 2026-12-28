@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { MailX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Alert, Button, Checkbox, EmptyState, ErrorState, Input, Skeleton } from "@/components/ui";
@@ -265,8 +265,16 @@ function AcceptForm({ token, info, google }: { token: string; info: InvitationIn
 export function AcceptInvitationPage({ token }: { token: string }) {
   const info = useInvitationInfo(token);
   const google = useGoogleSignUp();
+  const router = useRouter();
+  const { me } = useAuth();
+  // Already signed in without a society: the invitation is accepted from their own dashboard, with no second account
+  const unlinked = me !== null && me.society === null;
 
-  if (info.isLoading) {
+  useEffect(() => {
+    if (unlinked) router.replace(`/area-personale?codice=${encodeURIComponent(`/invito/${token}`)}`);
+  }, [unlinked, router, token]);
+
+  if (info.isLoading || unlinked) {
     return (
       <div role="status" aria-label="Caricamento dell'invito" className="flex flex-col gap-4">
         <Skeleton className="h-6 w-2/3" />

@@ -61,6 +61,63 @@ async function typeCode(text: string) {
 const unlock = () => userEvent.click(screen.getByRole("button", { name: "Sblocca la mia area" }));
 const confirmPrivacy = async () => userEvent.click(await screen.findByRole("checkbox", { name: /Ho letto l'informativa privacy/ }));
 
+const INVITATION = { society: { name: "Aquile Volley" }, role: "ALLENATORE", maskedEmail: null };
+
+describe("LockedArea for a collaborator", () => {
+  beforeEach(() => {
+    mocks.signedUpAs.current = "ALLENATORE";
+  });
+
+  it("closes the sections of the administration", async () => {
+    const { view } = open();
+    const locked = screen.getByRole("list", { name: "Sezioni bloccate" });
+    expect(within(locked).getByText("Attività sportiva")).toBeInTheDocument();
+    expect(within(locked).queryByText("Documenti")).not.toBeInTheDocument();
+    await expectNoA11yViolations(view.container);
+  });
+
+  it("reads a bare code as an invitation and joins with its role after the privacy notice", async () => {
+    const { api, view } = open({
+      [`GET /invitations/${CODE}`]: () => ({ body: INVITATION }),
+      "POST /me/society-link/invitation": () => ({ body: SESSION }),
+    });
+    await typeCode(CODE);
+    expect(await screen.findByText("Invito come allenatore.")).toBeInTheDocument();
+    await unlock();
+    expect(await screen.findByText(/Conferma di aver letto l'informativa privacy/)).toBeInTheDocument();
+    expect(api.calls.some((call) => call.method === "POST")).toBe(false);
+    await expectNoA11yViolations(view.container);
+    await confirmPrivacy();
+    await unlock();
+    await waitFor(() => expect(mocks.adoptSession).toHaveBeenCalledWith(SESSION));
+    expect(api.calls.find((call) => call.method === "POST")?.body).toEqual({ token: CODE, privacyVersion: expect.any(String) });
+  });
+
+  it("says when the invitation is for another role than the one typed at sign-up", async () => {
+    open({ [`GET /invitations/${CODE}`]: () => ({ body: { ...INVITATION, role: "STAFF" } }) });
+    await typeCode(`https://app.example.it/invito/${CODE}`);
+    expect(await screen.findByText(/Ti sei registrato come allenatore, ma l'invito è come staff/)).toBeInTheDocument();
+  });
+
+  it("says when the invitation is for another email", async () => {
+    open({
+      [`GET /invitations/${CODE}`]: () => ({ body: INVITATION }),
+      "POST /me/society-link/invitation": () => problem(422, "invitation_email_mismatch"),
+    });
+    await typeCode(CODE);
+    await confirmPrivacy();
+    await unlock();
+    expect(await screen.findByText(/Questo invito è per un'altra email/)).toBeInTheDocument();
+  });
+
+  it("tries the code as an enrolment code when no invitation has it", async () => {
+    open({ [`GET /invitations/${CODE}`]: () => problem(404, "not_found") });
+    await typeCode(CODE);
+    expect(await screen.findByRole("heading", { level: 3, name: "Aquile Volley" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sblocca la mia area" })).toBeInTheDocument();
+  });
+});
+
 describe("LockedArea", () => {
   it("shows the dashboard with every section closed and asks nothing about any society", async () => {
     const { api, view } = open();
@@ -81,7 +138,7 @@ describe("LockedArea", () => {
   });
 
   it("says when the code does not exist and lets the person try another", async () => {
-    open({ [`GET /join/${CODE}`]: () => problem(404, "not_found") });
+    open({ [`GET /join/${CODE}`]: () => problem(404, "not_found"), [`GET /invitations/${CODE}`]: () => problem(404, "not_found") });
     await typeCode(CODE);
     expect(await screen.findByText(/Questo codice non esiste/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Prova con un altro codice" }));
