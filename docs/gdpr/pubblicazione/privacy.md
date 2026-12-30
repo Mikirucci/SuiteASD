@@ -1,10 +1,10 @@
 ---
 slug: privacy
 titolo: Informativa privacy per tesserati, famiglie e collaboratori
-versione: "1.2"
+versione: "1.3"
 data: 2026-12-30
 ---
-**Versione 1.2 — 30 dicembre 2026**
+**Versione 1.3 — 30 dicembre 2026**
 
 Questa informativa è data da **{{SOCIETA_NOME}}** a chi partecipa alla sua attività, ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 («GDPR»). Ha una **parte comune** e un **modulo per ogni categoria di persone**: leggi la parte comune e il modulo che ti riguarda. Se sei un genitore, leggi anche il modulo dei figli.
 
@@ -55,7 +55,7 @@ Puoi revocare in ogni momento un consenso che hai dato, senza effetti sul passat
 
 ## 8. Cookie
 
-La piattaforma non usa cookie: salva nel browser solo le informazioni tecniche che servono a tenerti collegato ([/cookie](/cookie)). Se scegli di usare Google, sulle pagine di Google valgono i suoi cookie.
+La piattaforma usa solo un cookie tecnico per tenerti collegato, e salva nel browser le poche informazioni tecniche che servono allo stesso scopo ([/cookie](/cookie)). Non usa cookie di profilazione, pubblicitari o statistici. Se scegli di usare Google, sulle pagine di Google valgono i suoi cookie.
 
 ## 9. Decisioni automatizzate
 

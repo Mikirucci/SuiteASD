@@ -9,7 +9,7 @@
 
 **Importazione dei tesserati semplificata (2026-12-30, branch `claude/project-thread-sfnft1`, D-76):** obbligatori nome, cognome e codice fiscale; Excel e CSV; colonne riconosciute anche se scritte diversamente; modello scaricabile; scadenza della visita medica importata. Web e backend vanno pubblicati insieme. Verifica: typecheck, lint e build puliti, 1491 unit, 9 E2E dei tesserati con API simulata; backend `./mvnw verify`. Non provato con un'esportazione vera di Golee.
 
-**Sessione in un cookie protetto (2026-12-30, branch `claude/project-thread-ffu5aa`, D-74):** il refresh token non sta più in `localStorage`. Verificati lint, typecheck, unit, E2E simulati e reali. Richiede il backend dello stesso branch (ADR-0032), da pubblicare insieme; chi era collegato deve rientrare. Next 16.5.3 e `npm audit fix` (Vite e altre dipendenze di sviluppo): 0 vulnerabilità. Da fare: il testo legale sui cookie.
+**Sessione in un cookie protetto (2026-12-30, branch `claude/project-thread-ffu5aa`, D-74):** il refresh token non sta più in `localStorage`. Verificati lint, typecheck, unit, E2E simulati e reali. Richiede il backend dello stesso branch (ADR-0032), da pubblicare insieme; chi era collegato deve rientrare. Next 16.5.3 e `npm audit fix` (Vite e altre dipendenze di sviluppo): 0 vulnerabilità. Testo sui cookie fatto (cookie 1.2, privacy 1.3, privacy del gestore 1.5, nel backend).
 
 **Iscrizione da link con verifica in due passaggi (2026-12-30, branch `claude/project-thread-ffu5aa`, D-73):** la pagina di iscrizione chiede il codice ricevuto via email quando l'account lo prevede. Richiede il backend dello stesso branch, da pubblicare insieme. Verificati lint, typecheck, 1491 unit e 180 E2E con API simulata.
 
