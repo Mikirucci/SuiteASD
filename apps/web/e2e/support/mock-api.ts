@@ -10,7 +10,6 @@ export const MOCK = {
 
 const SESSION = {
   accessToken: "access-token-1",
-  refreshToken: "refresh-token-1",
   tokenType: "Bearer",
   expiresIn: 900,
   user: { id: "u1", email: MOCK.email, firstName: "Michele", lastName: "Rucci", emailVerified: true },
@@ -96,7 +95,7 @@ export async function mockApi(page: Page): Promise<MockApiState> {
         return;
       }
       case "POST /auth/refresh":
-        await respond(route, 200, { ...SESSION, accessToken: "access-token-2", refreshToken: "refresh-token-2" });
+        await respond(route, 200, { ...SESSION, accessToken: "access-token-2" });
         return;
       case "GET /notifications/unread-count":
         // The navigation badge asks for it on every page; modules that care override it with routeApi
@@ -124,9 +123,9 @@ export async function mockApi(page: Page): Promise<MockApiState> {
   return state;
 }
 
-/** Puts a refresh token in localStorage before the app loads: simulates a returning user. */
+/** Puts the session mark in localStorage before the app loads: simulates a returning user. */
 export async function seedStoredSession(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    window.localStorage.setItem("suiteasd.refreshToken", "refresh-token-1");
+    window.localStorage.setItem("suiteasd.session", "signed-in");
   });
 }

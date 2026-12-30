@@ -5,7 +5,7 @@ import type { RefreshLock } from "./refresh-lock";
 import { createTokenStore, type ChannelLike, type SessionChange } from "./token-store";
 
 const BASE = "http://api.test/api/v1";
-const KEY = "suiteasd.refreshToken";
+const KEY = "suiteasd.session";
 
 /** In-memory stand-in for BroadcastChannel: a message reaches every channel but the sender's, asynchronously. */
 function createBus() {
@@ -43,22 +43,19 @@ function json(status: number, body?: unknown): Response {
   });
 }
 
-const session = (n: number) => ({ accessToken: `access-${n}`, refreshToken: `refresh-${n}`, tokenType: "Bearer", expiresIn: 900 });
+const session = (n: number) => ({ accessToken: `access-${n}`, tokenType: "Bearer", expiresIn: 900 });
 
-/** A fake backend that rotates refresh tokens and revokes everything when an old one is presented (token family). */
-function createBackend() {
+/**
+ * A fake backend with the refresh cookie the browser shares between its tabs: the page never sees it, so what matters
+ * is how many renewals arrive. `signedOut` makes it refuse them.
+ */
+function createBackend({ signedOut = false } = {}) {
   let generation = 1;
-  let revoked = false;
-  const refreshBodies: string[] = [];
+  let renewals = 0;
   const fetchImpl = vi.fn<typeof fetch>(async (input, init) => {
-    const url = String(input);
-    if (url.endsWith("/auth/refresh")) {
-      const { refreshToken } = JSON.parse(String(init?.body)) as { refreshToken: string };
-      refreshBodies.push(refreshToken);
-      if (revoked || refreshToken !== `refresh-${generation}`) {
-        revoked = true;
-        return json(401, { status: 401, title: "Unauthorized" });
-      }
+    if (String(input).endsWith("/auth/refresh")) {
+      renewals += 1;
+      if (signedOut) return json(401, { status: 401, title: "Unauthorized" });
       generation += 1;
       return json(200, session(generation));
     }
@@ -67,7 +64,7 @@ function createBackend() {
       ? json(200, { ok: true })
       : json(401, { status: 401, title: "Unauthorized" });
   });
-  return { fetchImpl, refreshBodies, isRevoked: () => revoked };
+  return { fetchImpl, renewals: () => renewals };
 }
 
 function openTab(bus: ReturnType<typeof createBus>, lock: RefreshLock, backend: ReturnType<typeof createBackend>) {
@@ -88,16 +85,16 @@ describe("two tabs of the same browser", () => {
     const a = openTab(bus, lock, backend);
     const b = openTab(bus, lock, backend);
     // Both tabs signed in earlier and the backend has moved on: their access token is expired
-    a.tokens.setTokens({ accessToken: "access-0", refreshToken: "refresh-1" });
-    b.tokens.setTokens({ accessToken: "access-0", refreshToken: "refresh-1" });
+    a.tokens.setSession("access-0");
+    b.tokens.setSession("access-0");
 
     const [fromA, fromB] = await Promise.all([a.client.get("/me"), b.client.get("/me")]);
 
     expect(fromA).toEqual({ ok: true });
     expect(fromB).toEqual({ ok: true });
-    expect(backend.refreshBodies).toEqual(["refresh-1"]);
-    expect(backend.isRevoked()).toBe(false);
-    expect(window.localStorage.getItem(KEY)).toBe("refresh-2");
+    expect(backend.renewals()).toBe(1);
+    expect(a.tokens.getAccessToken()).toBe("access-2");
+    expect(b.tokens.getAccessToken()).toBe("access-2");
   });
 
   it("does not call the backend again when the other tab renewed first and shared its access token", async () => {
@@ -106,16 +103,16 @@ describe("two tabs of the same browser", () => {
     const backend = createBackend();
     const a = openTab(bus, lock, backend);
     const b = openTab(bus, lock, backend);
-    a.tokens.setTokens({ accessToken: "access-0", refreshToken: "refresh-1" });
-    b.tokens.setTokens({ accessToken: "access-0", refreshToken: "refresh-1" });
+    a.tokens.setSession("access-0");
+    b.tokens.setSession("access-0");
 
     await a.client.get("/me");
     await b.client.get("/me");
 
-    expect(backend.refreshBodies).toHaveLength(1);
+    expect(backend.renewals()).toBe(1);
   });
 
-  it("renews with the stored token when no access token ever arrives (no channel)", async () => {
+  it("renews again, in turn, when no access token ever arrives (no channel)", async () => {
     const lock = createLock();
     const backend = createBackend();
     const open = () => {
@@ -124,63 +121,60 @@ describe("two tabs of the same browser", () => {
     };
     const a = open();
     const b = open();
-    a.tokens.setTokens({ accessToken: "access-0", refreshToken: "refresh-1" });
-    b.tokens.setTokens({ accessToken: "access-0", refreshToken: "refresh-1" });
+    a.tokens.setSession("access-0");
+    b.tokens.setSession("access-0");
 
     await a.client.get("/me");
-    // Tab B still holds refresh-1 in memory and the expired access token; storage says refresh-2
-    await b.client.get("/me");
+    // Tab B still holds the expired access token
+    await expect(b.client.get("/me")).resolves.toEqual({ ok: true });
 
-    // Two renewals, in sequence and each with the current token: the session survives
-    expect(backend.refreshBodies).toEqual(["refresh-1", "refresh-2"]);
-    expect(backend.isRevoked()).toBe(false);
+    // Two renewals, one after the other and each with the current cookie
+    expect(backend.renewals()).toBe(2);
   });
 
   it("works without the Web Locks API", async () => {
     const backend = createBackend();
     const tokens = createTokenStore({ openChannel: () => null });
     const client = createApiClient({ baseUrl: BASE, tokens, fetchImpl: backend.fetchImpl });
-    tokens.setTokens({ accessToken: "access-0", refreshToken: "refresh-1" });
+    tokens.setSession("access-0");
     expect(navigator.locks).toBeUndefined();
     await expect(client.get("/me")).resolves.toEqual({ ok: true });
   });
 
-  it("keeps the session when a rejected refresh token had just been rotated by another tab", async () => {
+  it("keeps the session when a renewal is rejected because another tab had just rotated the cookie", async () => {
     const lock: RefreshLock = (task) => task(); // tabs that do not coordinate: the worst case
-    let generation = 1;
-    const fetchImpl = vi.fn<typeof fetch>(async (input, init) => {
+    let renewals = 0;
+    const fetchImpl = vi.fn<typeof fetch>(async (input) => {
       if (String(input).endsWith("/auth/refresh")) {
-        const { refreshToken } = JSON.parse(String(init?.body)) as { refreshToken: string };
-        if (refreshToken === `refresh-${generation}`) {
-          generation += 1;
-          return json(200, session(generation));
-        }
+        renewals += 1;
+        if (renewals > 1) return json(200, session(2));
         // Another tab rotated it while this request was in flight
-        window.localStorage.setItem(KEY, `refresh-${generation}`);
+        window.localStorage.setItem(KEY, "another-tab");
         return json(401, { status: 401, title: "Unauthorized" });
       }
       return json(200, { ok: true });
     });
     const tokens = createTokenStore({ openChannel: () => null });
     const client = createApiClient({ baseUrl: BASE, tokens, fetchImpl, lock });
-    window.localStorage.setItem(KEY, "refresh-0");
+    window.localStorage.setItem(KEY, "before");
     const expired = vi.fn();
     client.onSessionExpired(expired);
 
     await expect(client.get("/me")).resolves.toEqual({ ok: true });
+    expect(renewals).toBe(2);
     expect(expired).not.toHaveBeenCalled();
   });
 
   it("still logs out when the rejection is genuine", async () => {
-    const backend = createBackend();
+    const backend = createBackend({ signedOut: true });
     const tokens = createTokenStore({ openChannel: () => null });
     const client = createApiClient({ baseUrl: BASE, tokens, fetchImpl: backend.fetchImpl, lock: createLock() });
-    tokens.setTokens({ accessToken: "access-0", refreshToken: "refresh-9" });
+    tokens.setSession("access-0");
     const expired = vi.fn();
     client.onSessionExpired(expired);
     await expect(client.get("/me")).rejects.toBeInstanceOf(ApiError);
     expect(expired).toHaveBeenCalledTimes(1);
-    expect(tokens.getRefreshToken()).toBeNull();
+    expect(tokens.getSessionMark()).toBeNull();
   });
 });
 
@@ -199,13 +193,13 @@ describe("token store across tabs", () => {
     const bus = createBus();
     const a = createTokenStore({ openChannel: () => bus.open() });
     const b = createTokenStore({ openChannel: () => bus.open() });
-    a.setTokens({ accessToken: "a1", refreshToken: "r1" });
+    a.setSession("a1");
     await Promise.resolve();
     const seen = changesOf(b);
-    a.setTokens({ accessToken: "a2", refreshToken: "r2" }, "refresh");
+    a.setSession("a2", "refresh");
     await Promise.resolve();
     expect(b.getAccessToken()).toBe("a2");
-    expect(b.getRefreshToken()).toBe("r2");
+    expect(b.getSessionMark()).toBe(a.getSessionMark());
     expect(seen).toEqual([]);
   });
 
@@ -214,35 +208,36 @@ describe("token store across tabs", () => {
     const a = createTokenStore({ openChannel: () => bus.open() });
     const b = createTokenStore({ openChannel: () => bus.open() });
     const seen = changesOf(b);
-    a.setTokens({ accessToken: "a1", refreshToken: "r1" });
+    a.setSession("a1");
     await Promise.resolve();
     a.clear();
     await Promise.resolve();
     expect(seen).toEqual(["signed-in", "signed-out"]);
     expect(b.getAccessToken()).toBeNull();
-    expect(b.getRefreshToken()).toBeNull();
+    expect(b.getSessionMark()).toBeNull();
   });
 
   it("follows the storage event when there is no channel", () => {
     const store = createTokenStore({ openChannel: () => null });
     const seen = changesOf(store);
-    store.setTokens({ accessToken: "a1", refreshToken: "r1" });
+    store.setSession("a1");
+    const first = store.getSessionMark();
 
-    window.localStorage.setItem(KEY, "r2");
-    window.dispatchEvent(new StorageEvent("storage", { key: KEY, oldValue: "r1", newValue: "r2" }));
-    // The access token belonged to r1: it is dropped so the next request renews with r2
+    window.localStorage.setItem(KEY, "second");
+    window.dispatchEvent(new StorageEvent("storage", { key: KEY, oldValue: first, newValue: "second" }));
+    // The access token is older than the session: it is dropped so the next request renews
     expect(store.getAccessToken()).toBeNull();
-    expect(store.getRefreshToken()).toBe("r2");
+    expect(store.getSessionMark()).toBe("second");
     expect(seen).toEqual([]);
 
     window.localStorage.removeItem(KEY);
-    window.dispatchEvent(new StorageEvent("storage", { key: KEY, oldValue: "r2", newValue: null }));
+    window.dispatchEvent(new StorageEvent("storage", { key: KEY, oldValue: "second", newValue: null }));
     expect(seen).toEqual(["signed-out"]);
   });
 
   it("ignores unrelated storage events", () => {
     const store = createTokenStore({ openChannel: () => null });
-    store.setTokens({ accessToken: "a1", refreshToken: "r1" });
+    store.setSession("a1");
     window.dispatchEvent(new StorageEvent("storage", { key: "other", newValue: null }));
     expect(store.getAccessToken()).toBe("a1");
   });

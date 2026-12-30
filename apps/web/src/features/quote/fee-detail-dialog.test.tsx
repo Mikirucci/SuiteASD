@@ -65,7 +65,7 @@ describe("FeeDetailDialog: outcome of a payment just registered", () => {
 
 describe("FeeDetailDialog: receipt actions", () => {
   it("looks at the receipt inside the platform, fetched with the Bearer token", async () => {
-    tokens.setTokens({ accessToken: "access-1", refreshToken: "refresh-1" });
+    tokens.setSession("access-1");
     const api = stubApi({ [`GET /fees/${PAID_FEE.id}/receipt`]: receiptPdf });
     renderDialog(PAID_FEE);
 
