@@ -69,6 +69,7 @@ async function membersBackend(page: Page) {
             created: dryRun ? 0 : 2,
             ignoredColumns: [],
             errors: [{ row: 4, field: "teams", message: 'Squadra sconosciuta: "U99".' }],
+            warnings: [],
           },
         };
       }

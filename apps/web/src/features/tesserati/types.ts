@@ -145,6 +145,8 @@ export interface ImportMembersResult {
   created: number;
   ignoredColumns: string[];
   errors: Array<{ row: number; field: string | null; message: string }>;
+  /** Values left out of rows that are imported anyway. */
+  warnings: Array<{ row: number; field: string | null; message: string }>;
 }
 
 export interface Team {
