@@ -8,17 +8,12 @@ const CORS = {
 };
 
 /**
- * Backend that behaves like the real one on the point that matters here: the refresh token rotates on every renewal
- * and presenting an old one revokes the whole session. "Expiring" bumps the valid access token only.
+ * Backend for two tabs of one browser. The refresh token lives in a cookie the page cannot read, so what matters is how
+ * many renewals arrive. "Expiring" bumps the valid access token.
  */
 async function sessionBackend(context: BrowserContext) {
-  const state = { accessGeneration: 1, refreshGeneration: 1, revoked: false, refreshCalls: 0 };
-  const session = () => ({
-    accessToken: `access-${state.accessGeneration}`,
-    refreshToken: `refresh-${state.refreshGeneration}`,
-    tokenType: "Bearer",
-    expiresIn: 900,
-  });
+  const state = { accessGeneration: 1, refreshCalls: 0 };
+  const session = () => ({ accessToken: `access-${state.accessGeneration}`, tokenType: "Bearer", expiresIn: 900 });
   await context.route("**/api/v1/**", async (route) => {
     const request = route.request();
     const respond = (status: number, body?: unknown) =>
@@ -32,13 +27,7 @@ async function sessionBackend(context: BrowserContext) {
 
     if (path === "/auth/refresh") {
       state.refreshCalls += 1;
-      const { refreshToken } = request.postDataJSON() as { refreshToken: string };
-      if (state.revoked || refreshToken !== `refresh-${state.refreshGeneration}`) {
-        state.revoked = true;
-        return respond(401, { type: "about:blank", title: "Unauthorized", status: 401, code: "unauthorized" });
-      }
       state.accessGeneration += 1;
-      state.refreshGeneration += 1;
       return respond(200, session());
     }
     if (path === "/auth/logout") return respond(204);
@@ -53,11 +42,11 @@ async function sessionBackend(context: BrowserContext) {
   return state;
 }
 
-/** A returning user: the refresh token is in storage (only when empty, so a reload never overwrites a rotated one). */
+/** A returning user: the session mark is in storage (only when empty, so a reload never overwrites a newer one). */
 async function seedSession(context: BrowserContext) {
   await context.addInitScript(() => {
-    if (window.localStorage.getItem("suiteasd.refreshToken") === null) {
-      window.localStorage.setItem("suiteasd.refreshToken", "refresh-1");
+    if (window.localStorage.getItem("suiteasd.session") === null) {
+      window.localStorage.setItem("suiteasd.session", "signed-in");
     }
   });
 }
@@ -92,7 +81,6 @@ test.describe("two tabs of the same browser", () => {
     await expect(first.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(second.getByRole("heading", { level: 1 })).toBeVisible();
     expect(backend.refreshCalls - before).toBe(1);
-    expect(backend.revoked).toBe(false);
     expect(first.url()).not.toContain("/login");
     expect(second.url()).not.toContain("/login");
   });
@@ -122,12 +110,12 @@ test.describe("two tabs of the same browser", () => {
     await expect(first.getByRole("heading", { level: 1, name: "Bentornato" })).toBeVisible();
     await first.evaluate(() => {
       new BroadcastChannel("suiteasd.session").postMessage({
-        type: "tokens",
+        type: "session",
         accessToken: "access-1",
-        refreshToken: "refresh-1",
+        mark: "signed-in",
         origin: "login",
       });
-      window.localStorage.setItem("suiteasd.refreshToken", "refresh-1");
+      window.localStorage.setItem("suiteasd.session", "signed-in");
     });
 
     await expect(second).toHaveURL("http://localhost:3000/");

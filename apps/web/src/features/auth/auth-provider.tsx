@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: "loading", me: null });
   const [sessionExpired, setSessionExpired] = useState(false);
 
-  // Restore the session after a reload: the stored refresh token is exchanged transparently by the client
+  // Restore the session after a reload: the client renews the session with its cookie
   useEffect(() => {
     const controller = new AbortController();
     async function restore(): Promise<AuthState> {
@@ -67,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => controller.abort();
   }, []);
 
-  // A rejected refresh token ends the session wherever it happens
+  // A rejected renewal ends the session wherever it happens
   useEffect(
     () =>
       api.onSessionExpired(() => {

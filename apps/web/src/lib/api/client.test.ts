@@ -14,7 +14,6 @@ function json(status: number, body?: unknown, headers: Record<string, string> = 
 
 const session = (n: number) => ({
   accessToken: `access-${n}`,
-  refreshToken: `refresh-${n}`,
   tokenType: "Bearer",
   expiresIn: 900,
 });
@@ -62,7 +61,7 @@ describe("api client", () => {
 
   it("attaches the Bearer token and the idempotency key", async () => {
     const { client, tokens, fetchImpl } = setup([json(200, {})]);
-    tokens.setTokens({ accessToken: "abc", refreshToken: "r" });
+    tokens.setSession("abc");
     await client.post("/payments", { amount: 60 }, { idempotencyKey: "key-1" });
     const [call] = calls(fetchImpl);
     expect(call?.headers.Authorization).toBe("Bearer abc");
@@ -71,7 +70,7 @@ describe("api client", () => {
 
   it("does not send credentials to public endpoints", async () => {
     const { client, tokens, fetchImpl } = setup([json(200, {})]);
-    tokens.setTokens({ accessToken: "abc", refreshToken: "r" });
+    tokens.setSession("abc");
     await client.post("/auth/login", {}, { auth: false });
     expect(calls(fetchImpl)[0]?.headers.Authorization).toBeUndefined();
   });
@@ -82,7 +81,7 @@ describe("api client", () => {
       headers: { "content-type": "application/pdf", "content-disposition": 'attachment; filename="ricevuta-0147.pdf"' },
     });
     const { client, tokens, fetchImpl } = setup([pdf]);
-    tokens.setTokens({ accessToken: "abc", refreshToken: "r" });
+    tokens.setSession("abc");
     const file = await client.download("/fees/f1/receipt");
     expect(calls(fetchImpl)[0]?.headers.Authorization).toBe("Bearer abc");
     // The API answers 406 to a PDF endpoint that is asked for JSON only
@@ -150,25 +149,27 @@ describe("api client", () => {
   });
 
   describe("token refresh", () => {
-    it("refreshes once on 401, stores the rotated tokens and retries the request", async () => {
+    it("refreshes once on 401, stores the new access token and retries the request", async () => {
       const { client, tokens, fetchImpl } = setup([
         json(401, { type: "x", title: "Unauthorized", status: 401, code: "unauthorized" }),
         json(200, session(2)),
         json(200, { members: [] }),
       ]);
-      tokens.setTokens({ accessToken: "access-1", refreshToken: "refresh-1" });
+      tokens.setSession("access-1");
       await expect(client.get("/members")).resolves.toEqual({ members: [] });
 
       const [first, refresh, retry] = calls(fetchImpl);
       expect(first?.headers.Authorization).toBe("Bearer access-1");
       expect(refresh?.url).toBe(`${BASE}/auth/refresh`);
-      expect(refresh?.body).toBe(JSON.stringify({ refreshToken: "refresh-1" }));
+      // The refresh token travels in the cookie the browser adds: never in the body
+      expect(refresh?.body).toBeUndefined();
+      expect(refresh?.headers["X-Session-Transport"]).toBe("cookie");
       expect(retry?.headers.Authorization).toBe("Bearer access-2");
-      expect(tokens.getRefreshToken()).toBe("refresh-2");
+      expect(tokens.getAccessToken()).toBe("access-2");
     });
 
-    it("exchanges the stored refresh token before the first request after a reload", async () => {
-      window.localStorage.setItem("suiteasd.refreshToken", "refresh-stored");
+    it("renews the session before the first request after a reload", async () => {
+      window.localStorage.setItem("suiteasd.session", "mark");
       const { client, fetchImpl } = setup([json(200, session(5)), json(200, { me: true })]);
       await client.get("/me");
       expect(calls(fetchImpl)[0]?.url).toBe(`${BASE}/auth/refresh`);
@@ -183,24 +184,24 @@ describe("api client", () => {
         json(200, { a: 1 }),
         json(200, { b: 2 }),
       ]);
-      tokens.setTokens({ accessToken: "access-1", refreshToken: "refresh-1" });
+      tokens.setSession("access-1");
       const results = await Promise.all([client.get("/a"), client.get("/b")]);
       expect(results).toEqual([{ a: 1 }, { b: 2 }]);
       expect(calls(fetchImpl).filter((call) => call.url.endsWith("/auth/refresh"))).toHaveLength(1);
     });
 
-    it("ends the session and notifies listeners when the refresh token is rejected", async () => {
+    it("ends the session and notifies listeners when the renewal is rejected", async () => {
       const { client, tokens } = setup([
         json(401, { type: "x", title: "Unauthorized", status: 401, code: "unauthorized" }),
         json(401, { type: "x", title: "Unauthorized", status: 401, code: "unauthorized" }),
       ]);
-      tokens.setTokens({ accessToken: "access-1", refreshToken: "refresh-1" });
+      tokens.setSession("access-1");
       const expired = vi.fn();
       client.onSessionExpired(expired);
       await expect(client.get("/members")).rejects.toBeInstanceOf(ApiError);
       expect(expired).toHaveBeenCalledTimes(1);
       expect(tokens.getAccessToken()).toBeNull();
-      expect(tokens.getRefreshToken()).toBeNull();
+      expect(tokens.getSessionMark()).toBeNull();
     });
 
     it("keeps the session when the refresh fails because the network is down", async () => {
@@ -208,19 +209,20 @@ describe("api client", () => {
         json(401, { type: "x", title: "Unauthorized", status: 401, code: "unauthorized" }),
         new TypeError("Failed to fetch"),
       ]);
-      tokens.setTokens({ accessToken: "access-1", refreshToken: "refresh-1" });
+      tokens.setSession("access-1");
+      const mark = tokens.getSessionMark();
       const expired = vi.fn();
       client.onSessionExpired(expired);
       await expect(client.get("/members")).rejects.toBeInstanceOf(NetworkError);
       expect(expired).not.toHaveBeenCalled();
-      expect(tokens.getRefreshToken()).toBe("refresh-1");
+      expect(tokens.getSessionMark()).toBe(mark);
     });
 
     it("does not try to refresh a 401 from a public endpoint such as login", async () => {
       const { client, tokens, fetchImpl } = setup([
         json(401, { type: "x", title: "Unauthorized", status: 401, code: "unauthorized" }),
       ]);
-      tokens.setTokens({ accessToken: "access-1", refreshToken: "refresh-1" });
+      tokens.setSession("access-1");
       await expect(client.post("/auth/login", {}, { auth: false })).rejects.toMatchObject({ status: 401 });
       expect(fetchImpl).toHaveBeenCalledTimes(1);
     });
@@ -230,7 +232,7 @@ describe("api client", () => {
         json(401, { type: "x", title: "Unauthorized", status: 401, code: "unauthorized" }),
         json(401, { type: "x", title: "Unauthorized", status: 401, code: "unauthorized" }),
       ]);
-      tokens.setTokens({ accessToken: "a", refreshToken: "r" });
+      tokens.setSession("a");
       const listener = vi.fn();
       const unsubscribe = client.onSessionExpired(listener);
       unsubscribe();
@@ -245,20 +247,20 @@ describe("token store", () => {
     window.localStorage.clear();
   });
 
-  it("keeps the access token in memory only and persists the refresh token", () => {
+  it("keeps the access token in memory only and persists no token at all", () => {
     const store: TokenStore = createTokenStore();
-    store.setTokens({ accessToken: "a", refreshToken: "r" });
-    expect(window.localStorage.getItem("suiteasd.refreshToken")).toBe("r");
+    store.setSession("a");
+    expect(window.localStorage.getItem("suiteasd.session")).toBe(store.getSessionMark());
     expect(Object.values({ ...window.localStorage })).not.toContain("a");
   });
 
-  it("restores the refresh token after a reload and clears everything on logout", () => {
-    window.localStorage.setItem("suiteasd.refreshToken", "stored");
+  it("restores the session mark after a reload and clears everything on logout", () => {
+    window.localStorage.setItem("suiteasd.session", "stored");
     const store = createTokenStore();
-    expect(store.getRefreshToken()).toBe("stored");
+    expect(store.getSessionMark()).toBe("stored");
     expect(store.getAccessToken()).toBeNull();
     store.clear();
-    expect(window.localStorage.getItem("suiteasd.refreshToken")).toBeNull();
+    expect(window.localStorage.getItem("suiteasd.session")).toBeNull();
   });
 
   it("survives unavailable storage", () => {
@@ -266,8 +268,8 @@ describe("token store", () => {
       throw new Error("blocked");
     });
     const store = createTokenStore();
-    expect(() => store.setTokens({ accessToken: "a", refreshToken: "r" })).not.toThrow();
-    expect(store.getRefreshToken()).toBe("r");
+    expect(() => store.setSession("a")).not.toThrow();
+    expect(store.getSessionMark()).not.toBeNull();
     spy.mockRestore();
   });
 });

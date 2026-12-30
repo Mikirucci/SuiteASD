@@ -13,7 +13,7 @@ export interface AuthApi {
   loginWithGoogle(body: GoogleLoginBody): Promise<SessionResponse>;
   /** The second step: the code of the email for the challenge the sign-in returned. */
   verifyTwoFactor(body: TwoFactorVerifyBody): Promise<SessionResponse>;
-  /** Revokes the refresh token on the server (best effort) and forgets the session locally. */
+  /** Ends the session on the server (best effort) and forgets it locally. */
   logout(): Promise<void>;
   me(signal?: AbortSignal): Promise<MeResponse>;
   /** Starts the session a public flow returned (enrolment with a link): the person is signed in. */
@@ -26,7 +26,7 @@ export interface AuthApi {
 export function createAuthApi(client: ApiClient, tokens: TokenStore): AuthApi {
   async function startSession(promise: Promise<SessionResponse>): Promise<SessionResponse> {
     const session = await promise;
-    tokens.setTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken });
+    tokens.setSession(session.accessToken);
     return session;
   }
 
@@ -36,25 +36,25 @@ export function createAuthApi(client: ApiClient, tokens: TokenStore): AuthApi {
     login: async (body) => {
       const result = await client.post<SignInResult>("/auth/login", body, { auth: false });
       if (isTwoFactorChallenge(result)) return result;
-      tokens.setTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
+      tokens.setSession(result.accessToken);
       return result;
     },
     googleSettings: (signal) => client.get<GoogleSignInSettings>("/auth/google", { auth: false, signal }),
     loginWithGoogle: (body) => startSession(client.post<SessionResponse>("/auth/google", body, { auth: false })),
     verifyTwoFactor: (body) => startSession(client.post<SessionResponse>("/auth/2fa/verify", body, { auth: false })),
     logout: async () => {
-      const refreshToken = tokens.getRefreshToken();
+      const signedIn = tokens.getSessionMark() !== null;
       tokens.clear();
-      if (!refreshToken) return;
+      if (!signedIn) return;
       try {
-        await client.post<void>("/auth/logout", { refreshToken }, { auth: false });
+        await client.post<void>("/auth/logout", undefined, { auth: false });
       } catch {
         // The session is already gone locally; an unreachable server must not block logout
       }
     },
     me: (signal) => client.get<MeResponse>("/me", { signal }),
-    adoptSession: (session) => tokens.setTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken }),
-    hasStoredSession: () => tokens.getRefreshToken() !== null,
+    adoptSession: (session) => tokens.setSession(session.accessToken),
+    hasStoredSession: () => tokens.getSessionMark() !== null,
     onOtherTabChange: (listener) => tokens.subscribe(listener),
   };
 }

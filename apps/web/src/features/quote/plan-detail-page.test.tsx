@@ -172,7 +172,7 @@ describe("PlanDetailPage: the fees of a person", () => {
   });
 
   it("opens the fee card with the numbered receipt and downloads it with the Bearer token", async () => {
-    tokens.setTokens({ accessToken: "access-1", refreshToken: "refresh-1" });
+    tokens.setSession("access-1");
     const api = stubApi(routes({ "GET /fees/f-paid/receipt": () => new Response("%PDF-1.4", { status: 200, headers: { "content-type": "application/pdf", "content-disposition": 'attachment; filename="ricevuta-0147.pdf"' } }) }));
     const saved: string[] = [];
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
@@ -195,7 +195,7 @@ describe("PlanDetailPage: the fees of a person", () => {
   });
 
   it("previews the receipt of a paid fee from the row", async () => {
-    tokens.setTokens({ accessToken: "access-1", refreshToken: "refresh-1" });
+    tokens.setSession("access-1");
     stubApi(routes({ "GET /fees/f-paid/receipt": receiptRoute }));
     renderWithProviders(<PlanDetailPage id="p-nov" />);
     await userEvent.click(await screen.findByRole("button", { name: /Anna Ferri/ }));
