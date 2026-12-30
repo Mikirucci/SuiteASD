@@ -15,7 +15,7 @@ Ultimo aggiornamento: 2026-11-20. Questo repository contiene solo il frontend (`
 
 1. **Le intestazioni di sicurezza stanno solo in Caddy**, non in `apps/web/next.config.ts`: servire il sito senza Caddy le toglie. La CSP ammette `'unsafe-inline'` per gli script perché Next.js scrive script in pagina; una CSP con nonce è più forte ed è un miglioramento previsto.
 2. **Uno script eseguito nella pagina (XSS)** non legge più il token di rinnovo, ma può usare la sessione finché la pagina è aperta.
-3. **La CI gira su GitHub** (`.github/workflows/ci.yml`: lint, tipi, test, build, audit, E2E con API simulata, immagine Docker) ed è verde sulle pull request e su `develop` (verificato il 2026-11-21). Non è mai stata provata la pubblicazione dell'immagine, che parte solo da un push su `main`.
+3. **La CI non parte da sola** (D-75): lint, tipi, test, build, audit, E2E e immagine Docker si eseguono in locale prima di ogni merge. Il workflow si avvia a mano; la pubblicazione dell'immagine, avviandolo su `main`, non è mai stata provata.
 4. **Adempimenti GDPR non verificati.** Informativa, consenso del genitore per i minori, nomina dei responsabili del trattamento, tempi di conservazione, esportazione e cancellazione dei dati: vanno verificati con chi è titolare del trattamento.
 
 ## 3. Che cosa fare prima della produzione (parte frontend)
@@ -24,7 +24,7 @@ Ultimo aggiornamento: 2026-11-20. Questo repository contiene solo il frontend (`
 2. ~~Intestazioni di sicurezza~~ **Fatto in Caddy** (sezione 1); da rifare nel reverse proxy se non si usa Caddy.
 3. ~~HTTPS ovunque e un solo dominio per sito e API~~ **Previsto dallo stack di deploy** (Caddy con Let's Encrypt, stessa origine). Il certificato non è stato provato: serve un dominio vero.
 4. ~~Token di rinnovo in cookie `HttpOnly`~~ **Fatto** il 2026-12-30 (D-74).
-5. **CI** che a ogni modifica lancia lint, typecheck, test, E2E e `npm audit --omit=dev`, più aggiornamenti automatici delle dipendenze.
+5. Prima di ogni merge: lint, typecheck, test, E2E e `npm audit --omit=dev` in locale (D-75). Da aggiungere: aggiornamenti automatici delle dipendenze.
 6. Le parti di sicurezza del backend (segreti, database, archivio file, email, scheduler, audit, 2FA) sono elencate nei documenti del repository `SuiteASD-backend`.
 
 ## 4. Come gestire un avviso di sicurezza (procedura)

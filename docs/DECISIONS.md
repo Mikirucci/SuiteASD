@@ -289,3 +289,8 @@ l'iscrizione è già registrata.
 Il client manda `X-Session-Transport: cookie` in ogni richiesta: il backend mette il token di rinnovo in un cookie `HttpOnly`
 e non lo scrive nel corpo. In `localStorage` resta un valore casuale senza segreti, che dice se c'è una sessione e permette
 alle schede di accorgersi l'una dell'altra; il lock tra schede e l'access token condiviso restano come prima.
+
+## D-75 — Controlli in locale, CI di GitHub solo a mano (2026-12-30)
+
+Richiesta: nessuna spesa, e GitHub si usa solo per repository, push, pull request e unioni. Il workflow ha solo
+`workflow_dispatch`: prima di ogni merge si eseguono in locale lint, typecheck, test, build, audit, E2E e `docker build`.
