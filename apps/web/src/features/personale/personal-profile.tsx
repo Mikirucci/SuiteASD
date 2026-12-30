@@ -13,6 +13,7 @@ import { EmergencyContactsSection } from "@/features/account/emergency-contacts-
 import { MyProfileSection } from "@/features/account/my-profile-form";
 import { AddChildDialog } from "./add-child-dialog";
 import { ContactForm } from "./contact-form";
+import { HealthConsentSection } from "./health-consent-section";
 import { OwnAccessSwitch } from "./own-access-switch";
 import { useSubjectChoice } from "./subject-picker";
 import { usePersonalSubjects, type Subject } from "./subjects";
@@ -103,6 +104,9 @@ export function PersonalProfile() {
       {subject ? <SubjectData key={subject.memberId} subject={subject} /> : null}
       {subject && canEditEmergencyContacts ? (
         <EmergencyContactsSection key={`contacts-${subject.memberId}`} memberId={subject.memberId} ownerName={subject.isSelf ? "" : subject.name} />
+      ) : null}
+      {subject ? (
+        <HealthConsentSection key={`health-${subject.memberId}`} memberId={subject.memberId} ownerName={subject.isSelf ? "" : subject.name} />
       ) : null}
       {me.member === null ? <MyProfileSection /> : null}
       {canAddChildren ? <Children subjects={subjects} /> : null}

@@ -1,6 +1,6 @@
 # Registro dei trattamenti (art. 30 GDPR)
 
-**Versione 1.0 — 12 dicembre 2026.** Il registro è in forma scritta ed elettronica, aggiornato e a disposizione del Garante. Le associazioni che trattano dati particolari rientrano nell'obbligo (art. 30(5); FAQ del Garante dell'8 ottobre 2018). Tempi: [politica di conservazione](politica-conservazione.md).
+**Versione 1.1 — 30 dicembre 2026.** Il registro è in forma scritta ed elettronica, aggiornato e a disposizione del Garante. Le associazioni che trattano dati particolari rientrano nell'obbligo (art. 30(5); FAQ del Garante dell'8 ottobre 2018). Tempi: [politica di conservazione](politica-conservazione.md).
 
 ## Parte 1 — Registro del TITOLARE (modello per la società sportiva) — art. 30(1)
 
@@ -11,17 +11,17 @@
 | T1 | Anagrafica dei tesserati e delle squadre | Rapporto associativo, tesseramento | Atleti (anche minori) | Nome, cognome, data e luogo di nascita, sesso, CF, email, telefono, indirizzo, ruolo, taglia, stato, note | Segreteria, amministratori; allenatori e staff (sola lettura); gestore e sub-responsabili; federazione o ente per il tesseramento | No | Rapporto + 2 anni, poi solo nome, cognome, stagioni | Accesso per ruolo, HTTPS, copie cifrate, isolamento per società |
 | T2 | Account e accessi | Autenticare e proteggere | Utenti di ogni ruolo | Email, hash della password, nome, telefono, ultimo accesso, sessioni (browser), dispositivi, verifica in due passaggi (codice via email); per chi sceglie Google, conferma dell'indirizzo | Gestore, sub-responsabili; Google (titolare autonomo), solo per chi lo sceglie | No | Rapporto; sessioni +30 giorni | Hash, token ruotati e revocati, limite ai tentativi, due passaggi per amministratori e segreteria |
 | T3 | Genitori e tutori | Rapporto con la famiglia; responsabilità genitoriale | Genitori, tutori, pagatori | Nome, contatti, rapporto, collegamento al minore, dichiarazione registrata | Come T1 | No | Come T1 | Come T1 |
-| T4 | **Certificati medico-sportivi** | Verifica dell'idoneità e scadenza | Atleti, anche minori | **Salute (art. 9):** tipo, rilascio, scadenza; file solo se scelto dalla società | Segreteria e amministratori (file); famiglia; allenatori e staff (solo stato) | No | Esito come T1; file scadenza + 1 stagione | File visibili solo a chi gestisce i documenti, registro degli accessi (6 mesi), disco cifrato |
-| T5 | Quote, pagamenti, ricevute | Contabilità, solleciti | Atleti, genitori, pagatori | Importo, scadenza, pagata il, metodo, nome ed email del pagatore, riferimento, numero ricevuta | Segreteria, amministratori; consulente fiscale | No | 10 anni (pagatore ridotto all'essenziale) | Come T1 |
+| T4 | **Certificati medico-sportivi** (base: obbligo di legge; art. 9(2)(a), consenso esplicito raccolto dalla società) | Verifica dell'idoneità e scadenza | Atleti, anche minori | **Salute (art. 9):** tipo, rilascio, scadenza; file solo se scelto dalla società | Segreteria e amministratori (file); famiglia; allenatori e staff (solo stato) | No | Esito come T1; file scadenza + 1 stagione | File visibili solo a chi gestisce i documenti, registro degli accessi (6 mesi), file cifrati dalla piattaforma |
+| T5 | Quote, pagamenti, ricevute | Contabilità, solleciti | Atleti, genitori, pagatori | Importo, scadenza, pagata il, metodo, nome ed email del pagatore (l'email si toglie quando la scheda è ridotta), riferimento, numero ricevuta | Segreteria, amministratori; consulente fiscale | No | 10 anni (pagatore ridotto all'essenziale) | Come T1 |
 | T6 | Contabilità e sponsor | Prima nota, sponsorizzazioni | Referenti di sponsor, fornitori | Nome del referente, email, telefono, importi, contratti | Amministratori, consulente fiscale | No | 10 anni; contatti 2 anni dopo | Come T1 |
 | T7 | Presenze e convocazioni | Organizzare allenamenti e gare | Atleti | Presenza, note, risposta, motivo (scelte) | Allenatori, staff, amministratori | No | Stagione + 1, poi aggregati | Come T1; campi liberi ridotti |
 | T8 | Valutazioni e statistiche | Crescita sportiva, formazioni | Atleti, minori | Voto, note, statistiche | Allenatori, amministratori, famiglia | No | Stagione + 1, poi aggregati | Come T1 |
-| T9 | Notifiche ed email di servizio | Informare di scadenze, convocazioni, inviti, solleciti | Utenti | Testo, stato, preferenze, canale, esito di invio | Gestore, **Resend** (email) | **USA** (DPF, clausole standard); invio da regione UE | 90 giorni | TLS, accordo art. 28 con il fornitore |
-| T10 | Bacheca e annunci | Comunicazioni della società | Atleti, genitori, staff | Testo, autore, squadra | Utenti della società | No | 1 anno | Accesso per ruolo |
+| T9 | Notifiche ed email di servizio | Informare di scadenze, convocazioni, inviti, solleciti | Utenti | Testo, stato, preferenze, canale, esito di invio | Gestore, **Resend** (email) | **USA**: Resend vi conserva i dati di invio (DPF, clausole standard); invio da regione UE | 90 giorni nella piattaforma | TLS, accordo art. 28 con il fornitore |
+| T10 | Bacheca e annunci | Comunicazioni della società | Atleti, genitori, staff | Testo, autore, squadra | Utenti della società | No | 1 anno (cancellazione a cura della società) | Accesso per ruolo |
 | T11 | Arbitri e designazioni | Gare e compensi | Arbitri | Nome, email, telefono, qualifica, compenso, allegati | Amministratori, segreteria | No | Anagrafica 2 anni; compensi 10 anni | Come T1 |
 | T12 | Logistica (sedi, divise, trasferte) | Organizzazione | Atleti, partner | Taglia, trasferte, indirizzi | Amministratori, staff | No | Stagione + 1 | Come T1 |
 | T13 | Convenzioni | Vantaggi per i tesserati | Partner (persone fisiche), tesserati | Nome del partner, condizioni, logo | Tesserati della società | No | Validità + 1 anno | Come T1 |
-| T14 | Autorizzazioni dei genitori per trasferte e attività | Responsabilità e sicurezza dei minori | Minori, genitori | Autorizzazione, data, versione, eventuali esigenze indicate | Amministratori, staff responsabile | No | Stagione + 1 | Come T1 |
+| T14 | Autorizzazioni dei genitori per trasferte e attività (raccolte su modulo, fuori dalla piattaforma) | Responsabilità e sicurezza dei minori | Minori, genitori | Autorizzazione, data, versione, eventuali esigenze indicate | Amministratori, staff responsabile | No | Stagione + 1 | Come T1 |
 | T15 | Consensi, accettazioni e richieste degli interessati | Dimostrare consensi, gestire diritti | Utenti | Tipo, versione, data, utente, richieste, esiti | Amministratori | No | 5 anni | Come T1 |
 
 **Federazioni ed enti di promozione sportiva** ricevono i dati per il tesseramento come **titolari autonomi**: la società li indica nell'informativa.
@@ -44,10 +44,10 @@
 | Trattamento | Finalità | Dati | Base | Conservazione |
 | --- | --- | --- | --- | --- |
 | Contratto e fatturazione | Fornire e fatturare il Servizio | Nome e contatti dell'amministratore e del legale rappresentante, dati fiscali della società | 6(1)(b), 6(1)(c) | 10 anni |
-| Account degli amministratori | Gestire l'accesso e l'assistenza | Nome, email, telefono, ruolo | 6(1)(b) | Contratto + 2 anni |
-| Novità del prodotto agli amministratori | Informare clienti di un servizio analogo | Email | 6(1)(f); art. 130(4) Codice privacy | Fino alla disiscrizione |
-| Sicurezza del servizio | Registri, limite ai tentativi, difesa da abusi | IP, browser, orari | 6(1)(f) | Registri 6 mesi; log del web 30 giorni; sessioni 30 giorni |
-| Prove di accettazione | Dimostrare accettazioni di termini e accordo | Versione, data e ora, utente, IP | 6(1)(f) | Contratto + 5 anni |
+| Account degli amministratori e account personali | Gestire l'accesso e l'assistenza | Nome, email, telefono, ruolo, chi si è dichiarato di essere | 6(1)(b) | Fino alla chiusura della società o alla richiesta di cancellazione |
+| Risposte sulla società in registrazione | Conoscere i clienti e migliorare il servizio | Sport, tipo di società, numero indicativo di atleti | 6(1)(f) | Con la società; dopo, senza dati identificativi |
+| Sicurezza del servizio | Registri, limite ai tentativi, difesa da abusi | IP, browser, orari | 6(1)(f) | IP per il limite ai tentativi: in memoria; log tecnici con IP abbreviato e rotazione; sessioni 30 giorni |
+| Prove di accettazione | Dimostrare accettazioni di termini e accordo | Versione, data e ora, utente, IP, browser | 6(1)(f) | Contratto + 5 anni (IP e browser tolti alla chiusura o cancellazione) |
 | Corrispondenza e assistenza | Rispondere a richieste | Messaggio e contatti | 6(1)(b), 6(1)(f) | 2 anni |
 
 ## Parte 4 — Perché non c'è un DPO

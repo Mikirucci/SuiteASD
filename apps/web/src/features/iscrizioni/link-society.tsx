@@ -13,6 +13,8 @@ import {
   DECLARATION_REQUIRED_MESSAGE,
   GuardianNotice,
   guardianDeclarationLabel,
+  HEALTH_CONSENT_HINT,
+  healthConsentLabel,
   PRIVACY_REQUIRED_MESSAGE,
   PrivacyReadLabel,
 } from "@/features/legal/guardian-consent";
@@ -59,6 +61,7 @@ const linkSchema = z
     fieldRole: z.string().trim().max(40, "Massimo 40 caratteri"),
     phone: z.string().trim().max(30, "Massimo 30 caratteri"),
     guardianDeclaration: z.boolean(),
+    healthDataConsent: z.boolean(),
     privacyRead: z.boolean().refine((value) => value, PRIVACY_REQUIRED_MESSAGE),
   })
   .superRefine((values, ctx) => {
@@ -97,6 +100,7 @@ function LinkForm({ code, info, signedUpAs, onBack }: { code: string; info: Join
       fieldRole: "",
       phone: "",
       guardianDeclaration: false,
+      healthDataConsent: false,
       privacyRead: false,
     },
   });
@@ -126,6 +130,7 @@ function LinkForm({ code, info, signedUpAs, onBack }: { code: string; info: Join
         relation: values.relation,
         privacyVersion,
         ...(guardian ? { guardianDeclaration: true } : {}),
+        ...(values.healthDataConsent ? { healthDataConsent: true } : {}),
         ...(values.phone ? { phone: values.phone } : {}),
         athlete: {
           birthDate: values.birthDate,
@@ -186,6 +191,11 @@ function LinkForm({ code, info, signedUpAs, onBack }: { code: string; info: Join
           </>
         ) : null}
         <Checkbox label={<PrivacyReadLabel version={privacyVersion} context={{ join: code }} />} error={errors.privacyRead?.message} {...register("privacyRead")} />
+        <Checkbox
+          label={healthConsentLabel(guardian ? `${firstName} ${lastName}`.trim() : null)}
+          hint={HEALTH_CONSENT_HINT}
+          {...register("healthDataConsent")}
+        />
       </fieldset>
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
         <Button variant="ghost" size="lg" onClick={onBack}>

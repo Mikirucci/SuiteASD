@@ -1,12 +1,12 @@
 ---
 slug: accordo-trattamento
 titolo: Accordo di trattamento dei dati personali (art. 28 GDPR)
-versione: "1.1"
-data: 2026-12-27
+versione: "1.2"
+data: 2026-12-30
 ---
-**Versione 1.1 — 27 dicembre 2026**
+**Versione 1.2 — 30 dicembre 2026**
 
-Questo accordo si accetta online con un clic alla registrazione della società e di nuovo a ogni versione sostanziale. La piattaforma salva versione del testo, data e ora, utente e indirizzo IP, e questo vale come sottoscrizione. Si può scaricare in PDF dalle impostazioni della società.
+Questo accordo si accetta online con un clic alla registrazione della società e di nuovo a ogni versione sostanziale. La piattaforma salva versione del testo, data e ora, utente e indirizzo IP, e questo vale come sottoscrizione. Si può stampare o salvare in PDF dalla pagina [/accordo-trattamento](/accordo-trattamento).
 
 **Tra**
 
@@ -36,7 +36,7 @@ Conservazione, consultazione, aggiornamento, invio di notifiche ed email, copie 
 
 **Interessati:** atleti (anche minorenni), genitori e tutori, allenatori e collaboratori, staff e segreteria, arbitri, referenti di sponsor e partner, pagatori delle quote.
 
-**Dati:** anagrafica e contatti, codice fiscale, contatti di emergenza, dati sportivi (squadre, presenze, convocazioni, valutazioni, statistiche), dati economici (quote, ricevute), dati di accesso (email, password in forma non leggibile, conferma dell'indirizzo ricevuta da Google per chi sceglie di accedere così, verifica in due passaggi con codice via email, sessioni, dispositivi, indirizzo IP e browser nei registri). **Dati sulla salute:** tipo, data di rilascio e scadenza del certificato medico sportivo e, solo se il Titolare sceglie di conservarla, la copia del certificato. Nessuna foto o video. Il dettaglio è nel registro dei trattamenti.
+**Dati:** anagrafica e contatti, codice fiscale, contatti di emergenza, dati sportivi (squadre, presenze, convocazioni, valutazioni, statistiche), dati economici (quote, ricevute), dati di accesso (email, password in forma non leggibile, conferma dell'indirizzo ricevuta da Google per chi sceglie di accedere così, verifica in due passaggi con codice via email, sessioni, dispositivi, browser, indirizzo IP delle accettazioni e, abbreviato, nei registri tecnici). **Dati sulla salute:** tipo, data di rilascio e scadenza del certificato medico sportivo e, solo se il Titolare sceglie di conservarla, la copia del certificato. Nessuna foto o video. Il dettaglio è nel registro dei trattamenti.
 
 ## 5. Obblighi del Responsabile
 
@@ -46,7 +46,7 @@ a) trattare i dati **solo su istruzioni documentate del Titolare**, comprese que
 
 b) far trattare i dati solo a persone **autorizzate e vincolate alla riservatezza** da un impegno scritto o da un obbligo legale;
 
-c) adottare le **misure di sicurezza** dell'art. 32 GDPR descritte nell'Allegato A, tra cui: HTTPS; separazione dei dati per società; accesso per ruolo, con i file dei certificati visibili solo a chi gestisce i documenti e alla famiglia; **verifica in due passaggi obbligatoria** per amministratori e segreteria; protezione dai tentativi ripetuti di accesso; chiusura e revoca delle sessioni; **registro di ogni accesso ai file dei certificati** (conservato 6 mesi); copie di sicurezza cifrate e disco cifrato;
+c) adottare le **misure di sicurezza** dell'art. 32 GDPR descritte nell'Allegato A, tra cui: HTTPS; separazione dei dati per società; accesso per ruolo, con i file dei certificati visibili solo a chi gestisce i documenti e alla famiglia; **verifica in due passaggi obbligatoria** per amministratori e segreteria; protezione dai tentativi ripetuti di accesso; chiusura e revoca delle sessioni; **registro di ogni accesso ai file dei certificati** (conservato 6 mesi); **file dei documenti cifrati** e copie di sicurezza cifrate;
 
 d) rispettare le regole sui **sub-responsabili** (punto 6);
 
@@ -71,17 +71,19 @@ Il Responsabile **non ha nominato un responsabile della protezione dei dati (DPO
 | Sub-responsabile | Servizio | Dove | Garanzie |
 | --- | --- | --- | --- |
 | Aruba S.p.A. | Server e copie di sicurezza cifrate, in data center diversi | Italia | Accordo di trattamento (art. 28) di Aruba |
-| Resend, Inc. | Invio delle email di servizio | Regione UE; società con sede negli USA | Accordo di trattamento di Resend, EU-US Data Privacy Framework e clausole contrattuali standard |
+| Resend, Inc. | Invio delle email di servizio | Invio dalla regione UE; dati di invio conservati negli USA | Accordo di trattamento di Resend, EU-US Data Privacy Framework e clausole contrattuali standard |
 
-6.2 Ogni aggiunta o sostituzione è comunicata con almeno **30 giorni** di preavviso, nell'app e per email all'amministratore. Il Titolare può **opporsi per motivi legittimi** entro quel termine; se non si trova un'alternativa, può recedere dal Servizio senza penali.
+6.2 Ogni aggiunta o sostituzione è comunicata con almeno **30 giorni** di preavviso, per email all'amministratore e nella pagina [/sub-responsabili](/sub-responsabili). Il Titolare può **opporsi per motivi legittimi** entro quel termine; se non si trova un'alternativa, può recedere dal Servizio senza penali.
 
 6.3 **Google non è un sub-responsabile**: interviene solo quando una persona sceglie di registrarsi o accedere con il proprio account Google, e tratta quell'accesso come titolare autonomo. Non riceve dal Responsabile i dati del Titolare.
 
 6.4 Il Responsabile impone a ogni sub-responsabile **gli stessi obblighi** di protezione di questo accordo, con contratto scritto, e risponde verso il Titolare del loro inadempimento (art. 28(4) GDPR).
 
+6.5 Il Titolare autorizza anche i fornitori di cui Resend si serve, elencati da Resend nella documentazione del suo [accordo di trattamento](https://resend.com/legal/dpa). Resend ne annuncia i cambi con 14 giorni di preavviso: il Gestore li inoltra al Titolare entro 5 giorni da quando li riceve, con il modo per opporsi.
+
 ## 7. Trasferimenti fuori dall'Unione europea
 
-I dati sono conservati in Italia. L'unico trasferimento possibile è verso Resend, Inc. (USA) per l'invio delle email, con le garanzie del punto 6. Ogni altro trasferimento avviene solo con le garanzie del capo V del GDPR e con il preavviso del punto 6.
+I dati della piattaforma e le copie di sicurezza sono conservati in Italia. Il solo trasferimento fuori dall'Unione europea è verso Resend, Inc. (USA), che conserva negli Stati Uniti i dati delle email inviate, con le garanzie del punto 6. Ogni altro trasferimento avviene solo con le garanzie del capo V del GDPR e con il preavviso del punto 6.
 
 ## 8. Violazioni dei dati
 
@@ -89,13 +91,13 @@ Il Responsabile avvisa il Titolare **senza ingiustificato ritardo e di norma ent
 
 ## 9. Obblighi del Titolare
 
-Il Titolare garantisce di avere una **base giuridica** per i dati che inserisce; di dare l'**informativa** agli interessati (il Servizio ne fornisce il modello); di raccogliere la **dichiarazione di responsabilità genitoriale** per i minori; di assegnare ruoli adeguati ai collaboratori e togliere l'accesso a chi non ne ha più titolo; di non scrivere nei campi di testo libero informazioni non necessarie, in particolare sulla salute. Decide se conservare la copia dei certificati medici. Risponde agli interessati (artt. 15-22) avvalendosi del Servizio e dell'aiuto del Responsabile.
+Il Titolare garantisce di avere una **base giuridica** per i dati che inserisce; di dare l'**informativa** agli interessati (il Servizio ne fornisce il modello); di raccogliere la **dichiarazione di responsabilità genitoriale** per i minori; di raccogliere e conservare il **consenso esplicito ai dati sulla salute** (art. 9(2)(a) GDPR) prima di inserire un certificato medico nella piattaforma, con il modello dell'Allegato A dell'[informativa privacy](/privacy) o con la casella che il Servizio offre all'interessato e al genitore (il Titolare può controllare nella scheda se il consenso è stato dato), e di cancellare il certificato se il consenso è revocato; di raccogliere le autorizzazioni per le trasferte dei minori; di cancellare dalla piattaforma, ai tempi indicati nell'informativa, le schede di staff, arbitri e sponsor che non servono più; di assegnare ruoli adeguati ai collaboratori e togliere l'accesso a chi non ne ha più titolo; di non scrivere nei campi di testo libero informazioni non necessarie, in particolare sulla salute. Decide se conservare la copia dei certificati medici. Risponde agli interessati (artt. 15-22) avvalendosi del Servizio e dell'aiuto del Responsabile.
 
 ## 10. Conservazione, restituzione e cancellazione
 
-10.1 Durante il Servizio i dati si cancellano o si riducono automaticamente con i tempi riassunti nell'[informativa privacy](/privacy): ex tesserati 2 anni dopo l'ultima stagione (poi solo nome, cognome e stagioni), presenze e valutazioni stagione in corso più una, file dei certificati una stagione dopo la scadenza, quote e ricevute 10 anni con i dati del pagatore ridotti all'essenziale, notifiche ed email 90 giorni, inviti chiusi 30 giorni, copie di sicurezza 30 giorni.
+10.1 Durante il Servizio questi dati si cancellano o si riducono automaticamente, con i tempi riassunti nell'[informativa privacy](/privacy): ex tesserati 2 anni dopo l'ultima stagione (poi solo nome, cognome e stagioni), presenze e valutazioni stagione in corso più una, file dei certificati una stagione dopo la scadenza, quote e ricevute 10 anni con i dati del pagatore ridotti all'essenziale, notifiche ed email 90 giorni, inviti chiusi 30 giorni, copie di sicurezza 30 giorni.
 
-10.2 Alla fine del Servizio il Titolare può scaricare tutti i dati per **30 giorni**; poi il Responsabile li cancella entro altri **30 giorni**. Le copie di sicurezza scadono entro **30 giorni**. Il Responsabile non conserva copie oltre questi termini, salvo obblighi di legge. Su richiesta scritta attesta la cancellazione.
+10.2 Alla fine del Servizio il Titolare sceglie se riavere i dati o farli cancellare, con i tempi e i formati del punto 8 dei [Termini di servizio](/termini): almeno **30 giorni** per recuperarli, poi la cancellazione; le copie di sicurezza scadono entro altri **30 giorni**. Restano per **10 anni** quote, ricevute e registrazioni contabili, con il pagatore ridotto a nome, importo e data, e la prova dell'accettazione di questo accordo, senza indirizzo IP, per **5 anni**. Il Responsabile non conserva altro. Su richiesta scritta attesta la cancellazione.
 
 ## 11. Responsabilità, legge e foro
 
@@ -112,11 +114,11 @@ L'accordo si accetta con un clic alla registrazione della società, da chi ne ha
 | Area | Misura |
 | --- | --- |
 | Trasmissione | HTTPS con certificato automatico, HSTS, intestazioni di sicurezza |
-| Separazione | Ogni dato è legato a una società; nessuna società vede i dati di un'altra |
-| Accessi | Permessi per ruolo; allenatori e staff vedono lo stato dei documenti dei tesserati delle proprie squadre, mai il file del certificato; verifica in due passaggi obbligatoria per amministratori e segreteria; limite ai tentativi di accesso; sessioni revocabili; token di accesso monouso salvati solo in forma non leggibile |
+| Separazione | Ogni dato di una società è legato a essa; nessuna società vede i dati di un'altra |
+| Accessi | Permessi per ruolo; allenatori e staff vedono i dati sportivi, i contatti e lo stato dei documenti dei tesserati delle proprie squadre, mai il file del certificato; verifica in due passaggi obbligatoria per amministratori e segreteria; limite ai tentativi di accesso; sessioni revocabili; token di accesso monouso salvati solo in forma non leggibile |
 | Password | Salvate solo in forma non leggibile (hash) |
-| Tracciamento | Registro di ogni accesso ai file dei certificati (6 mesi); registri di sicurezza (6 mesi) |
-| Cifratura | Disco cifrato sul server; copie di sicurezza cifrate con chiave custodita fuori dal server |
+| Tracciamento | Registro di ogni accesso ai file dei certificati (6 mesi); registro dei cambi di ruolo; registri tecnici con indirizzo IP abbreviato e rotazione |
+| Cifratura | File dei documenti cifrati dalla piattaforma prima di essere salvati; copie di sicurezza cifrate, con una copia delle chiavi custodita fuori dal server |
 | Continuità | Copie giornaliere conservate 30 giorni in un data center diverso da quello del server; controllo di integrità; prova di ripristino ogni 6 mesi |
 | Segreti | Chiavi e password fuori dal codice, ruotate dopo ogni sospetto di violazione |
 | Persone | Accessi ai sistemi personali, con chiavi e senza account condivisi; impegno di riservatezza |

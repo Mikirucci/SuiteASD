@@ -39,6 +39,7 @@ Anagrafiche, documenti e squadre in un'unica scheda.
 
 ### 02 · Certificati e scadenze — *"Scadenze sotto controllo. In automatico."*
 - Ogni documento con data di scadenza (certificato medico agonistico/non agonistico, tesseramento, assicurazione).
+- Consenso facoltativo e revocabile ai dati sanitari del certificato (genitore, o atleta maggiorenne), registrato nell'app.
 - **Timeline** mesi (OTT→MAR) con avatar dei tesserati posizionati alla data di scadenza.
 - Card dettaglio: *"Sara Conti · Certificato medico — Scade tra 15 giorni"*.
 - **Automazione:** job schedulato giornaliero che invia promemoria (push + email) all'atleta **e ai genitori** a soglie configurabili (es. 30/15/7 giorni e a scadenza avvenuta). Notifica: *"Promemoria inviato — A Sara e ai genitori, per il rinnovo."* con badge ⚡ AUTOMATICO.

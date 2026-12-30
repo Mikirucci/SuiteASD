@@ -1,6 +1,6 @@
 # Procedura per le richieste degli interessati
 
-**Versione 1.0 — 12 dicembre 2026.** Artt. 12-22 GDPR. Applica la decisione D10. Chi risponde all'interessato è la **società** (titolare); il gestore le dà gli strumenti e l'aiuto.
+**Versione 1.1 — 30 dicembre 2026.** Artt. 12-22 GDPR. Applica la decisione D10. Chi risponde all'interessato è la **società** (titolare); il gestore le dà gli strumenti e l'aiuto.
 
 ## 1. Chi fa che cosa
 
@@ -14,12 +14,12 @@
 
 | Diritto | Come |
 | --- | --- |
-| Accesso e portabilità (artt. 15 e 20) | «Il tuo account» → «Scarica i miei dati»: file leggibile (JSON e CSV) con account, profilo, tesserati e figli, contatti di emergenza, documenti (dati), quote e ricevute, convocazioni e presenze, valutazioni, notifiche e **note interne** della società |
+| Accesso e portabilità (artt. 15 e 20) | «Il tuo account» → «Scarica i miei dati»: file leggibile (JSON) con account, profilo, tesserati e figli, contatti di emergenza, documenti (dati), quote e ricevute, convocazioni e presenze, valutazioni, notifiche e **note interne** della società |
 | Rettifica (art. 16) | L'interessato corregge i propri contatti; la società corregge gli altri dati |
 | Cancellazione (art. 17) | La società anonimizza la persona dalla sua scheda; il gestore la esegue su richiesta, tranne i dati da conservare per legge |
 | Limitazione (art. 18) | La società «blocca» la persona: i dati restano ma non si usano |
 | Opposizione (art. 21) | La società valuta; per le valutazioni sportive la persona si può togliere dalle valutazioni |
-| Revoca dei consensi | Dalle impostazioni; vale da subito, senza effetti sul passato |
+| Revoca dei consensi | Per scritto alla società (consenso ai dati sanitari, autorizzazioni); vale da subito, senza effetti sul passato |
 
 ## 3. Passi
 
@@ -40,7 +40,7 @@
 ## 4. Casi particolari
 
 - **Richieste su un minore:** le fa e le riceve il genitore o tutore; dai 14 anni, se ha un accesso proprio, anche il ragazzo può scaricare i propri dati.
-- **Richiesta di cancellazione e ricevute:** i dati fiscali (ricevuta, importo, data, nome, codice fiscale del pagatore) si tengono per 10 anni; tutto il resto si cancella.
+- **Richiesta di cancellazione e ricevute:** i dati fiscali (ricevuta, importo, data e nome del pagatore) si tengono per 10 anni; tutto il resto si cancella.
 - **Note interne:** si consegnano nello scarico dei dati; se contengono dati di altre persone si oscurano.
 - **Richieste manifestamente infondate o eccessive:** la società può rifiutarle o chiedere un contributo ragionevole, spiegando il motivo; è un'eccezione, non una regola.
 - **Richieste al gestore sui suoi dati** (amministratori, fatturazione): risponde il gestore da **{{GESTORE_EMAIL_PRIVACY}}**, entro 30 giorni.

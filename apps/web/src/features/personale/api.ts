@@ -82,6 +82,7 @@ export interface AddChildBody {
   privacyVersion: string;
   /** The declaration of parental responsibility: the server records it together with the child. */
   guardianDeclaration: true;
+  healthDataConsent?: true;
 }
 
 export function useAddChild() {
@@ -106,4 +107,26 @@ export function useSetOwnAccess(memberId: string) {
   return useApiMutation((allowed: boolean, client) => client.put<OwnAccess>(`/members/${memberId}/own-access`, { allowed }), {
     onSuccess: (access) => queryClient.setQueryData(ownAccessKey(memberId), access),
   });
+}
+
+/** The explicit consent to the health data of a member's medical certificate. */
+export interface HealthConsent {
+  given: boolean;
+  givenAt: string | null;
+  /** Only an adult athlete, for themself, and a parent, for a child, may give or withdraw it. */
+  canDecide: boolean;
+}
+
+const healthConsentKey = (memberId: string) => ["health-consent", memberId] as const;
+
+export function useHealthConsent(memberId: string, enabled: boolean) {
+  return useApiQuery<HealthConsent>(healthConsentKey(memberId), `/members/${memberId}/health-consent`, { enabled });
+}
+
+export function useSetHealthConsent(memberId: string) {
+  const queryClient = useQueryClient();
+  return useApiMutation(
+    (body: { given: boolean; privacyVersion?: string }, client) => client.put<HealthConsent>(`/members/${memberId}/health-consent`, body),
+    { onSuccess: (consent) => queryClient.setQueryData(healthConsentKey(memberId), consent) },
+  );
 }
