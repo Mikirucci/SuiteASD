@@ -18,6 +18,7 @@ const PREVIEW: ImportMembersResult = {
   created: 0,
   ignoredColumns: ["hobby"],
   errors: [{ row: 3, field: "teams", message: 'Squadra sconosciuta: "U99".' }],
+  warnings: [{ row: 2, field: "status", message: 'Stato "Italia" non riconosciuto: il tesserato risulta attivo.' }],
 };
 
 const CSV = "nome;cognome;squadre\nSara;Conti;U16\nGiulia;Rossi;Serie D\nAnna;Ferri;U99\n";
@@ -49,6 +50,11 @@ describe("ImportDialog", () => {
     expect(await screen.findByText("2 valide")).toBeInTheDocument();
     expect(screen.getByText("1 con errori")).toBeInTheDocument();
     expect(screen.getByText(/Colonne non riconosciute e ignorate: hobby/)).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Avvisi" })).toHaveTextContent('Riga 2: Stato "Italia"');
+    expect(screen.getByRole("link", { name: "guida all'importazione" })).toHaveAttribute(
+      "href",
+      "/tesserati/guida-importazione",
+    );
     const table = screen.getByRole("table", { name: "Righe con errori" });
     expect(within(table).getByText('Squadra sconosciuta: "U99".')).toBeInTheDocument();
     expect(calls[0]?.body).toEqual({ csv: CSV, dryRun: true });
@@ -58,11 +64,14 @@ describe("ImportDialog", () => {
     expect(calls[1]?.body).toEqual({ csv: CSV, dryRun: false });
   });
 
-  it("shows the server problem when the file cannot be read", async () => {
-    mockApi({ "POST /members/import": () => problem(422, "invalid_csv") });
+  it("says why the server cannot read the file", async () => {
+    const refusal = problem(422, "invalid_csv");
+    mockApi({
+      "POST /members/import": () => ({ ...refusal, body: { ...(refusal.body as object), detail: "Manca il cognome." } }),
+    });
     renderDialog();
     await userEvent.upload(screen.getByLabelText("File Excel o CSV"), csvFile());
-    expect(await screen.findByRole("alert")).toHaveTextContent("Alcuni dati non sono validi");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Manca il cognome.");
     expect(screen.getByRole("button", { name: "Importa" })).toBeDisabled();
   });
 

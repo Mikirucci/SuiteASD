@@ -1,4 +1,4 @@
-import { readSheet, type SheetData } from "read-excel-file/browser";
+import readXlsxFile, { type SheetData } from "read-excel-file/browser";
 import { saveFile } from "@/lib/save-file";
 
 type SheetRow = SheetData[number];
@@ -32,13 +32,16 @@ export function downloadImportTemplate(): void {
   saveFile({ blob, filename: null }, "modello-tesserati.csv");
 }
 
-/** The file as the CSV text the API reads. For an Excel file, the first sheet. */
-export async function readImportFile(file: File): Promise<string> {
+/**
+ * The file as the CSV texts the API reads: one for a CSV file, one for each sheet of an Excel file,
+ * because the members are not always on the first one.
+ */
+export async function readImportFile(file: File): Promise<string[]> {
   if (file.name.toLowerCase().endsWith(".xlsx")) {
-    const rows = await readSheet(file);
-    return rows.map(csvLine).join("\n");
+    const sheets = await readXlsxFile(file);
+    return sheets.map(({ data }) => data.map(csvLine).join("\n"));
   }
-  return decodeText(await file.arrayBuffer());
+  return [decodeText(await file.arrayBuffer())];
 }
 
 /** Excel on Windows often saves CSV files as Windows-1252, where accented headers are not valid UTF-8. */
@@ -58,5 +61,5 @@ function csvCell(value: SheetRow[number]): string {
   if (value === null) return "";
   // A date cell has no time zone: the library gives it as midnight UTC.
   const text = value instanceof Date ? value.toISOString().slice(0, 10) : String(value);
-  return /[";,\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  return /[";,\t\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }

@@ -1,21 +1,22 @@
 "use client";
 
-import { CircleAlert, CircleCheck, Download } from "lucide-react";
+import { BookOpen, CircleAlert, CircleCheck, Download } from "lucide-react";
+import Link from "next/link";
 import { useState, type ChangeEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
-import { describeError } from "@/lib/api";
 import { useImportMembers } from "./api";
 import { downloadImportTemplate, readImportFile } from "./import-file";
-import { importFieldLabel } from "./import-messages";
+import { describeImportError, importFieldLabel, isUnreadableFile } from "./import-messages";
 import type { ImportMembersResult } from "./types";
 
 /** Same limit as the API (characters of CSV text). */
 const MAX_CSV_CHARS = 900_000;
 const MAX_ERRORS_SHOWN = 50;
+const MAX_WARNINGS_SHOWN = 10;
 
 type ImportError = ImportMembersResult["errors"][number];
 
@@ -28,6 +29,22 @@ const ERROR_COLUMNS: readonly DataTableColumn<ImportError>[] = [
 export interface ImportDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+}
+
+/** What stays out of rows that are imported anyway. */
+function Warnings({ warnings }: { warnings: ImportMembersResult["warnings"] }) {
+  return (
+    <Alert tone="info" title="Da controllare: queste righe si importano senza il valore indicato">
+      <ul aria-label="Avvisi" className="flex flex-col gap-1">
+        {warnings.slice(0, MAX_WARNINGS_SHOWN).map((warning) => (
+          <li key={`${warning.row}-${warning.field ?? ""}-${warning.message}`}>
+            Riga {warning.row}: {warning.message}
+          </li>
+        ))}
+      </ul>
+      {warnings.length > MAX_WARNINGS_SHOWN ? <p>E altri {warnings.length - MAX_WARNINGS_SHOWN} avvisi.</p> : null}
+    </Alert>
+  );
 }
 
 /** Two steps: the file is checked first (dry run, nothing is saved), then the valid rows are imported. */
@@ -54,23 +71,34 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
     setCsv(null);
     setProblem(null);
     if (!file) return;
-    let text: string;
+    let sheets: string[];
     try {
-      text = await readImportFile(file);
+      sheets = await readImportFile(file);
     } catch {
       setProblem("Non riusciamo a leggere il file. Salvalo di nuovo come .xlsx o .csv e riprova.");
       return;
     }
-    if (text.length > MAX_CSV_CHARS) {
-      setProblem("Il file è troppo grande. Dividilo in più file con meno righe.");
-      return;
+    await check(sheets);
+  }
+
+  /** Dry run of each sheet in turn until one is a list of members; otherwise why the first one is not. */
+  async function check(sheets: string[]) {
+    let refusal: unknown;
+    for (const text of sheets) {
+      if (text.length > MAX_CSV_CHARS) {
+        setProblem("Il file è troppo grande. Dividilo in più file con meno righe.");
+        return;
+      }
+      try {
+        setPreview(await importer.mutateAsync({ csv: text, dryRun: true }));
+        setCsv(text);
+        return;
+      } catch (error) {
+        refusal ??= error;
+        if (!isUnreadableFile(error)) break;
+      }
     }
-    setCsv(text);
-    try {
-      setPreview(await importer.mutateAsync({ csv: text, dryRun: true }));
-    } catch (error) {
-      setProblem(describeError(error));
-    }
+    setProblem(describeImportError(refusal));
   }
 
   async function confirm() {
@@ -84,7 +112,7 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
       });
       close(false);
     } catch (error) {
-      setProblem(describeError(error));
+      setProblem(describeImportError(error));
     }
   }
 
@@ -111,6 +139,19 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
         }
       >
         <div className="flex flex-col gap-4 p-1">
+          <Alert tone="info">
+            Prima di importare, leggi la{" "}
+            <Link
+              href="/tesserati/guida-importazione"
+              target="_blank"
+              className="inline-flex items-center gap-1 font-medium underline underline-offset-4"
+            >
+              <BookOpen aria-hidden="true" className="size-4" />
+              guida all&apos;importazione
+            </Link>{" "}
+            (si apre in una nuova scheda): come preparare il file e quali colonne riconosciamo.
+          </Alert>
+
           <div className="flex flex-col gap-2">
             <label htmlFor="import-file" className="text-sm font-medium text-fg">
               File Excel o CSV
@@ -124,7 +165,7 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
               className="w-full min-w-0 rounded-md border border-line-control bg-surface text-sm text-fg shadow-soft file:mr-4 file:h-11 file:cursor-pointer file:border-0 file:bg-primary-soft file:px-4 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-brand-100"
             />
             <p id="import-file-hint" className="text-xs text-fg-muted">
-              La prima riga contiene i nomi delle colonne. Obbligatori: nome, cognome e codice fiscale; le altre
+              Una riga con i nomi delle colonne, poi un tesserato per riga. Obbligatori: nome, cognome e codice fiscale; le altre
               colonne che riconosciamo vengono compilate. Più squadre si separano con «|». Massimo 1.000 righe.
             </p>
             <Button variant="secondary" leftIcon={<Download />} onClick={downloadImportTemplate} className="self-start">
@@ -159,6 +200,7 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
               {preview.ignoredColumns.length > 0 ? (
                 <Alert tone="info">Colonne non riconosciute e ignorate: {preview.ignoredColumns.join(", ")}.</Alert>
               ) : null}
+              {preview.warnings.length > 0 ? <Warnings warnings={preview.warnings} /> : null}
               {preview.invalidRows > 0 ? (
                 <div className="flex flex-col gap-2">
                   <p className="text-sm text-fg-muted">

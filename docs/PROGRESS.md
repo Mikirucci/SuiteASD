@@ -3,6 +3,8 @@
 > Leggere questo file all'inizio di ogni conversazione. Va aggiornato a ogni tappa e **obbligatoriamente prima di esaurire i token**.
 > Regole del team: `CLAUDE.md`. Specifica: `docs/SPEC.md`. Decisioni: `docs/DECISIONS.md`. Guide: `docs/API.md`, `docs/FRONTEND.md`. Sicurezza e passi per la produzione: `docs/SECURITY.md`.
 
+**Guida e correzioni dell'importazione (2026-12-30, branch `claude/project-thread-sfnft1`, D-78):** pagina `/tesserati/guida-importazione` con modello, colonne e limiti, richiamata dalla finestra di importazione; corretti i difetti trovati con 22 file di prova. Rilanciati sull'app vera: il solo refuso «Cognme» resta rifiutato, di proposito. Web e backend vanno pubblicati insieme. Non provato con un'esportazione vera di Golee.
+
 **Consenso ai dati sanitari nell'app (2026-12-30, stesso branch, D-77):** casella facoltativa all'iscrizione e in «Aggiungi un figlio», interruttore nel Profilo, stato nella scheda tesserato; `healthDataConsent` e `/members/{id}/health-consent` nel backend.
 
 **Testi legali allineati all'app (2026-12-30, branch `claude/project-thread-l0kew2`, D-77):** nuove versioni dei testi nel backend (stesso branch) e in `docs/gdpr/`, IP abbreviato nei log di produzione. Web e backend vanno pubblicati insieme. Restano del Gestore: dati `OPERATOR_*`, accordi Aruba e Resend (con controllo del DPF), copie in un data center diverso, cifratura del disco, modulo di consenso ai dati sanitari da far raccogliere alle società.
