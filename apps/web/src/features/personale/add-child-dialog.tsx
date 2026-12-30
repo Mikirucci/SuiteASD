@@ -12,6 +12,8 @@ import {
   DECLARATION_REQUIRED_MESSAGE,
   GuardianNotice,
   guardianDeclarationLabel,
+  HEALTH_CONSENT_HINT,
+  healthConsentLabel,
   PRIVACY_REQUIRED_MESSAGE,
   PrivacyReadLabel,
 } from "@/features/legal/guardian-consent";
@@ -30,6 +32,7 @@ const childSchema = z.object({
   gender: z.enum(["", "FEMALE", "MALE"]),
   relation: z.enum(["PADRE", "MADRE", "TUTORE", "ALTRO"]),
   guardianDeclaration: z.boolean().refine((value) => value, DECLARATION_REQUIRED_MESSAGE),
+  healthDataConsent: z.boolean(),
   privacyRead: z.boolean().refine((value) => value, PRIVACY_REQUIRED_MESSAGE),
 });
 
@@ -70,7 +73,7 @@ function ChildForm({ onClose }: { onClose: () => void }) {
     formState: { errors },
   } = useForm<ChildValues>({
     resolver: zodResolver(childSchema),
-    defaultValues: { firstName: "", lastName: "", birthDate: "", gender: "", relation: "ALTRO", guardianDeclaration: false, privacyRead: false },
+    defaultValues: { firstName: "", lastName: "", birthDate: "", gender: "", relation: "ALTRO", guardianDeclaration: false, healthDataConsent: false, privacyRead: false },
   });
   const [firstName, lastName] = useWatch({ control, name: ["firstName", "lastName"] });
 
@@ -93,6 +96,7 @@ function ChildForm({ onClose }: { onClose: () => void }) {
         relation: values.relation,
         privacyVersion,
         guardianDeclaration: true,
+        ...(values.healthDataConsent ? { healthDataConsent: true } : {}),
         ...(values.gender === "" ? {} : { gender: values.gender }),
       });
       // The child shows up in the pickers of every page once the user is reloaded
@@ -143,6 +147,7 @@ function ChildForm({ onClose }: { onClose: () => void }) {
             {...register("guardianDeclaration")}
           />
           <Checkbox label={<PrivacyReadLabel version={privacyVersion} />} error={errors.privacyRead?.message} {...register("privacyRead")} />
+          <Checkbox label={healthConsentLabel(`${firstName} ${lastName}`.trim())} hint={HEALTH_CONSENT_HINT} {...register("healthDataConsent")} />
         </fieldset>
       </form>
     </DialogContent>

@@ -77,6 +77,8 @@ export interface EnrolBody {
   privacyVersion: string;
   /** The parent declares to hold parental responsibility (or guardianship): needed when a guardian enrols a child. */
   guardianDeclaration?: true;
+  /** The optional consent to the health data of the medical certificate. */
+  healthDataConsent?: true;
 }
 
 export function enrol(code: string, body: EnrolBody): Promise<SessionResponse> {
@@ -91,6 +93,8 @@ export interface SocietyLinkBody {
   relation: EnrolBody["relation"];
   privacyVersion: string;
   guardianDeclaration?: true;
+  /** The optional consent to the health data of the medical certificate. */
+  healthDataConsent?: true;
 }
 
 /** Brings the signed-in personal account into the society of the code: the answer is a new session inside it. */

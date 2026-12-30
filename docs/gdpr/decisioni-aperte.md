@@ -44,7 +44,7 @@ Le decisioni D1-D10 sono state prese dal titolare del progetto il 29/11/2026 (`P
 | 27 | Assicurazione per violazioni dei dati e responsabilità civile | U | Rischio economico | P2 |
 | 30 | **Dati del gestore** in configurazione (sede, codice fiscale, casella, telefono, foro) | U | Senza, le pagine non si pubblicano (`PLACEHOLDER.md`) | P0 |
 | 31 | Prova di intrusione prima del lancio pubblico | T | Policy di sicurezza §4 | P0 |
-| 33 | Consenso ai dati sanitari: oggi su modulo della società; valutare la casella nell'app | U | Con la casella la prova è nel registro della piattaforma | P1 |
+| 33 | Consenso ai dati sanitari: **casella nell'app fatta il 30/12/2026** (facoltativa, revocabile dal Profilo); resta valido anche il modulo su carta | U | La prova è nel registro delle accettazioni (`HEALTH_DATA_CONSENT`) | chiuso |
 | 34 | Resend: la certificazione DPF risulta «in riesame per il rinnovo»; ricontrollarla su dataprivacyframework.gov prima di pubblicare | O | I testi la dichiarano | P0 |
 | 32 | Fattura o prestazione occasionale per l'abbonamento (verificare con il commercialista) | C | D1 | P1 |
 

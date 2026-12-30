@@ -75,7 +75,7 @@ Ogni versione resta consultabile. Le modifiche importanti ti vengono comunicate 
 | --- | --- | --- | --- |
 | Nome, cognome, email, telefono, rapporto con l'atleta, codice fiscale se chiesto per le ricevute | Iscrivere e gestire il figlio, comunicare con te, convocazioni, scadenze | Art. 6(1)(b): contratto o rapporto associativo | Sì, senza non si può iscrivere il figlio |
 | Dichiarazione di responsabilità genitoriale (con data e versione del testo) | Dimostrare che puoi iscrivere il minore e dare le scelte che lo riguardano | Art. 6(1)(c) e (f) | Sì |
-| Consenso ai dati sulla salute del figlio (certificato medico) | Verificare l'idoneità del figlio all'attività | art. 9(2)(a): **consenso esplicito** (tuo o, per i minori, del genitore), con il modulo dell'Allegato A | No, è libero: vedi Allegato A |
+| Consenso ai dati sulla salute del figlio (certificato medico) | Verificare l'idoneità del figlio all'attività | art. 9(2)(a): **consenso esplicito** (tuo o, per i minori, del genitore), nell'app (casella facoltativa) o con il modulo dell'Allegato A | No, è libero: vedi Allegato A |
 | Quote pagate e ricevute intestate a te | Contabilità, obblighi fiscali | Art. 6(1)(b) e (c) | Sì |
 | Accesso alla piattaforma (vedi parte comune §5) | Usare l'area dei figli | Art. 6(1)(b) e (f) | Sì |
 
@@ -91,7 +91,7 @@ Ogni versione resta consultabile. Le modifiche importanti ti vengono comunicate 
 | --- | --- | --- | --- |
 | Nome, cognome, data e luogo di nascita, sesso, codice fiscale, indirizzo, email, telefono, contatti di emergenza | Iscrizione, tesseramento, comunicazioni, emergenze | Art. 6(1)(b) rapporto associativo; art. 6(1)(c) per il tesseramento | Sì |
 | Squadra, ruolo, taglia della divisa, presenze, convocazioni e tue risposte | Organizzare allenamenti e gare | Art. 6(1)(b) | Sì |
-| **Certificato medico sportivo**: tipo, data di rilascio e **scadenza**; il **file** solo se la società sceglie di conservarlo | Verificare l'idoneità sportiva, che la legge e i regolamenti sportivi richiedono per svolgere l'attività, e avvisarti della scadenza | Art. 6(1)(c): la legge richiede il certificato per praticare lo sport (D.M. 18 febbraio 1982 per l'attività agonistica, D.M. 24 aprile 2013 per quella non agonistica). Per i dati sulla salute art. 9(2)(a): **consenso esplicito** (tuo o, per i minori, del genitore), con il modulo dell'Allegato A | Il certificato è obbligatorio per fare attività. Il consenso a registrarlo nella piattaforma è libero: vedi Allegato A |
+| **Certificato medico sportivo**: tipo, data di rilascio e **scadenza**; il **file** solo se la società sceglie di conservarlo | Verificare l'idoneità sportiva, che la legge e i regolamenti sportivi richiedono per svolgere l'attività, e avvisarti della scadenza | Art. 6(1)(c): la legge richiede il certificato per praticare lo sport (D.M. 18 febbraio 1982 per l'attività agonistica, D.M. 24 aprile 2013 per quella non agonistica). Per i dati sulla salute art. 9(2)(a): **consenso esplicito** (tuo o, per i minori, del genitore), nell'app (casella facoltativa) o con il modulo dell'Allegato A | Il certificato è obbligatorio per fare attività. Il consenso a registrarlo nella piattaforma è libero: vedi Allegato A |
 | Valutazioni degli allenatori e statistiche di gara | Crescita sportiva, formazioni | Art. 6(1)(f): interesse legittimo della società; le valutazioni sono viste solo da allenatori e amministrazione e da te, non sono pubbliche | Sì, ma puoi opporti (§7 parte comune) |
 | Quote pagate e ricevute | Contabilità, obblighi fiscali | Art. 6(1)(b) e (c) | Sì |
 | Tutela dei diritti e difesa in giudizio | Se serve | Art. 6(1)(f); per i dati sulla salute art. 9(2)(f) | — |
@@ -191,7 +191,7 @@ Io sottoscritto/a ______________________, nato/a il ________, per me stesso/a / 
 
 al trattamento dei dati sulla salute contenuti nel certificato medico sportivo (tipo, data di rilascio, scadenza e, se la società lo conserva, la copia del certificato) per verificare l'idoneità all'attività sportiva e avvisare della scadenza, anche tramite la piattaforma SuiteASD.
 
-Il consenso è libero. Se non lo do, la società non registra il certificato nella piattaforma e verifica l'idoneità in altro modo; resta obbligatorio avere un certificato valido per svolgere l'attività. Posso **revocarlo in ogni momento** scrivendo a **{{SOCIETA_EMAIL_PRIVACY}}**, senza effetti su quanto fatto prima; la società cancella allora il certificato dalla piattaforma, salvo quanto la legge impone di conservare.
+Il consenso è libero. Se non lo do, la società non registra il certificato nella piattaforma e verifica l'idoneità in altro modo; resta obbligatorio avere un certificato valido per svolgere l'attività. Invece di firmare questo modulo posso dare il consenso nell'app, con la casella facoltativa che trovo quando mi iscrivo, quando aggiungo un figlio o nel Profilo; per un minore lo dà il genitore. Posso **revocarlo in ogni momento** dal Profilo o scrivendo a **{{SOCIETA_EMAIL_PRIVACY}}**, senza effetti su quanto fatto prima; la società cancella allora il certificato dalla piattaforma, salvo quanto la legge impone di conservare.
 
 Data ________  Firma ______________________
 

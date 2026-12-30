@@ -29,3 +29,9 @@ La presa visione non è un consenso: serve a registrare che l'informativa è sta
 > ☐ Approvo in modo specifico le clausole indicate al punto 13 dei Termini.
 >
 > Come titolare, la società dà l'informativa ai propri tesserati: SuiteASD mette a disposizione questo testo e lo mostra nelle iscrizioni e negli inviti.
+
+## Consenso ai dati sanitari (facoltativo, non preselezionato)
+
+All'iscrizione, nel collegamento alla società e in «Aggiungi un figlio»:
+
+> ☐ Acconsento al trattamento dei dati sulla salute del certificato medico di {{NOME}} (per sé: «del mio certificato medico»), come spiegato nell'informativa. Facoltativo: puoi darlo o revocarlo anche dopo, dal Profilo.

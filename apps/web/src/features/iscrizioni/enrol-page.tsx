@@ -21,6 +21,8 @@ import {
   DECLARATION_REQUIRED_MESSAGE,
   GuardianNotice,
   guardianDeclarationLabel,
+  HEALTH_CONSENT_HINT,
+  healthConsentLabel,
   PRIVACY_REQUIRED_MESSAGE,
   PrivacyReadLabel,
 } from "@/features/legal/guardian-consent";
@@ -47,6 +49,7 @@ const enrolFields = z.object({
   gender: z.enum(["", "FEMALE", "MALE"]),
   fieldRole: z.string().trim().max(40, "Massimo 40 caratteri"),
   guardianDeclaration: z.boolean(),
+  healthDataConsent: z.boolean(),
   privacyRead: z.boolean().refine((value) => value, PRIVACY_REQUIRED_MESSAGE),
 });
 
@@ -201,6 +204,7 @@ function EnrolForm({ code, info, google }: { code: string; info: JoinInfo; googl
       gender: "",
       fieldRole: "",
       guardianDeclaration: false,
+      healthDataConsent: false,
       privacyRead: false,
     },
   });
@@ -235,6 +239,7 @@ function EnrolForm({ code, info, google }: { code: string; info: JoinInfo; googl
       relation: values.relation,
       privacyVersion,
       ...(guardian ? { guardianDeclaration: true } : {}),
+      ...(values.healthDataConsent ? { healthDataConsent: true } : {}),
       account: {
         email: values.email.trim(),
         ...(google ? {} : { password: values.password }),
@@ -393,6 +398,7 @@ function EnrolForm({ code, info, google }: { code: string; info: JoinInfo; googl
                 error={errors.privacyRead?.message}
                 {...register("privacyRead")}
               />
+              <Checkbox label={healthConsentLabel(guardian ? childName : null)} hint={HEALTH_CONSENT_HINT} {...register("healthDataConsent")} />
             </fieldset>
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               {back}

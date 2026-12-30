@@ -204,6 +204,7 @@ describe("EnrolPage", () => {
     await userEvent.type(screen.getByLabelText(/Data di nascita/), "2016-05-02");
     await declareGuardian("Anna Conti");
     await confirmPrivacy();
+    await userEvent.click(screen.getByRole("checkbox", { name: /certificato medico di Anna Conti/ }));
     await submit();
 
     await vi.waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/area-personale"));
@@ -212,6 +213,7 @@ describe("EnrolPage", () => {
       relation: "PADRE",
       privacyVersion: "1.2",
       guardianDeclaration: true,
+      healthDataConsent: true,
       account: { email: "roberta@example.test", password: "Sup3rSegreta!", firstName: "Sara", lastName: "Conti", phone: "3331234567" },
       athlete: { firstName: "Anna", lastName: "Conti", birthDate: "2016-05-02" },
     });

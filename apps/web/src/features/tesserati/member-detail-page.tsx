@@ -14,6 +14,7 @@ import { BackLink } from "@/components/ui/page-header";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
+import { useHealthConsent } from "@/features/personale/api";
 import { describeError } from "@/lib/api";
 import { useDeleteMember, useMember, useTeams } from "./api";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -26,7 +27,14 @@ import { usePermission } from "@/hooks/use-permission";
 
 const GENDER_LABEL = { FEMALE: "Femmina", MALE: "Maschio" } as const;
 
-function ProfileSections({ member }: { member: MemberDetail }) {
+/** Whether the health data consent was given in the app: the society may also hold it on paper. */
+function HealthConsentRow({ memberId }: { memberId: string }) {
+  const { data } = useHealthConsent(memberId, true);
+  if (!data) return null;
+  return <InfoRow label="Consenso dati sanitari">{data.givenAt ? `Dato nell'app il ${formatDateOnly(data.givenAt.slice(0, 10))}` : "Non dato nell'app"}</InfoRow>;
+}
+
+function ProfileSections({ member, canWrite }: { member: MemberDetail; canWrite: boolean }) {
   const birth = [member.birthDate ? formatDateOnly(member.birthDate) : null, member.birthPlace]
     .filter(Boolean)
     .join(" · ");
@@ -43,6 +51,7 @@ function ProfileSections({ member }: { member: MemberDetail }) {
           <InfoRow label="Iscritto dal">{member.joinedAt ? formatDateOnly(member.joinedAt) : null}</InfoRow>
           <InfoRow label="Indirizzo">{address || null}</InfoRow>
           <InfoRow label="Stato">{member.status === "ACTIVE" ? "Attivo" : "Non attivo"}</InfoRow>
+          {canWrite ? <HealthConsentRow memberId={member.id} /> : null}
         </InfoRows>
       </InfoGroup>
       <InfoGroup title="Contatti">
@@ -187,7 +196,7 @@ export function MemberDetailPage({ id }: { id: string }) {
             </div>
 
             <div className="grid items-start gap-6 lg:grid-cols-2">
-              <ProfileSections member={member} />
+              <ProfileSections member={member} canWrite={canWrite} />
               <Card padding="md">
                 <MemberDocuments memberId={member.id} indicators={member.documents} canWrite={canWrite} />
               </Card>
