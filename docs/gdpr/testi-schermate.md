@@ -1,6 +1,6 @@
 # Testi per le schermate dell'app (consensi, inviti, registrazione)
 
-**Versione 1.0 — 12 dicembre 2026.** Testi brevi che l'app mostra accanto all'informativa [`informativa-privacy.md`](informativa-privacy.md) e al modello di trasferte [`autorizzazione-trasferte-minori.md`](autorizzazione-trasferte-minori.md). Non sono pagine pubbliche: il frontend li incorpora, il testo è questo.
+**Versione 1.1 — 30 dicembre 2026.** Testi brevi che l'app mostra accanto all'informativa [`informativa-privacy.md`](informativa-privacy.md) e al modello di trasferte [`autorizzazione-trasferte-minori.md`](autorizzazione-trasferte-minori.md). Non sono pagine pubbliche: il frontend li incorpora, il testo è questo.
 
 ## A. Per il genitore (iscrizione o collegamento di un minore)
 
@@ -25,7 +25,7 @@ La presa visione non è un consenso: serve a registrare che l'informativa è sta
 
 ## D. Registrazione della società
 
-> ☐ Dichiaro di avere i poteri per registrare **{{SOCIETA_NOME}}** e accetto i **Termini di servizio** e l'**Accordo di trattamento dei dati** (versioni {{VERSIONE}}). Ho letto la **Privacy del Gestore**, che riguarda anche le novità del prodotto (disattivabili in ogni email).
+> ☐ Dichiaro di avere i poteri per registrare **{{SOCIETA_NOME}}** e accetto i **Termini di servizio** e l'**Accordo di trattamento dei dati** (versioni {{VERSIONE}}). Ho letto la **Privacy del Gestore**.
 > ☐ Approvo in modo specifico le clausole indicate al punto 13 dei Termini.
 >
 > Come titolare, la società dà l'informativa ai propri tesserati: SuiteASD mette a disposizione questo testo e lo mostra nelle iscrizioni e negli inviti.
