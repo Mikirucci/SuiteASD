@@ -1,0 +1,42 @@
+{
+  "admin-home": {
+    "width": 1281,
+    "height": 716
+  },
+  "tesserati": {
+    "width": 1281,
+    "height": 1099
+  },
+  "pagamenti": {
+    "width": 1281,
+    "height": 665
+  },
+  "calendario": {
+    "width": 1281,
+    "height": 750
+  },
+  "scadenze": {
+    "width": 1281,
+    "height": 635
+  },
+  "phone-home": {
+    "width": 585,
+    "height": 1265
+  },
+  "phone-calendario": {
+    "width": 585,
+    "height": 1265
+  },
+  "phone-documenti": {
+    "width": 585,
+    "height": 1265
+  },
+  "phone-pagamenti": {
+    "width": 585,
+    "height": 1265
+  },
+  "phone-classifica": {
+    "width": 585,
+    "height": 1265
+  }
+}

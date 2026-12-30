@@ -1,7 +1,9 @@
 {
   "name": "suiteasd",
   "private": true,
-  "workspaces": ["apps/*"],
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
     "dev": "npm run dev -w apps/web",
     "build": "npm run build -w apps/web",
@@ -9,6 +11,12 @@
     "test:e2e": "npm run test:e2e -w apps/web",
     "test:e2e:real": "npm run test:e2e:real -w apps/web",
     "lint": "npm run lint -w apps/web",
-    "typecheck": "npm run typecheck -w apps/web"
+    "typecheck": "npm run typecheck -w apps/web",
+    "dev:landing": "npm run dev -w apps/landing",
+    "build:landing": "npm run build -w apps/landing",
+    "lint:landing": "npm run lint -w apps/landing",
+    "typecheck:landing": "npm run typecheck -w apps/landing",
+    "test:landing": "npm run test -w apps/landing",
+    "test:e2e:landing": "npm run test:e2e -w apps/landing"
   }
 }

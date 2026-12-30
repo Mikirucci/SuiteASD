@@ -1,0 +1,129 @@
+/*
+ * The marketing site shares the palette, radii and shadows of the platform (imported, never copied, so the two cannot
+ * drift apart). Type is Red Hat, the family of VATO24, the studio behind SuiteASD; the big coloured surfaces are the "pitch": solid blue with court lines.
+ *
+ * Shape rule: everything you press is a pill (rounded-full), every container is rounded-xl, every photograph of the
+ * platform inside a container is rounded-lg.
+ */
+@import "../../../web/src/app/globals.css";
+
+/* Display sizes: headlines of the site go above the 32px top of the product scale (12 / 14 / 16 / 20 / 24 / 32) */
+@theme {
+  --font-sans: var(--font-redhat-text), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-redhat-display), ui-sans-serif, system-ui, sans-serif;
+
+  --text-3xl: 2.5rem;
+  --text-3xl--line-height: 2.75rem;
+  --text-4xl: 3.5rem;
+  --text-4xl--line-height: 3.75rem;
+  --text-5xl: 4rem;
+  --text-5xl--line-height: 4.25rem;
+
+  --animate-rise-in: rise-in 800ms var(--ease-soft) both;
+  --animate-panel-in: panel-in 450ms var(--ease-soft) both;
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+  /* White page, light grey bands: the platform's canvas has glows and a dot grid, a shop window stays clean */
+  body {
+    background-color: var(--color-surface);
+    background-image: none;
+  }
+}
+
+/* Blocks fade in as they enter the screen. Only where the browser can tie an animation to scrolling, and never
+   for visitors who asked for less motion: everywhere else the blocks are simply there. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise-in,
+  .animate-panel-in {
+    animation: none;
+  }
+}
+
+/* Native <details> used by the FAQ: no default marker, our own chevron rotates */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The pitch: brand blue with the lines of a court drawn on it */
+.pitch {
+  background-color: var(--color-brand-600);
+  background-image:
+    linear-gradient(90deg, transparent calc(50% - 1px), rgb(255 255 255 / 0.12) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    radial-gradient(circle at 50% 50%, transparent 11rem, rgb(255 255 255 / 0.12) 11rem calc(11rem + 2px), transparent calc(11rem + 2px));
+}
+.pitch :focus-visible {
+  outline-color: #fff;
+}
+
+/* A tile of the domino that stands up when its player answers */
+.tile {
+  transform-origin: 50% 100%;
+  transition:
+    transform 500ms var(--ease-soft),
+    background-color 200ms;
+}
+.tile-down {
+  transform: perspective(200px) rotateX(48deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+}
