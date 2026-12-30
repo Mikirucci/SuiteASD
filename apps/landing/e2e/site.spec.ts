@@ -108,12 +108,19 @@ test.describe("home", () => {
     await expect(status).toContainText("11/12 confermate");
   });
 
-  test("scegliendo il ruolo si vede la sua parte dell'app", async ({ page }) => {
+  test("scorrendo si vede la parte di ogni ruolo, senza toccare niente", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("tab", { name: "Segreteria" }).click();
-    await expect(page.getByRole("heading", { name: "Quote e documenti senza rincorse" })).toBeVisible();
-    await page.getByRole("tab", { name: "Atleta e genitori" }).click();
-    await expect(page.getByRole("img", { name: /le convocazioni a cui rispondere/ })).toBeVisible();
+    const roles = page.getByRole("region", { name: "Ognuno vede la sua parte" });
+    await expect(roles.getByRole("heading", { level: 3 })).toHaveCount(4);
+    await expect(roles.getByRole("img", { name: /le convocazioni a cui rispondere/ })).toBeAttached();
+  });
+
+  test("il piano Società è in promozione a 220 euro invece di 340", async ({ page }) => {
+    await page.goto("/prezzi");
+    const plan = page.getByRole("region", { name: "Società", exact: true });
+    await expect(plan).toContainText("PROMO");
+    await expect(plan.getByText("220 €")).toBeVisible();
+    await expect(plan.locator("s")).toHaveText("340 €");
   });
 
   test("i contatti di VATO24 sono in ogni pagina", async ({ page }) => {

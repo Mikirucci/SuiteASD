@@ -6,6 +6,8 @@ export interface Plan {
   name: string;
   /** Numeric price in euro per year; 0 means free. */
   priceEuro: number;
+  /** Full price shown struck through while the plan is on promotion. */
+  listPriceEuro?: number;
   audience: string;
   summary: string;
   features: readonly string[];
@@ -30,7 +32,8 @@ export const PLANS: readonly Plan[] = [
   {
     id: "societa",
     name: "Società",
-    priceEuro: 149,
+    priceEuro: 220,
+    listPriceEuro: 340,
     audience: "Per presidente, segreteria e allenatori di tutta la società.",
     summary: `Tutta la società in una sola app, con prezzo fisso fino a ${SOCIETY_MEMBER_LIMIT} tesserati.`,
     features: [

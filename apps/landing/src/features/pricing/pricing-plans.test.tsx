@@ -8,7 +8,9 @@ describe("PricingPlans", () => {
   it("shows each plan with its price and the sign-up button", () => {
     render(<PricingPlans />);
     const society = screen.getByRole("region", { name: "Società" });
-    expect(within(society).getByText("149 €")).toBeInTheDocument();
+    expect(within(society).getByText("220 €")).toBeInTheDocument();
+    expect(within(society).getByText("340 €")).toBeInTheDocument();
+    expect(within(society).getByText("PROMO")).toBeInTheDocument();
     expect(within(society).getByText("all'anno")).toBeInTheDocument();
     expect(within(society).getByRole("link", { name: "Crea la tua società" })).toHaveAttribute(
       "href",

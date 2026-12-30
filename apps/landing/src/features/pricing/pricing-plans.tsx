@@ -23,14 +23,20 @@ export function PricingPlans({ headingLevel = "h3" }: { headingLevel?: "h2" | "h
               <Heading id={`piano-${plan.id}`} className="text-lg font-extrabold tracking-title text-fg">
                 {plan.name}
               </Heading>
-              {plan.featured ? <Chip tone="brand">Per tutta la società</Chip> : null}
+              {plan.listPriceEuro ? <Chip tone="brand">PROMO</Chip> : null}
             </div>
             <p className="text-base text-fg-muted">{plan.audience}</p>
           </div>
 
-          <p className="flex items-baseline gap-2">
+          <p className="flex flex-wrap items-baseline gap-2">
             <span className="text-4xl font-extrabold tracking-title text-fg">{formatPrice(plan.priceEuro)}</span>
             {plan.priceEuro > 0 ? <span className="text-base text-fg-muted">all&apos;anno</span> : null}
+            {plan.listPriceEuro ? (
+              <span className="text-lg text-fg-muted">
+                <span className="sr-only">invece di </span>
+                <s>{formatPrice(plan.listPriceEuro)}</s>
+              </span>
+            ) : null}
           </p>
 
           <ul className="flex flex-col gap-3">

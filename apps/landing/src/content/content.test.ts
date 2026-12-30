@@ -58,7 +58,7 @@ describe("guides", () => {
 describe("pricing", () => {
   it("formats free and paid plans in Italian", () => {
     expect(formatPrice(0)).toBe("Gratis");
-    expect(formatPrice(149)).toBe("149 €");
+    expect(formatPrice(220)).toBe("220 €");
   });
 
   it("marks exactly one plan as the featured one", () => {
