@@ -181,7 +181,7 @@ function planPeople(fees: MockFee[], query: URLSearchParams) {
   return { stats, people };
 }
 
-/** Signs the user in (stored refresh token) and serves the quote endpoints for a staff member or an athlete. */
+/** Signs the user in (stored session mark) and serves the quote endpoints for a staff member or an athlete. */
 export async function mockQuoteApi(page: Page, role: QuoteRole = "staff"): Promise<QuoteApiState> {
   const staff = role === "staff";
   const state: QuoteApiState = { calls: [], paymentKeys: [], fees: initialFees() };
@@ -189,7 +189,6 @@ export async function mockQuoteApi(page: Page, role: QuoteRole = "staff"): Promi
 
   const session = {
     accessToken: "access-token-1",
-    refreshToken: "refresh-token-1",
     tokenType: "Bearer",
     expiresIn: 900,
     user: { id: "u1", email: "segreteria@aquilevolley.it", firstName: "Elisa", lastName: "Gallo" },
@@ -207,7 +206,7 @@ export async function mockQuoteApi(page: Page, role: QuoteRole = "staff"): Promi
   };
 
   await page.addInitScript(() => {
-    window.localStorage.setItem("suiteasd.refreshToken", "refresh-token-1");
+    window.localStorage.setItem("suiteasd.session", "signed-in");
   });
 
   await page.route("**/api/v1/**", async (route) => {

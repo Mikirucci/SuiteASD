@@ -136,7 +136,7 @@ describe("CalendarioPage week view", () => {
 
 describe("CalendarioPage iCal export", () => {
   it("downloads the calendar with the Bearer token", async () => {
-    tokens.setTokens({ accessToken: "access-1", refreshToken: "refresh-1" });
+    tokens.setSession("access-1");
     const api = stubApi(
       calendarRoutes({
         "GET /events/export.ics": () =>

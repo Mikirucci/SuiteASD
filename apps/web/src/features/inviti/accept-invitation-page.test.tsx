@@ -24,7 +24,7 @@ vi.mock("@/features/auth/auth-provider", () => ({
   useAuth: () => ({ status: "unauthenticated", me: mocks.me.current, adoptSession: mocks.adoptSession }),
 }));
 
-const SESSION = { accessToken: "a", refreshToken: "r", roles: ["ALLENATORE"] };
+const SESSION = { accessToken: "a", roles: ["ALLENATORE"] };
 const INFO = { society: { name: "Aquile Volley" }, role: "ALLENATORE", maskedEmail: "m***@example.test" };
 const info = () => json(200, INFO);
 const legalPages = () => json(200, LEGAL_PAGES);

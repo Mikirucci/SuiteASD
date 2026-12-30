@@ -281,7 +281,7 @@ describe("QuotePage: receipts for the payer", () => {
   it("downloads the receipt from the row", async () => {
     auth.permissions = ATHLETE_PERMISSIONS;
     auth.roles = ["ATLETA"];
-    tokens.setTokens({ accessToken: "access-1", refreshToken: "refresh-1" });
+    tokens.setSession("access-1");
     URL.createObjectURL = () => "blob:ricevuta";
     URL.revokeObjectURL = vi.fn();
     stubApi({

@@ -35,7 +35,7 @@ export interface ApiClient {
   put<T>(path: string, body?: unknown, options?: Omit<RequestOptions, "method" | "body">): Promise<T>;
   patch<T>(path: string, body?: unknown, options?: Omit<RequestOptions, "method" | "body">): Promise<T>;
   delete<T>(path: string, options?: Omit<RequestOptions, "method" | "body">): Promise<T>;
-  /** Called when the refresh token is rejected: the user must log in again. Returns an unsubscribe function. */
+  /** Called when the renewal is rejected: the user must log in again. Returns an unsubscribe function. */
   onSessionExpired(listener: () => void): () => void;
 }
 
@@ -91,7 +91,11 @@ export function createApiClient({ baseUrl, tokens, fetchImpl, lock = browserRefr
   const doFetch = (input: string, init: RequestInit): Promise<Response> => (fetchImpl ?? fetch)(input, init);
 
   async function send(path: string, options: RequestOptions): Promise<Response> {
-    const headers: Record<string, string> = { Accept: options.accept ?? "application/json" };
+    // Asks the backend to keep the refresh token in a cookie out of reach of the scripts of the page
+    const headers: Record<string, string> = {
+      Accept: options.accept ?? "application/json",
+      "X-Session-Transport": "cookie",
+    };
     if (options.body instanceof Blob) headers["Content-Type"] = options.body.type;
     else if (options.body !== undefined) headers["Content-Type"] = "application/json";
     if (options.idempotencyKey) headers["Idempotency-Key"] = options.idempotencyKey;
@@ -116,15 +120,15 @@ export function createApiClient({ baseUrl, tokens, fetchImpl, lock = browserRefr
 
   /**
    * Renews the session. Concurrent 401s of this tab share one call (single flight); the tabs of the browser take turns
-   * through the lock, and whoever comes second reuses what the first obtained instead of presenting the old refresh
-   * token again, which the backend would read as theft and answer by revoking the whole session.
+   * through the lock, and whoever comes second reuses what the first obtained instead of renewing again: two renewals
+   * in flight would present the same refresh cookie, which the backend reads as theft past a short leeway.
    * `staleAccessToken` is the one the failed request carried (null when there was none).
    */
   function refreshSession(staleAccessToken: string | null): Promise<void> {
-    const refreshAtStart = tokens.getRefreshToken();
-    refreshing ??= lock(() => renew(staleAccessToken, refreshAtStart))
+    const markAtStart = tokens.getSessionMark();
+    refreshing ??= lock(() => renew(staleAccessToken, markAtStart))
       .catch((error: unknown) => {
-        // A rejected refresh token ends the session; a network failure must not log the user out
+        // A rejected renewal ends the session; a network failure must not log the user out
         if (error instanceof ApiError) {
           tokens.clear();
           listeners.forEach((listener) => listener());
@@ -143,26 +147,25 @@ export function createApiClient({ baseUrl, tokens, fetchImpl, lock = browserRefr
   }
 
   /** Runs inside the lock. */
-  async function renew(staleAccessToken: string | null, refreshAtStart: string | null): Promise<void> {
+  async function renew(staleAccessToken: string | null, markAtStart: string | null): Promise<void> {
     for (let attempt = 0; ; attempt += 1) {
       // Another tab may have renewed while we waited for the lock
       if (alreadyRenewed(staleAccessToken)) return;
-      if (attempt === 0 && tokens.getRefreshToken() !== refreshAtStart) {
+      if (attempt === 0 && tokens.getSessionMark() !== markAtStart) {
         // Its new access token may still be on its way
         await tokens.waitForSharedAccessToken(SHARED_TOKEN_GRACE_MS);
         if (alreadyRenewed(staleAccessToken)) return;
       }
-      // Never a copy kept in memory: another tab may have rotated it
-      const refreshToken = tokens.getRefreshToken();
-      if (!refreshToken) throw new ApiError(401, null);
-      const response = await send("/auth/refresh", { method: "POST", body: { refreshToken }, auth: false });
+      const mark = tokens.getSessionMark();
+      if (!mark) throw new ApiError(401, null);
+      const response = await send("/auth/refresh", { method: "POST", auth: false });
       if (response.ok) {
         const session = (await readBody(response)) as SessionResponse;
-        tokens.setTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken }, "refresh");
+        tokens.setSession(session.accessToken, "refresh");
         return;
       }
-      // Rejected, but a tab that does not use the lock may have rotated the token meanwhile: use the new one once
-      if (attempt === 0 && tokens.getRefreshToken() !== refreshToken) continue;
+      // Rejected, but a tab that does not use the lock may have rotated the cookie meanwhile: use the new one once
+      if (attempt === 0 && tokens.getSessionMark() !== mark) continue;
       throw await toError(response);
     }
   }
@@ -170,11 +173,11 @@ export function createApiClient({ baseUrl, tokens, fetchImpl, lock = browserRefr
   /** Sends the request (refreshing the session once on 401) and returns the successful response, or throws ApiError. */
   async function execute(path: string, options: RequestOptions): Promise<Response> {
     const authenticated = options.auth !== false;
-    if (authenticated && !tokens.getAccessToken() && tokens.getRefreshToken()) await refreshSession(null);
+    if (authenticated && !tokens.getAccessToken() && tokens.getSessionMark()) await refreshSession(null);
 
     const sentWith = tokens.getAccessToken();
     let response = await send(path, options);
-    if (response.status === 401 && authenticated && tokens.getRefreshToken()) {
+    if (response.status === 401 && authenticated && tokens.getSessionMark()) {
       await refreshSession(sentWith);
       response = await send(path, options);
     }
