@@ -440,8 +440,7 @@ function RegisterSteps({ google, resume, onGoogleDropped }: RegisterStepsProps) 
                   <LegalLink slug="termini">Termini di servizio</LegalLink>
                   {termsVersion ? ` (versione ${termsVersion})` : ""} e l&apos;
                   <LegalLink slug="accordo-trattamento">Accordo di trattamento dei dati</LegalLink>
-                  {dpaVersion ? ` (versione ${dpaVersion})` : ""}. Ho letto la <LegalLink slug="privacy-gestore">Privacy del Gestore</LegalLink>, che
-                  riguarda anche le novità del prodotto (disattivabili in ogni email).
+                  {dpaVersion ? ` (versione ${dpaVersion})` : ""}. Ho letto la <LegalLink slug="privacy-gestore">Privacy del Gestore</LegalLink>.
                 </>
               }
               error={errors.contractAccepted?.message}

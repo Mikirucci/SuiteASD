@@ -294,3 +294,13 @@ alle schede di accorgersi l'una dell'altra; il lock tra schede e l'access token 
 
 Richiesta: nessuna spesa, e GitHub si usa solo per repository, push, pull request e unioni. Il workflow ha solo
 `workflow_dispatch`: prima di ogni merge si eseguono in locale lint, typecheck, test, build, audit, E2E e `docker build`.
+
+## D-76 — Importazione dei tesserati più semplice (2026-12-30)
+
+Richiesta: importare deve essere molto più semplice. **Scelte:** (1) obbligatori solo nome, cognome e codice fiscale (il codice fiscale resta facoltativo nel modulo a mano); (2) le intestazioni le riconosce il backend senza badare a maiuscole, accenti, underscore, ordine delle parole e, nei nomi lunghi, a un refuso; le colonne che non conosce vengono elencate e saltate; (3) Excel (`.xlsx`) letto nel browser con `read-excel-file` (MIT) e mandato al backend come testo CSV, così il contratto delle API non cambia; (4) «Scarica il modello» dà un CSV con tutte le colonne. **Fuori:** genitori e matricola; file `.xls`. (5) La scadenza della visita medica (chiesta subito dopo) diventa il certificato medico senza file: vale come uno scritto a mano, quindi dove la società conserva i file resta «mancante» finché il file non arriva.
+
+## D-77 — Testi legali allineati a ciò che l'app fa (2026-12-30)
+
+Richiesta: testi legali completi, non bozze, controllando tutto ciò che l'applicazione tratta. **Scelte:** (1) nuove versioni (termini, accordo e informativa 1.2, privacy del gestore 1.4, sub-responsabili 1.2; cookie resta 1.1) che descrivono solo ciò che il codice fa: Resend conserva i dati delle email negli USA, log con IP abbreviato e rotazione, file dei documenti cifrati (il disco del database no), cancellazioni automatiche distinte da quelle a mano, nessuna newsletter; (2) certificati medici: base art. 9(2)(a), consenso esplicito raccolto dalla società con il modulo nell'informativa (l'art. 9(2)(d) citato prima non vale per le ASD); (3) Termini con le clausole del Data Act sul passaggio a un altro fornitore; prezzo dovuto solo se concordato per iscritto. I testi non sono stati rivisti da un avvocato.
+
+**Seguito (30/12/2026, approvato dal proprietario):** casella facoltativa per il consenso ai dati sanitari all'iscrizione da link, nel collegamento alla società e in «Aggiungi un figlio»; si dà e si revoca dal Profilo (solo genitore, o atleta maggiorenne per sé) e la segreteria lo vede nella scheda. Non blocca il caricamento dei certificati: il modulo su carta resta valido. Chi accetta un invito non ha la casella: lo dà dal Profilo.

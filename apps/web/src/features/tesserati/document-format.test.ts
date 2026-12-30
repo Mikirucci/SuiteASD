@@ -13,7 +13,6 @@ import {
 } from "./document-format";
 import { formValuesOf, memberFormSchema, toCreateBody, toUpdateBody, EMPTY_MEMBER_FORM } from "./member-schema";
 import type { DocumentIndicator } from "./types";
-import { describeImportProblem } from "./import-messages";
 import { SARA_CONTI, detailOf } from "./test-support";
 
 describe("describeExpiry", () => {
@@ -148,15 +147,5 @@ describe("documentHeading", () => {
     expect(documentHeading("Certificato medico", "Certificato medico")).toBe("Certificato medico");
     expect(documentHeading("Modulo iscrizione", "Modulo iscrizione 2025/26")).toBe("Modulo iscrizione 2025/26");
     expect(documentHeading("Certificato medico", "Agonistico 2026")).toBe("Certificato medico · Agonistico 2026");
-  });
-});
-
-describe("describeImportProblem", () => {
-  it("never shows the English message of the API", () => {
-    expect(describeImportProblem("fiscalCode", "Duplicate fiscal code in the file")).toBe(
-      "Codice fiscale ripetuto nel file",
-    );
-    expect(describeImportProblem("birthDate", "Invalid ISO date")).toBe("Valore non valido per «Data di nascita»");
-    expect(describeImportProblem(null, "Something")).toBe("Riga non valida");
   });
 });

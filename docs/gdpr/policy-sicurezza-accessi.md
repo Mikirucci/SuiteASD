@@ -1,6 +1,6 @@
 # Policy di sicurezza, gestione degli accessi, SLA e continuità
 
-**Versione 1.0 — 12 dicembre 2026.** Art. 32 GDPR. Vale per il gestore ({{GESTORE_NOME}}) e per chiunque lo aiuti. Si legge insieme alla [procedura di violazione dei dati](procedura-data-breach.md).
+**Versione 1.1 — 30 dicembre 2026.** Art. 32 GDPR. Vale per il gestore ({{GESTORE_NOME}}) e per chiunque lo aiuti. Si legge insieme alla [procedura di violazione dei dati](procedura-data-breach.md).
 
 ## 1. Principi
 
@@ -33,11 +33,11 @@ Minimo necessario, accessi personali, tutto cifrato in viaggio e a riposo, nulla
 | --- | --- |
 | Rete | HTTPS con certificato automatico; HSTS; porte chiuse tranne quelle del server web; accesso al server solo con chiave SSH |
 | Applicazione | Separazione dei dati per società; intestazioni di sicurezza; errori senza dettagli; consoli di gestione non esposte |
-| Dati a riposo | Disco cifrato sul server; copie cifrate con chiave custodita fuori dal server |
+| Dati a riposo | File dei documenti cifrati dalla piattaforma; copie cifrate con chiave custodita anche fuori dal server. Cifratura del disco del server: da attivare presso il fornitore |
 | Segreti | In file di configurazione fuori dal repository; ruotati dopo ogni sospetto di violazione e comunque ogni 12 mesi |
 | Aggiornamenti | Sistema operativo, immagini e librerie aggiornati almeno **ogni mese**; correzioni di sicurezza critiche entro **7 giorni**, alte entro **30** |
 | Vulnerabilità | Controllo automatico delle dipendenze; **prova di intrusione** (pen test) prima del lancio pubblico e poi ogni 12 mesi; risultati e correzioni registrati |
-| Registri | Registri di sicurezza 6 mesi; log del server web 30 giorni; accesso ai log solo al gestore |
+| Registri | Log tecnici con IP abbreviato, a rotazione; accessi ai file dei certificati 6 mesi; accesso ai log solo al gestore |
 | Sviluppo | Revisione del codice prima di ogni rilascio; dati veri mai usati per i test |
 
 ## 5. SLA e continuità

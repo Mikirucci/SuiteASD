@@ -35,10 +35,11 @@ Anagrafiche, documenti e squadre in un'unica scheda.
 - **Filtri a pill** per squadra: *Tutte, U14, U16, U18, Serie D…* (generati dalle squadre esistenti).
 - **Barra riepilogo** in fondo: `118 tesserati · 6 squadre · 0 documenti mancanti` (calcolata live).
 - Scheda tesserato: dati anagrafici, codice fiscale, contatti, genitori collegati, squadre, ruolo in campo, taglia divisa, documenti allegati (upload PDF/foto), storico pagamenti, presenze, pagelle.
-- Ricerca, import da CSV/Excel (es. `Quote_2026.xlsx`, tesserati), export.
+- Ricerca, import da CSV/Excel (es. `Quote_2026.xlsx`, tesserati), export. Per i tesserati sono obbligatori solo nome, cognome e codice fiscale; le altre colonne si riconoscono anche se scritte in modo diverso e, se mancano, restano vuote. C'è un modello da scaricare. La scadenza della visita medica, se presente, diventa il certificato medico del tesserato, ancora senza file.
 
 ### 02 · Certificati e scadenze — *"Scadenze sotto controllo. In automatico."*
 - Ogni documento con data di scadenza (certificato medico agonistico/non agonistico, tesseramento, assicurazione).
+- Consenso facoltativo e revocabile ai dati sanitari del certificato (genitore, o atleta maggiorenne), registrato nell'app.
 - **Timeline** mesi (OTT→MAR) con avatar dei tesserati posizionati alla data di scadenza.
 - Card dettaglio: *"Sara Conti · Certificato medico — Scade tra 15 giorni"*.
 - **Automazione:** job schedulato giornaliero che invia promemoria (push + email) all'atleta **e ai genitori** a soglie configurabili (es. 30/15/7 giorni e a scadenza avvenuta). Notifica: *"Promemoria inviato — A Sara e ai genitori, per il rinnovo."* con badge ⚡ AUTOMATICO.

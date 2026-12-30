@@ -1,10 +1,10 @@
 ---
 slug: termini
 titolo: Termini di servizio
-versione: "1.1"
-data: 2026-12-27
+versione: "1.2"
+data: 2026-12-30
 ---
-**Versione 1.1 — 27 dicembre 2026**
+**Versione 1.2 — 30 dicembre 2026**
 
 Questi termini regolano l'uso di SuiteASD da parte della società o associazione sportiva che si registra. Si accettano con un clic alla registrazione, insieme all'[Accordo di trattamento dei dati](/accordo-trattamento).
 
@@ -32,9 +32,9 @@ SuiteASD non incassa pagamenti per conto della Società: registra quelli che la 
 
 ## 4. Prezzo e pagamento
 
-4.1 Il prezzo, la periodicità e l'eventuale periodo di prova sono quelli indicati nella pagina di registrazione e nella conferma inviata alla Società, che prevalgono su ogni altra indicazione. Il Gestore emette fattura o il documento fiscale previsto dalla legge per la sua posizione.
+4.1 Il prezzo, la periodicità e l'eventuale periodo di prova sono quelli concordati per iscritto con la Società prima di un'attivazione a pagamento. **Senza un accordo scritto non è dovuto alcun importo.** Il Gestore emette fattura o il documento fiscale previsto dalla legge per la sua posizione.
 
-4.2 Se un pagamento non arriva, il Gestore manda un sollecito. Passati **15 giorni** dal sollecito può sospendere l'accesso; i dati restano conservati come al punto 8 e l'accesso torna con il pagamento.
+4.2 Se un pagamento non arriva, il Gestore manda un sollecito. Passati **15 giorni** dal sollecito può sospendere l'accesso; i dati restano conservati e recuperabili come al punto 8 e l'accesso torna con il pagamento.
 
 4.3 Gli eventuali cambi di prezzo valgono dal rinnovo successivo e sono comunicati con almeno **30 giorni** di anticipo: la Società che non li accetta può recedere (punto 8).
 
@@ -50,22 +50,28 @@ SuiteASD non incassa pagamenti per conto della Società: registra quelli che la 
 
 ## 6. Comunicazioni del Gestore
 
-Il Gestore scrive agli amministratori della Società per due motivi:
+Il Gestore scrive agli amministratori della Società per questi motivi:
 
 - **email di servizio** (sicurezza, pagamenti, cambi di questi termini, violazioni dei dati): non si possono disattivare;
-- **novità del prodotto**: ricevi un avviso alla registrazione e un link per non riceverle più in ogni email e nelle impostazioni.
+- **assistenza**: risposte alle richieste della Società.
 
-Il Gestore non manda promozioni ad atleti e famiglie.
+Il Gestore oggi non invia newsletter né pubblicità; non manda promozioni ad atleti e famiglie.
 
 ## 7. Uso corretto
 
 La Società non usa la piattaforma per scopi illeciti; non carica contenuti di terzi senza averne il diritto; non inserisce nei campi di testo libero informazioni non necessarie, in particolare sulla salute; non cerca di accedere ai dati di altre società, non prova a superare i limiti tecnici e non carica software dannoso. Se lo fa, il Gestore può sospendere l'accesso dopo un avviso, e subito se c'è un pericolo per la sicurezza o per i dati di altri.
 
-## 8. Durata, recesso e dati alla fine
+## 8. Durata, recesso, passaggio a un altro fornitore e dati alla fine
 
-8.1 Il contratto dura per il periodo scelto alla registrazione e si rinnova per lo stesso periodo, finché la Società non recede. La Società recede in ogni momento, dalle impostazioni o scrivendo a **{{GESTORE_EMAIL_PRIVACY}}**; il recesso vale dalla fine del periodo già pagato.
+8.1 Il contratto dura per il periodo concordato e si rinnova per lo stesso periodo, finché la Società non recede. La Società può in ogni momento chiedere di passare a un altro fornitore, di portare i dati su sistemi propri o soltanto di cancellarli, dalle impostazioni della società («Chiudi la società») o scrivendo a **{{GESTORE_EMAIL_PRIVACY}}**, con un preavviso **non superiore a due mesi** (Regolamento (UE) 2023/2854, «Data Act»). Restano dovuti i soli corrispettivi concordati per il periodo in corso. Non si applica **alcun costo di passaggio** o di estrazione dei dati.
 
-8.2 Alla fine del contratto la Società può scaricare tutti i suoi dati per **30 giorni**; poi il Gestore li cancella entro altri **30 giorni**, salvo quanto la legge impone di conservare. Le copie di sicurezza si rinnovano entro **30 giorni**. Su richiesta il Gestore conferma per iscritto la cancellazione.
+8.2 Il passaggio si completa entro **30 giorni** dalla fine del preavviso. Il Gestore collabora con la Società e con il nuovo fornitore, fornisce le informazioni necessarie, continua il servizio con la stessa sicurezza e segnala i rischi di interruzione di cui è a conoscenza. Se entro 30 giorni non è tecnicamente possibile, lo comunica entro 14 giorni lavorativi dalla richiesta, con i motivi e un termine non superiore a sette mesi. La Società può a sua volta prolungare una volta il periodo di passaggio. A passaggio completato il contratto è risolto; se la Società ha chiesto solo la cancellazione, è risolto alla fine del preavviso.
+
+8.3 **Dati esportabili**: anagrafiche di tesserati, genitori, staff, arbitri e sponsor; squadre; calendario, convocazioni e presenze; documenti, allegati e loro file; quote, pagamenti e ricevute; movimenti; palestre, trasferte e divise; classifiche, pagelle e statistiche; bacheca, convenzioni e registro delle accettazioni. Si scaricano dalla piattaforma (elenco tesserati in CSV, calendario in formato iCalendar, rapporti) e, per tutto il resto, il Gestore li consegna su richiesta in formati strutturati e di uso comune (CSV o JSON e i file originali). Restano esclusi i soli dati di funzionamento interno della piattaforma, che non servono a usare i dati altrove: password in forma non leggibile, codici e sessioni, chiavi e registri tecnici.
+
+8.4 La Società ha almeno **30 giorni** dalla fine del periodo di passaggio per recuperare i dati. Dalla richiesta di chiusura fatta nella piattaforma la società resta utilizzabile per **30 giorni**, poi i dati sono cancellati: la Società deve recuperarli prima, chiedendo se necessario più tempo. Scaduto il termine il Gestore cancella i dati esportabili, salvo le quote, le ricevute e le registrazioni contabili, conservate per **10 anni**. Le copie di sicurezza scadono entro altri **30 giorni**. Su richiesta il Gestore conferma per iscritto la cancellazione.
+
+8.5 L'infrastruttura è soggetta alla legge italiana e dell'Unione europea, salvo il servizio email descritto in [/sub-responsabili](/sub-responsabili). Contro richieste di accesso di autorità di Paesi terzi sui dati non personali il Gestore applica le garanzie dell'art. 32 del Data Act.
 
 ## 9. Disponibilità e assistenza
 
@@ -93,4 +99,4 @@ Si applica la legge italiana. Per ogni controversia è competente il foro di **{
 
 ## 13. Clausole da approvare in modo specifico
 
-Con un secondo clic, separato dal primo, la Società dichiara di approvare in modo specifico, ai sensi degli artt. 1341 e 1342 del Codice civile, queste clausole: **4.2** (sospensione per mancato pagamento), **7** (sospensione per uso scorretto), **8.1 e 8.2** (durata, rinnovo e cancellazione dei dati), **10** (limiti di responsabilità), **11** (modifiche dei termini), **12** (foro competente).
+Con un secondo clic, separato dal primo, la Società dichiara di approvare in modo specifico, ai sensi degli artt. 1341 e 1342 del Codice civile, queste clausole: **4.2** (sospensione per mancato pagamento), **7** (sospensione per uso scorretto), **8.1, 8.2 e 8.4** (durata, rinnovo, passaggio e cancellazione dei dati), **10** (limiti di responsabilità), **11** (modifiche dei termini), **12** (foro competente).

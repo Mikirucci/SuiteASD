@@ -21,6 +21,14 @@ export function guardianDeclarationLabel(childName: string): string {
   return `Dichiaro di esercitare la responsabilità genitoriale (o la tutela) su ${childName || "questo minore"} e, per le scelte che lo richiedono, di agire d'accordo con l'altro genitore.`;
 }
 
+/** The optional explicit consent to the health data of the medical certificate; `childName` is null for one's own. */
+export function healthConsentLabel(childName: string | null): string {
+  const whose = childName === null ? "del mio certificato medico" : `del certificato medico di ${childName || "questo minore"}`;
+  return `Acconsento al trattamento dei dati sulla salute ${whose}, come spiegato nell'informativa.`;
+}
+
+export const HEALTH_CONSENT_HINT = "Facoltativo: puoi darlo o revocarlo anche dopo, dal Profilo.";
+
 export function PrivacyReadLabel({ version, context }: { version: string | null; context?: LegalContext }) {
   return (
     <>
