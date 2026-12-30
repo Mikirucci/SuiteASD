@@ -68,7 +68,7 @@ async function membersBackend(page: Page) {
             invalidRows: 1,
             created: dryRun ? 0 : 2,
             ignoredColumns: [],
-            errors: [{ row: 4, field: "teams", message: 'Unknown team "U99"' }],
+            errors: [{ row: 4, field: "teams", message: 'Squadra sconosciuta: "U99".' }],
           },
         };
       }
@@ -204,16 +204,16 @@ test.describe("Tesserati (01)", () => {
     const recorded = await membersBackend(page);
     await page.goto("/tesserati");
     await page.getByRole("button", { name: "Altre azioni" }).click();
-    await page.getByRole("menuitem", { name: "Importa CSV" }).click();
-    const dialog = page.getByRole("dialog", { name: "Importa tesserati da CSV" });
+    await page.getByRole("menuitem", { name: "Importa da file" }).click();
+    const dialog = page.getByRole("dialog", { name: "Importa tesserati" });
 
-    await dialog.getByLabel("File CSV").setInputFiles({
+    await dialog.getByLabel("File Excel o CSV").setInputFiles({
       name: "tesserati.csv",
       mimeType: "text/csv",
       buffer: Buffer.from("nome;cognome;squadre\nSara;Conti;U16\nGiulia;Rossi;Serie D\nAnna;Ferri;U99\n"),
     });
     await expect(dialog.getByText("2 valide")).toBeVisible();
-    await expect(dialog.getByText("La squadra «U99» non esiste")).toBeVisible();
+    await expect(dialog.getByText('Squadra sconosciuta: "U99".')).toBeVisible();
     await page.waitForTimeout(500);
     expect(await auditAccessibility(page)).toEqual([]);
 

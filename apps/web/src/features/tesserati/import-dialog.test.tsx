@@ -17,7 +17,7 @@ const PREVIEW: ImportMembersResult = {
   invalidRows: 1,
   created: 0,
   ignoredColumns: ["hobby"],
-  errors: [{ row: 3, field: "teams", message: 'Unknown team "U99"' }],
+  errors: [{ row: 3, field: "teams", message: 'Squadra sconosciuta: "U99".' }],
 };
 
 const CSV = "nome;cognome;squadre\nSara;Conti;U16\nGiulia;Rossi;Serie D\nAnna;Ferri;U99\n";
@@ -44,14 +44,13 @@ describe("ImportDialog", () => {
     const confirm = screen.getByRole("button", { name: "Importa" });
     expect(confirm).toBeDisabled();
 
-    await userEvent.upload(screen.getByLabelText("File CSV"), csvFile());
+    await userEvent.upload(screen.getByLabelText("File Excel o CSV"), csvFile());
 
     expect(await screen.findByText("2 valide")).toBeInTheDocument();
     expect(screen.getByText("1 con errori")).toBeInTheDocument();
     expect(screen.getByText(/Colonne non riconosciute e ignorate: hobby/)).toBeInTheDocument();
     const table = screen.getByRole("table", { name: "Righe con errori" });
-    expect(within(table).getByText("La squadra «U99» non esiste")).toBeInTheDocument();
-    expect(within(table).queryByText(/Unknown team/)).not.toBeInTheDocument();
+    expect(within(table).getByText('Squadra sconosciuta: "U99".')).toBeInTheDocument();
     expect(calls[0]?.body).toEqual({ csv: CSV, dryRun: true });
 
     await userEvent.click(await screen.findByRole("button", { name: "Importa 2 tesserati" }));
@@ -62,7 +61,7 @@ describe("ImportDialog", () => {
   it("shows the server problem when the file cannot be read", async () => {
     mockApi({ "POST /members/import": () => problem(422, "invalid_csv") });
     renderDialog();
-    await userEvent.upload(screen.getByLabelText("File CSV"), csvFile());
+    await userEvent.upload(screen.getByLabelText("File Excel o CSV"), csvFile());
     expect(await screen.findByRole("alert")).toHaveTextContent("Alcuni dati non sono validi");
     expect(screen.getByRole("button", { name: "Importa" })).toBeDisabled();
   });
@@ -70,7 +69,7 @@ describe("ImportDialog", () => {
   it("has no detectable accessibility violations", async () => {
     mockApi({ "POST /members/import": () => ({ body: PREVIEW }) });
     renderDialog();
-    await userEvent.upload(screen.getByLabelText("File CSV"), csvFile());
+    await userEvent.upload(screen.getByLabelText("File Excel o CSV"), csvFile());
     await screen.findByText("2 valide");
     await expectNoA11yViolations(document.body);
   });

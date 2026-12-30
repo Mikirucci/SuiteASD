@@ -294,3 +294,7 @@ alle schede di accorgersi l'una dell'altra; il lock tra schede e l'access token 
 
 Richiesta: nessuna spesa, e GitHub si usa solo per repository, push, pull request e unioni. Il workflow ha solo
 `workflow_dispatch`: prima di ogni merge si eseguono in locale lint, typecheck, test, build, audit, E2E e `docker build`.
+
+## D-76 — Importazione dei tesserati più semplice (2026-12-30)
+
+Richiesta: importare deve essere molto più semplice. **Scelte:** (1) obbligatori solo nome, cognome e codice fiscale (il codice fiscale resta facoltativo nel modulo a mano); (2) le intestazioni le riconosce il backend senza badare a maiuscole, accenti, underscore, ordine delle parole e, nei nomi lunghi, a un refuso; le colonne che non conosce vengono elencate e saltate; (3) Excel (`.xlsx`) letto nel browser con `read-excel-file` (MIT) e mandato al backend come testo CSV, così il contratto delle API non cambia; (4) «Scarica il modello» dà un CSV con tutte le colonne. **Fuori:** genitori e matricola; file `.xls`. (5) La scadenza della visita medica (chiesta subito dopo) diventa il certificato medico senza file: vale come uno scritto a mano, quindi dove la società conserva i file resta «mancante» finché il file non arriva.
