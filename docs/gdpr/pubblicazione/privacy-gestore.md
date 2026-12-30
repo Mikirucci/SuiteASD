@@ -1,10 +1,10 @@
 ---
 slug: privacy-gestore
 titolo: Privacy del Gestore di SuiteASD
-versione: "1.4"
+versione: "1.5"
 data: 2026-12-30
 ---
-**Versione 1.4 — 30 dicembre 2026**
+**Versione 1.5 — 30 dicembre 2026**
 
 Questa informativa (artt. 13 e 14 GDPR) riguarda i dati che il gestore tratta **per conto proprio**: chi visita il sito, chi amministra una società, chi crea un account personale, la fatturazione e la sicurezza. I dati dei tesserati di una società sono della società, e li descrive la [sua informativa](/privacy).
 
@@ -47,7 +47,7 @@ Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità e **o
 
 ## 5. Cookie
 
-Vedi [/cookie](/cookie): nessun cookie nostro, solo le informazioni tecniche per tenerti collegato.
+Vedi [/cookie](/cookie): un solo cookie nostro, tecnico, per tenerti collegato; nessun cookie di profilazione, pubblicitario o statistico.
 
 ## 6. Modifiche
 

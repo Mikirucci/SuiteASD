@@ -22,7 +22,7 @@ Le decisioni D1-D10 sono state prese dal titolare del progetto il 29/11/2026 (`P
 | 13 | Chi vede cosa nei documenti | Allenatori e staff: solo lo stato, mai il file (informativa, accordo; lavoro A4 nel prodotto) |
 | 17 | Campi liberi | Scelte al posto del testo libero per i motivi di assenza (lavoro A6); avvisi accanto ai campi note |
 | 18 | Registro degli accessi | Registro 6 mesi ai file dei certificati (lavoro A2) |
-| 19 | Cookie e `localStorage` | Strumento tecnico, nessun banner; descritto in `cookie.md` |
+| 19 | Cookie e `localStorage` | Un cookie tecnico `HttpOnly` per la sessione e un segno senza dati in `localStorage`: nessun banner; descritti in `cookie.md` |
 | 20 | Log del proxy | 30 giorni (`politica-conservazione.md`) |
 | 21 | Notifiche push | Non si usano; se si introducono si rifà la DPIA |
 | 22 | Condanne e reati | Fuori dalla piattaforma (informativa, modulo 5) |
