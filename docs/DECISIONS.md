@@ -277,3 +277,9 @@ Richiesta: ci si deve poter registrare con Google, e termini e informative vanno
 ## D-72 — Registrazione a passi e domande sulla società (2026-12-28)
 
 Richiesta: da «Registrati» si poteva solo creare una società, Google stava in posti diversi e il riquadro «Cosa succede dopo» non spiegava il percorso. **Scelte:** (1) primo passo «Chi sei» in due aree: «Area segreteria» (registro la società, dirigente o segreteria, allenatore, staff) e «Area atleta» (atleta, genitore o tutore, che può collegare più figli); (2) la società crea prima l'account e poi inserisce i suoi dati, ma il server riceve tutto insieme alla fine, così non restano società a metà; (3) atleti e genitori creano l'account da soli, dai 18 anni, ed entrano in un'area bloccata: la sbloccano con il codice o il link d'iscrizione dato dall'amministratore (nuovo «Copia il codice»), e prima di allora non vedono nulla di nessuna società (backend ADR-0030); lo stesso vale per dirigenti, segreteria, allenatori e staff, che sbloccano con il codice o il link d'invito: il ruolo scelto in registrazione è solo indicativo, i permessi vengono dall'invito; (4) sport, forma giuridica e fascia di atleti sono obbligatori nel web e facoltativi nell'API (`profile`); (5) i nomi dei passi sono sempre visibili e sostituiscono «Cosa succede dopo».
+
+## D-73 — Iscrizione da link e verifica in due passaggi (2026-12-30)
+
+`POST /join/{code}` può rispondere con la richiesta del codice invece della sessione, come il login e l'invito (contratto nel
+backend). La pagina di iscrizione chiede il codice e poi porta nell'area personale; se la richiesta scade, rimanda all'accesso:
+l'iscrizione è già registrata.
