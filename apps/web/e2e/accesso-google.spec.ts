@@ -3,7 +3,7 @@ import { auditAccessibility } from "./support/axe";
 import { mockApi } from "./support/mock-api";
 import { routeApi } from "./support/route-api";
 
-const SESSION = { accessToken: "access-google", refreshToken: "refresh-google" };
+const SESSION = { accessToken: "access-google" };
 
 test("signs in with Google and lands on the page that was asked for", async ({ page }) => {
   await mockApi(page);

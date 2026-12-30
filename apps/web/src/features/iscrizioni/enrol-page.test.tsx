@@ -27,7 +27,7 @@ vi.mock("@/features/auth/auth-provider", () => ({
 }));
 
 const INFO = { society: { name: "Aquile Volley" }, team: { name: "Under 16", category: "U16" } };
-const SESSION = { accessToken: "a", refreshToken: "r" };
+const SESSION = { accessToken: "a" };
 const TITLE = "Ti stai iscrivendo a Aquile Volley";
 
 beforeEach(() => {

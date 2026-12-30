@@ -133,7 +133,6 @@ test.describe("society registration", () => {
     const society = { id: "s1", name: "Aquile Volley" };
     const session = (inside: boolean) => ({
       accessToken: "access-token-9",
-      refreshToken: "refresh-token-9",
       tokenType: "Bearer",
       expiresIn: 900,
       user,

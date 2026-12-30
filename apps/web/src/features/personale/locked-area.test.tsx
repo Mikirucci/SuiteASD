@@ -35,7 +35,7 @@ vi.mock("@/features/auth/auth-provider", () => ({
 
 const CODE = "Ab3_dE-9fGhIjKl";
 const INFO = { society: { name: "Aquile Volley" }, team: { name: "Under 16", category: "U16" } };
-const SESSION = { accessToken: "a", refreshToken: "r" };
+const SESSION = { accessToken: "a" };
 
 beforeEach(() => {
   mocks.signedUpAs.current = "ATLETA";

@@ -5,7 +5,7 @@ export type RefreshLock = <T>(task: () => Promise<T>) => Promise<T>;
 
 /**
  * Serialises the renewal of the session across tabs with the Web Locks API. Where the API is missing (old browsers,
- * insecure contexts) the task runs straight away: tabs may then race, but each one still re-reads the refresh token
+ * insecure contexts) the task runs straight away: tabs may then race, but each one still re-reads the session mark
  * from storage first, and the backend tolerates a recently rotated token.
  */
 export const browserRefreshLock: RefreshLock = async <T>(task: () => Promise<T>): Promise<T> => {

@@ -79,7 +79,7 @@ function Probe() {
       <button type="button" onClick={() => void logout()}>
         logout
       </button>
-      <button type="button" onClick={() => void adoptSession({ accessToken: "a", refreshToken: "r" } as never)}>
+      <button type="button" onClick={() => void adoptSession({ accessToken: "a" } as never)}>
         adopt
       </button>
       <button type="button" onClick={() => void refresh()}>
@@ -145,7 +145,7 @@ describe("AuthProvider", () => {
 
     await act(async () => screen.getByRole("button", { name: "adopt" }).click());
     await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("authenticated"));
-    expect(mocks.adoptSession).toHaveBeenCalledWith({ accessToken: "a", refreshToken: "r" });
+    expect(mocks.adoptSession).toHaveBeenCalledWith({ accessToken: "a" });
   });
 
   it("reloads the user on request, so a new child shows up", async () => {

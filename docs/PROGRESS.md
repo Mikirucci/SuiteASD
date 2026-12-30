@@ -3,6 +3,8 @@
 > Leggere questo file all'inizio di ogni conversazione. Va aggiornato a ogni tappa e **obbligatoriamente prima di esaurire i token**.
 > Regole del team: `CLAUDE.md`. Specifica: `docs/SPEC.md`. Decisioni: `docs/DECISIONS.md`. Guide: `docs/API.md`, `docs/FRONTEND.md`. Sicurezza e passi per la produzione: `docs/SECURITY.md`.
 
+**Sessione in un cookie protetto (2026-12-30, branch `claude/project-thread-ffu5aa`, D-74):** il refresh token non sta più in `localStorage`. Verificati lint, typecheck, unit, E2E simulati e reali. Richiede il backend dello stesso branch (ADR-0032), da pubblicare insieme; chi era collegato deve rientrare. Next 16.5.3 e `npm audit fix` (Vite e altre dipendenze di sviluppo): 0 vulnerabilità. Da fare: il testo legale sui cookie.
+
 **Iscrizione da link con verifica in due passaggi (2026-12-30, branch `claude/project-thread-ffu5aa`, D-73):** la pagina di iscrizione chiede il codice ricevuto via email quando l'account lo prevede. Richiede il backend dello stesso branch, da pubblicare insieme. Verificati lint, typecheck, 1491 unit e 180 E2E con API simulata.
 
 **Registrazione a passi (2026-12-28, branch `claude/project-thread-19a3yu`, D-72):** «Registrati» chiede chi sei; società in 3 passi con domande per le analisi (salvate dal backend); scelta in due aree (segreteria e atleta); atleti, genitori, dirigenti, segreteria, allenatori e staff creano l'account anche senza link ed entrano in un'area bloccata che si sblocca con il codice o il link della società (backend ADR-0030); «Sono nuovo / Ho già un account» in invito e iscrizione; «Continua con Google» sempre sopra. Verificati lint, typecheck, 1490 unit, 180 E2E con API simulata e la suite 05 sul backend vero (15/15); backend `./mvnw verify` con 1569 test.

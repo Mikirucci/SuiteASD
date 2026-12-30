@@ -283,3 +283,9 @@ Richiesta: da «Registrati» si poteva solo creare una società, Google stava in
 `POST /join/{code}` può rispondere con la richiesta del codice invece della sessione, come il login e l'invito (contratto nel
 backend). La pagina di iscrizione chiede il codice e poi porta nell'area personale; se la richiesta scade, rimanda all'accesso:
 l'iscrizione è già registrata.
+
+## D-74 — Token di rinnovo in un cookie protetto (2026-12-30)
+
+Il client manda `X-Session-Transport: cookie` in ogni richiesta: il backend mette il token di rinnovo in un cookie `HttpOnly`
+e non lo scrive nel corpo. In `localStorage` resta un valore casuale senza segreti, che dice se c'è una sessione e permette
+alle schede di accorgersi l'una dell'altra; il lock tra schede e l'access token condiviso restano come prima.

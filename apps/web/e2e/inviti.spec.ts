@@ -119,7 +119,6 @@ test.describe("inviti", () => {
 test.describe("invito (pagina pubblica)", () => {
   const SESSION = {
     accessToken: "access-token-9",
-    refreshToken: "refresh-token-9",
     tokenType: "Bearer",
     expiresIn: 900,
     user: { id: "u9", email: "marco.allenatore@example.test", firstName: "Marco", lastName: "Bianchi" },
