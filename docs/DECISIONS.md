@@ -278,7 +278,28 @@ Richiesta: ci si deve poter registrare con Google, e termini e informative vanno
 
 Richiesta: da «Registrati» si poteva solo creare una società, Google stava in posti diversi e il riquadro «Cosa succede dopo» non spiegava il percorso. **Scelte:** (1) primo passo «Chi sei» in due aree: «Area segreteria» (registro la società, dirigente o segreteria, allenatore, staff) e «Area atleta» (atleta, genitore o tutore, che può collegare più figli); (2) la società crea prima l'account e poi inserisce i suoi dati, ma il server riceve tutto insieme alla fine, così non restano società a metà; (3) atleti e genitori creano l'account da soli, dai 18 anni, ed entrano in un'area bloccata: la sbloccano con il codice o il link d'iscrizione dato dall'amministratore (nuovo «Copia il codice»), e prima di allora non vedono nulla di nessuna società (backend ADR-0030); lo stesso vale per dirigenti, segreteria, allenatori e staff, che sbloccano con il codice o il link d'invito: il ruolo scelto in registrazione è solo indicativo, i permessi vengono dall'invito; (4) sport, forma giuridica e fascia di atleti sono obbligatori nel web e facoltativi nell'API (`profile`); (5) i nomi dei passi sono sempre visibili e sostituiscono «Cosa succede dopo».
 
-## D-73 — Testi legali allineati a ciò che l'app fa (2026-12-30)
+## D-73 — Iscrizione da link e verifica in due passaggi (2026-12-30)
+
+`POST /join/{code}` può rispondere con la richiesta del codice invece della sessione, come il login e l'invito (contratto nel
+backend). La pagina di iscrizione chiede il codice e poi porta nell'area personale; se la richiesta scade, rimanda all'accesso:
+l'iscrizione è già registrata.
+
+## D-74 — Token di rinnovo in un cookie protetto (2026-12-30)
+
+Il client manda `X-Session-Transport: cookie` in ogni richiesta: il backend mette il token di rinnovo in un cookie `HttpOnly`
+e non lo scrive nel corpo. In `localStorage` resta un valore casuale senza segreti, che dice se c'è una sessione e permette
+alle schede di accorgersi l'una dell'altra; il lock tra schede e l'access token condiviso restano come prima.
+
+## D-75 — Controlli in locale, CI di GitHub solo a mano (2026-12-30)
+
+Richiesta: nessuna spesa, e GitHub si usa solo per repository, push, pull request e unioni. Il workflow ha solo
+`workflow_dispatch`: prima di ogni merge si eseguono in locale lint, typecheck, test, build, audit, E2E e `docker build`.
+
+## D-76 — Importazione dei tesserati più semplice (2026-12-30)
+
+Richiesta: importare deve essere molto più semplice. **Scelte:** (1) obbligatori solo nome, cognome e codice fiscale (il codice fiscale resta facoltativo nel modulo a mano); (2) le intestazioni le riconosce il backend senza badare a maiuscole, accenti, underscore, ordine delle parole e, nei nomi lunghi, a un refuso; le colonne che non conosce vengono elencate e saltate; (3) Excel (`.xlsx`) letto nel browser con `read-excel-file` (MIT) e mandato al backend come testo CSV, così il contratto delle API non cambia; (4) «Scarica il modello» dà un CSV con tutte le colonne. **Fuori:** genitori e matricola; file `.xls`. (5) La scadenza della visita medica (chiesta subito dopo) diventa il certificato medico senza file: vale come uno scritto a mano, quindi dove la società conserva i file resta «mancante» finché il file non arriva.
+
+## D-77 — Testi legali allineati a ciò che l'app fa (2026-12-30)
 
 Richiesta: testi legali completi, non bozze, controllando tutto ciò che l'applicazione tratta. **Scelte:** (1) nuove versioni (termini, accordo e informativa 1.2, privacy del gestore 1.4, sub-responsabili 1.2; cookie resta 1.1) che descrivono solo ciò che il codice fa: Resend conserva i dati delle email negli USA, log con IP abbreviato e rotazione, file dei documenti cifrati (il disco del database no), cancellazioni automatiche distinte da quelle a mano, nessuna newsletter; (2) certificati medici: base art. 9(2)(a), consenso esplicito raccolto dalla società con il modulo nell'informativa (l'art. 9(2)(d) citato prima non vale per le ASD); (3) Termini con le clausole del Data Act sul passaggio a un altro fornitore; prezzo dovuto solo se concordato per iscritto. I testi non sono stati rivisti da un avvocato.
 

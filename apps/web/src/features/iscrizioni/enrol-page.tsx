@@ -10,11 +10,13 @@ import { z } from "zod";
 import { Alert, Button, Checkbox, EmptyState, ErrorState, Input, Select, Skeleton } from "@/components/ui";
 import { AccountModeSwitch, type AccountMode } from "@/features/auth/account-mode";
 import { useAuth } from "@/features/auth/auth-provider";
+import { AuthHeading } from "@/features/auth/auth-frame";
 import { StepHeading, Stepper, useFormSteps } from "@/features/auth/form-steps";
 import { googleErrorMessage } from "@/features/auth/google-errors";
 import { discardGoogleSignUp, forgetGoogleSignUp, type GoogleSignUp } from "@/features/auth/google-sign-in";
 import { GoogleSignUpChoice } from "@/features/auth/google-sign-in-button";
 import { PasswordInput } from "@/features/auth/password-input";
+import { TwoFactorStep } from "@/features/auth/two-factor-step";
 import { useGoogleSignUp } from "@/features/auth/use-google-sign-up";
 import { isOutdated, OUTDATED_MESSAGE, TEXTS_UNAVAILABLE_MESSAGE, useLegalPages, useReloadLegalPages, versionOf } from "@/features/legal/api";
 import {
@@ -27,7 +29,7 @@ import {
   PrivacyReadLabel,
 } from "@/features/legal/guardian-consent";
 import { teamLabel } from "@/features/tesserati/document-format";
-import { ApiError, describeError } from "@/lib/api";
+import { ApiError, describeError, isTwoFactorChallenge, type TwoFactorChallenge } from "@/lib/api";
 import { toDayKey } from "@/lib/dates";
 import { enrol, useJoinInfo, type EnrolBody, type JoinInfo } from "./api";
 import { KindChoiceGroup } from "./kind-choice";
@@ -173,7 +175,8 @@ function EnrolIntro({ info, compact }: { info: JoinInfo; compact: boolean }) {
 
 function EnrolForm({ code, info, google }: { code: string; info: JoinInfo; google: GoogleSignUp | null }) {
   const router = useRouter();
-  const { adoptSession } = useAuth();
+  const { adoptSession, verifyTwoFactor } = useAuth();
+  const [challenge, setChallenge] = useState<TwoFactorChallenge | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const legalPages = useLegalPages();
   const reloadLegalPages = useReloadLegalPages();
@@ -256,9 +259,13 @@ function EnrolForm({ code, info, google }: { code: string; info: JoinInfo; googl
       ...(google ? { google: { idToken: google.idToken, nonce: google.nonce } } : {}),
     };
     try {
-      const session = await enrol(code, body);
+      const result = await enrol(code, body);
+      if (isTwoFactorChallenge(result)) {
+        setChallenge(result);
+        return;
+      }
       forgetGoogleSignUp();
-      await adoptSession(session);
+      await adoptSession(result);
       router.replace("/area-personale");
     } catch (error) {
       const refused = googleErrorMessage(error);
@@ -304,6 +311,25 @@ function EnrolForm({ code, info, google }: { code: string; info: JoinInfo; googl
       Continua
     </Button>
   );
+
+  if (challenge) {
+    return (
+      <div>
+        <AuthHeading
+          title="Ancora un passaggio."
+          description={`L'iscrizione a ${info.society.name} è registrata. Il tuo account usa la verifica in due passaggi: scrivi il codice che ti abbiamo mandato per entrare.`}
+        />
+        <TwoFactorStep
+          challengeToken={challenge.challengeToken}
+          onVerify={async (value) => {
+            await verifyTwoFactor({ challengeToken: challenge.challengeToken, code: value });
+            router.replace("/area-personale");
+          }}
+          onRestart={() => router.replace("/login")}
+        />
+      </div>
+    );
+  }
 
   return (
     <>

@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck, Download } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,8 @@ import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { describeError } from "@/lib/api";
 import { useImportMembers } from "./api";
-import { describeImportProblem, importFieldLabel } from "./import-messages";
+import { downloadImportTemplate, readImportFile } from "./import-file";
+import { importFieldLabel } from "./import-messages";
 import type { ImportMembersResult } from "./types";
 
 /** Same limit as the API (characters of CSV text). */
@@ -21,7 +22,7 @@ type ImportError = ImportMembersResult["errors"][number];
 const ERROR_COLUMNS: readonly DataTableColumn<ImportError>[] = [
   { key: "row", header: "Riga", cell: (error) => error.row },
   { key: "field", header: "Campo", cell: (error) => importFieldLabel(error.field) },
-  { key: "problem", header: "Problema", cell: (error) => describeImportProblem(error.field, error.message) },
+  { key: "problem", header: "Problema", cell: (error) => error.message },
 ];
 
 export interface ImportDialogProps {
@@ -53,7 +54,13 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
     setCsv(null);
     setProblem(null);
     if (!file) return;
-    const text = await file.text();
+    let text: string;
+    try {
+      text = await readImportFile(file);
+    } catch {
+      setProblem("Non riusciamo a leggere il file. Salvalo di nuovo come .xlsx o .csv e riprova.");
+      return;
+    }
     if (text.length > MAX_CSV_CHARS) {
       setProblem("Il file è troppo grande. Dividilo in più file con meno righe.");
       return;
@@ -87,7 +94,7 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent
-        title="Importa tesserati da CSV"
+        title="Importa tesserati"
         description="Prima controlliamo il file senza salvare nulla, poi confermi."
         className="max-w-2xl"
         footer={
@@ -106,20 +113,23 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
         <div className="flex flex-col gap-4 p-1">
           <div className="flex flex-col gap-2">
             <label htmlFor="import-file" className="text-sm font-medium text-fg">
-              File CSV
+              File Excel o CSV
             </label>
             <input
               id="import-file"
               type="file"
-              accept=".csv,text/csv"
+              accept=".xlsx,.csv,text/csv"
               onChange={(event) => void onFileChange(event)}
               aria-describedby="import-file-hint"
               className="w-full min-w-0 rounded-md border border-line-control bg-surface text-sm text-fg shadow-soft file:mr-4 file:h-11 file:cursor-pointer file:border-0 file:bg-primary-soft file:px-4 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-brand-100"
             />
             <p id="import-file-hint" className="text-xs text-fg-muted">
-              La prima riga contiene i nomi delle colonne: nome e cognome sono obbligatori. Colonne utili: dataNascita,
-              codiceFiscale, email, telefono, squadre (più squadre separate da «|»), ruolo, taglia. Massimo 1.000 righe.
+              La prima riga contiene i nomi delle colonne. Obbligatori: nome, cognome e codice fiscale; le altre
+              colonne che riconosciamo vengono compilate. Più squadre si separano con «|». Massimo 1.000 righe.
             </p>
+            <Button variant="secondary" leftIcon={<Download />} onClick={downloadImportTemplate} className="self-start">
+              Scarica il modello
+            </Button>
           </div>
 
           {checking ? (

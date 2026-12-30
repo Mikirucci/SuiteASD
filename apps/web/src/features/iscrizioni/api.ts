@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { api, useApiMutation, useApiQuery, type GoogleCredential, type SessionResponse } from "@/lib/api";
+import { api, useApiMutation, useApiQuery, type GoogleCredential, type SessionResponse, type SignInResult } from "@/lib/api";
 
 export type JoinLinkStatus = "ACTIVE" | "EXPIRED" | "REVOKED" | "EXHAUSTED";
 
@@ -81,8 +81,9 @@ export interface EnrolBody {
   healthDataConsent?: true;
 }
 
-export function enrol(code: string, body: EnrolBody): Promise<SessionResponse> {
-  return api.post<SessionResponse>(`/join/${code}`, body, { auth: false });
+/** An existing account with two-step verification gets a challenge: the enrolment is done, the code opens the session. */
+export function enrol(code: string, body: EnrolBody): Promise<SignInResult> {
+  return api.post<SignInResult>(`/join/${code}`, body, { auth: false });
 }
 
 export interface SocietyLinkBody {

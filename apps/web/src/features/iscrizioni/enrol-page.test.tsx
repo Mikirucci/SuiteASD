@@ -11,6 +11,7 @@ import { ageOn } from "./enrolment";
 const mocks = vi.hoisted(() => ({
   replace: vi.fn<(url: string) => void>(),
   adoptSession: vi.fn<(session: unknown) => Promise<void>>(),
+  verifyTwoFactor: vi.fn<(body: unknown) => Promise<void>>(),
   me: { current: null as null | { society: null } },
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }) }));
@@ -22,11 +23,11 @@ vi.mock("next/link", () => ({
   ),
 }));
 vi.mock("@/features/auth/auth-provider", () => ({
-  useAuth: () => ({ status: "unauthenticated", me: mocks.me.current, adoptSession: mocks.adoptSession }),
+  useAuth: () => ({ status: "unauthenticated", me: mocks.me.current, adoptSession: mocks.adoptSession, verifyTwoFactor: mocks.verifyTwoFactor }),
 }));
 
 const INFO = { society: { name: "Aquile Volley" }, team: { name: "Under 16", category: "U16" } };
-const SESSION = { accessToken: "a", refreshToken: "r" };
+const SESSION = { accessToken: "a" };
 const TITLE = "Ti stai iscrivendo a Aquile Volley";
 
 beforeEach(() => {
@@ -34,6 +35,8 @@ beforeEach(() => {
   mocks.replace.mockReset();
   mocks.adoptSession.mockReset();
   mocks.adoptSession.mockResolvedValue(undefined);
+  mocks.verifyTwoFactor.mockReset();
+  mocks.verifyTwoFactor.mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -185,6 +188,24 @@ describe("EnrolPage", () => {
       account: { email: "sara@example.test", password: "Sup3rSegreta!", firstName: "Sara", lastName: "Conti" },
       athlete: { birthDate: "2004-03-10", gender: "FEMALE", fieldRole: "Libero" },
     });
+  });
+
+  it("asks an account with two-step verification for the emailed code before signing it in", async () => {
+    open({ "POST /join/CODICE": () => ({ status: 201, body: { twoFactorRequired: true, challengeToken: "sfida", expiresAt: "2030-01-01T00:00:00Z" } }) });
+    await openPage();
+    await reachAthleteStep();
+    await userEvent.type(screen.getByLabelText(/Data di nascita/), "2004-03-10");
+    await confirmPrivacy();
+    await submit();
+
+    await screen.findByRole("heading", { level: 1, name: "Ancora un passaggio." });
+    expect(mocks.adoptSession).not.toHaveBeenCalled();
+    expect(mocks.replace).not.toHaveBeenCalled();
+    await userEvent.type(screen.getByLabelText(/Codice ricevuto via email/), "123456");
+    await userEvent.click(screen.getByRole("button", { name: "Verifica" }));
+
+    await vi.waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/area-personale"));
+    expect(mocks.verifyTwoFactor).toHaveBeenCalledWith({ challengeToken: "sfida", code: "123456" });
   });
 
   it("lets a parent enrol a child, with the child's own name", async () => {

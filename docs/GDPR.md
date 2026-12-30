@@ -1,6 +1,6 @@
 # SuiteASD e GDPR — analisi, requisiti e checklist di prodotto
 
-> **Documento storico (22/11/2026).** Fotografa il prodotto di quel giorno. Lo stato attuale è nei testi di [docs/gdpr/](gdpr/) e in D-73 di [DECISIONS.md](DECISIONS.md).
+> **Documento storico (22/11/2026).** Fotografa il prodotto di quel giorno. Lo stato attuale è nei testi di [docs/gdpr/](gdpr/) e in D-77 di [DECISIONS.md](DECISIONS.md).
 
 > **Avvertenza.** Questo documento è un'analisi tecnica e organizzativa preparata dal team di sviluppo. **Non è un parere legale** e non sostituisce un avvocato o un DPO. Ogni testo (informativa, nomina a responsabile, procedura) è una **bozza da far validare** prima dell'uso con dati reali. Dove una norma o un fatto non è stato verificato su una fonte ufficiale, è scritto `[DA VERIFICARE]` e indicato come verificarlo.
 >

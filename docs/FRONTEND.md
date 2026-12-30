@@ -83,7 +83,7 @@ Convenzioni:
 
 **Client API** (`src/lib/api`): `api.get/post/put/patch/delete<T>(path, ...)` con tipi in `types.ts` (allineati al contratto del backend Java, `docs/api/openapi.yaml` nel repository `SuiteASD-backend`; fa fede quello).
 
-- Il token di accesso sta in memoria; il refresh token in `localStorage` (così la sessione sopravvive al reload). Compromesso: leggibile da uno script XSS; la mitigazione è la CSP e nessun HTML non fidato. Se in futuro il backend offrirà cookie `httpOnly`, cambia solo `token-store.ts`.
+- Il token di accesso sta in memoria; il refresh token in un cookie `HttpOnly` che mette e legge il backend (header `X-Session-Transport: cookie`, D-74). Nel `localStorage` resta solo un segno non segreto «sono collegato», che cambia a ogni accesso e rinnovo e tiene allineate le schede. API e sito devono stare sulla stessa origine.
 - Su `401` il client rinnova **una sola volta** (single flight), ripete la richiesta e, se il refresh è rifiutato, svuota la sessione e notifica `api.onSessionExpired` (l'`AuthProvider` porta l'utente al login). Un errore di rete non fa mai perdere la sessione.
 - Scritture sensibili (pagamenti, invii): passare `idempotencyKey` e riusarla nei retry.
 - Errori: `ApiError` (RFC 7807: `status`, `code`, `fieldErrors`) e `NetworkError`. **Mostrare sempre `describeError(error)`**: traduce in italiano per status e `code`; i messaggi del backend sono in inglese e non vanno mostrati.

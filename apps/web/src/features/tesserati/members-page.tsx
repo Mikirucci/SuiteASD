@@ -127,14 +127,14 @@ export function MembersPage() {
     <EmptyState
       icon={Users}
       title="Nessun tesserato"
-      description="Aggiungi il primo tesserato oppure importa l'elenco da un file CSV."
+      description="Aggiungi il primo tesserato oppure importa l'elenco da un file Excel o CSV."
       action={
         <div className="flex flex-wrap justify-center gap-2">
           <Button leftIcon={<UserPlus />} onClick={() => setFormOpen(true)}>
             Nuovo tesserato
           </Button>
           <Button variant="secondary" leftIcon={<Upload />} onClick={() => setImportOpen(true)}>
-            Importa CSV
+            Importa da file
           </Button>
         </div>
       }
@@ -178,7 +178,7 @@ export function MembersPage() {
                     Link di iscrizione
                   </DropdownMenuItem>
                   <DropdownMenuItem icon={<Upload />} onSelect={() => setImportOpen(true)}>
-                    Importa CSV
+                    Importa da file
                   </DropdownMenuItem>
                   <DropdownMenuItem icon={<Download />} disabled={exporter.isPending} onSelect={exportCsv}>
                     Esporta CSV

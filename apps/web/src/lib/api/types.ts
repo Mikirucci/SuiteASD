@@ -37,7 +37,6 @@ export interface SocietySummary {
 /** Response of register, login and refresh. */
 export interface SessionResponse {
   accessToken: string;
-  refreshToken: string;
   tokenType: "Bearer";
   /** Access token lifetime in seconds. */
   expiresIn: number;

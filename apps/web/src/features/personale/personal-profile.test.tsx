@@ -124,7 +124,7 @@ describe("PersonalProfile", () => {
   });
 
   it("changes the password and keeps the user signed in with the new session", async () => {
-    const session = { accessToken: "new", refreshToken: "new-refresh" };
+    const session = { accessToken: "new" };
     const api = mockApi({
       "GET /members/m-sara": () => ({ body: SARA }),
       "PUT /auth/password": () => ({ body: session }),
