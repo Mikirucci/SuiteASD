@@ -1,6 +1,7 @@
 import Link from "next/link";
+import Image from "next/image";
 import { GUIDES } from "@/content/guides";
-import { APP_LINKS, CTA_LABEL, MAIN_NAV, TAGLINE } from "@/content/site";
+import { APP_LINKS, CTA_LABEL, MAIN_NAV, TAGLINE, VATO24 } from "@/content/site";
 import { Container } from "./ui/container";
 import { Logo } from "./ui/logo";
 
@@ -9,6 +10,31 @@ const linkClasses = "inline-flex min-h-11 items-center text-sm text-fg-muted tra
 export function SiteFooter() {
   return (
     <footer className="border-t border-line bg-ink-50">
+      <section id="contatti" aria-labelledby="titolo-contatti" className="bg-ink-950 py-16 text-white">
+        <Container className="grid gap-10 md:grid-cols-[1.2fr_1fr] md:items-end">
+          <div className="flex flex-col items-start gap-5">
+            <Image src="/vato24/vato24-orizzontale-bianco.svg" width={180} height={48} alt="VATO24" unoptimized className="h-auto w-44" />
+            <h2 id="titolo-contatti" className="max-w-md text-balance text-2xl font-extrabold tracking-title">
+              SuiteASD è il primo tassello di VATO24
+            </h2>
+            <p className="max-w-md text-base text-ink-300">Lo costruiamo noi. Se hai una domanda o vuoi provarlo con la tua società, scrivici.</p>
+          </div>
+          <ul className="flex flex-col gap-3">
+            {[
+              { href: `mailto:${VATO24.email}`, label: "Email", value: VATO24.email },
+              { href: VATO24.instagram, label: "Instagram", value: VATO24.instagramHandle },
+              { href: VATO24.site, label: "Il sito di VATO24", value: "Tutto quello che facciamo" },
+            ].map((contact) => (
+              <li key={contact.label}>
+                <a href={contact.href} className="flex min-h-16 flex-col justify-center rounded-lg border border-ink-700 px-5 py-3 hover:border-white">
+                  <span className="text-sm text-ink-300">{contact.label}</span>
+                  <span className="break-all text-lg font-bold">{contact.value}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
       <Container className="grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1.4fr]">
         <div className="flex flex-col gap-3">
           <Logo />
@@ -40,7 +66,7 @@ export function SiteFooter() {
         </nav>
       </Container>
       <div className="border-t border-line">
-        <Container className="py-4 text-xs text-fg-muted">© 2026 SuiteASD</Container>
+        <Container className="py-4 text-xs text-fg-muted">© 2026 SuiteASD, un prodotto VATO24</Container>
       </div>
     </footer>
   );

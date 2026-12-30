@@ -21,3 +21,11 @@ export const MAIN_NAV: readonly NavLink[] = [
   { href: "/prezzi", label: "Prezzi" },
   { href: "/guide", label: "Guide" },
 ];
+
+/** The studio behind the product, and where to reach it. */
+export const VATO24 = {
+  email: "vato24italy@gmail.com",
+  instagram: "https://www.instagram.com/vato24italy",
+  instagramHandle: "@vato24italy",
+  site: "https://micheleruccidev.github.io/Easy-Space/",
+} as const;

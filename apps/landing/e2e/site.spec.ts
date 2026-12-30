@@ -85,11 +85,11 @@ test.describe("home", () => {
     await expect(days.getByText("Registri un pagamento")).toBeVisible();
   });
 
-  test("il secondo pulsante della prima schermata porta al video", async ({ page }) => {
+  test("il secondo pulsante della prima schermata porta a come funziona", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Guarda il video" }).click();
-    await expect(page).toHaveURL(/#video$/);
-    await expect(page.getByRole("button", { name: /Guarda la presentazione di SuiteASD/ })).toBeInViewport();
+    await page.getByRole("link", { name: "Guarda come funziona" }).click();
+    await expect(page).toHaveURL(/#come-funziona$/);
+    await expect(page.getByRole("heading", { name: "Le domande che ti fai ogni settimana" })).toBeInViewport();
   });
 
   test("la home non nomina altre società", async ({ page }) => {
@@ -98,11 +98,29 @@ test.describe("home", () => {
     expect(text).not.toMatch(/\b(golee|assofacile|sporteasy|spond|teamsnap)\b/i);
   });
 
-  test("il video di presentazione parte solo quando lo si chiede", async ({ page }) => {
+  test("la convocazione di prova si conferma e si rifiuta", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("video")).toHaveCount(0);
-    await page.getByRole("button", { name: /Guarda la presentazione di SuiteASD/ }).click();
-    await expect(page.locator("video")).toHaveCount(1);
+    const status = page.getByRole("status");
+    await expect(status).toContainText("11/12 confermate");
+    await page.getByRole("button", { name: "Ci sono", exact: true }).click();
+    await expect(status).toContainText("12/12 confermate");
+    await page.getByRole("button", { name: "Non ci sono" }).click();
+    await expect(status).toContainText("11/12 confermate");
+  });
+
+  test("scegliendo il ruolo si vede la sua parte dell'app", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("tab", { name: "Segreteria" }).click();
+    await expect(page.getByRole("heading", { name: "Quote e documenti senza rincorse" })).toBeVisible();
+    await page.getByRole("tab", { name: "Atleta e genitori" }).click();
+    await expect(page.getByRole("img", { name: /le convocazioni a cui rispondere/ })).toBeVisible();
+  });
+
+  test("i contatti di VATO24 sono in ogni pagina", async ({ page }) => {
+    await page.goto("/prezzi");
+    const contacts = page.getByRole("region", { name: "SuiteASD è il primo tassello di VATO24" });
+    await expect(contacts.getByRole("link", { name: /Email/ })).toHaveAttribute("href", "mailto:vato24italy@gmail.com");
+    await expect(contacts.getByRole("link", { name: /^Instagram/ })).toHaveAttribute("href", "https://www.instagram.com/vato24italy");
   });
 
   test("le domande frequenti si aprono e restano nel testo della pagina", async ({ page }) => {

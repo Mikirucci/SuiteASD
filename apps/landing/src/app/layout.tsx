@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { SiteFooter } from "@/components/site-footer";
@@ -9,11 +9,8 @@ import { SITE_URL } from "@/lib/env";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/structured-data";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
+const display = localFont({ src: "../../public/fonts/red-hat-display.woff2", weight: "300 900", variable: "--font-redhat-display", display: "swap" });
+const text = localFont({ src: "../../public/fonts/red-hat-text.woff2", weight: "300 700", variable: "--font-redhat-text", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -25,12 +22,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#3b5bff",
+  themeColor: "#2f49e6",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="it" className={jakarta.variable}>
+    <html lang="it" className={`${display.variable} ${text.variable}`}>
       <body>
         <a
           href="#contenuto"

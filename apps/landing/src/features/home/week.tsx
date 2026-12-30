@@ -1,7 +1,8 @@
-import { Hand, Zap } from "lucide-react";
+import { ChevronDown, Hand, Zap } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { AUTOMATIONS } from "@/content/features";
 import { WEEK, type WeekDay } from "@/content/week";
 import { cn } from "@/lib/cn";
 
@@ -86,6 +87,21 @@ export function Week() {
             </li>
           </ol>
         </Reveal>
+
+        <details className="group rounded-xl border border-line-strong">
+          <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 text-lg font-extrabold text-fg">
+            Vedi tutte le {AUTOMATIONS.length} automazioni
+            <ChevronDown aria-hidden="true" className="size-5 transition-transform group-open:rotate-180" />
+          </summary>
+          <ul className="grid gap-x-10 gap-y-5 border-t border-line p-5 sm:grid-cols-2">
+            {AUTOMATIONS.map((automation) => (
+              <li key={automation.name}>
+                <p className="font-bold text-fg">{automation.name}</p>
+                <p className="text-base text-fg-muted">{automation.description}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
       </Container>
     </section>
   );

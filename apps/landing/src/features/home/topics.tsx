@@ -41,9 +41,9 @@ function Cell({ topic }: { topic: Topic }) {
           </h3>
           <p className="text-base text-fg-muted">{topic.summary}</p>
           <ul className="flex flex-wrap gap-2">
-            {topic.highlights.map((highlight) => (
-              <li key={highlight} className="rounded-full border border-line-strong bg-surface px-3 py-1 text-sm font-semibold text-fg">
-                {highlight}
+            {topic.items.map(({ name }) => (
+              <li key={name} className="rounded-full border border-line-strong bg-surface px-3 py-1 text-sm font-semibold text-fg">
+                {name}
               </li>
             ))}
           </ul>
@@ -72,7 +72,7 @@ function Cell({ topic }: { topic: Topic }) {
 /** What the society gets, in six topics. Arbitri, divise, palestre and trasferte live together under logistics. */
 export function Topics() {
   return (
-    <section aria-labelledby="argomenti" className="bg-ink-50 py-24 md:py-32">
+    <section id="funzioni" aria-labelledby="argomenti" className="bg-ink-50 py-20 md:py-28">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading

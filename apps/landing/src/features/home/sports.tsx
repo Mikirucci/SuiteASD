@@ -49,7 +49,7 @@ function Group({ group }: { group: SportGroup }) {
 /** Which sports the platform fits: the society part is the same everywhere, only the championship table is volleyball. */
 export function Sports() {
   return (
-    <section aria-labelledby="sport" className="py-24 md:py-32">
+    <section id="sport-e-discipline" aria-labelledby="sport" className="py-20 md:py-28">
       <Container className="flex flex-col gap-12">
         <Reveal>
           <SectionHeading

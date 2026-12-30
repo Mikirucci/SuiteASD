@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GENERAL_FAQ, PRICING_FAQ } from "./faq";
 import { AUTOMATIONS, TOPICS } from "./features";
 import { GUIDES, readingMinutes } from "./guides";
-import { CLOSING, HERO, QUESTIONS, START_STEPS } from "./home";
+import { CLOSING, HERO, QUESTIONS, ROLES, START_STEPS } from "./home";
 import { formatPrice, PLANS } from "./pricing";
 import { NAV_MENUS } from "./nav";
 import { SPORT_GROUPS, SPORTS_SECTION, TABLE_SPORT } from "./sports";
@@ -15,7 +15,7 @@ function allStrings(value: unknown): string[] {
   return [];
 }
 
-const COPY = allStrings([GENERAL_FAQ, PRICING_FAQ, TOPICS, AUTOMATIONS, GUIDES, PLANS, WEEK, HERO, QUESTIONS, START_STEPS, CLOSING, SPORT_GROUPS, SPORTS_SECTION]);
+const COPY = allStrings([GENERAL_FAQ, PRICING_FAQ, TOPICS, AUTOMATIONS, GUIDES, PLANS, WEEK, HERO, QUESTIONS, START_STEPS, CLOSING, SPORT_GROUPS, SPORTS_SECTION, ROLES]);
 
 describe("copy", () => {
   it("has no em or en dashes, which the style of the site rules out", () => {

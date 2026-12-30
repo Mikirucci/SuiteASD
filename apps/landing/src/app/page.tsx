@@ -6,10 +6,10 @@ import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { GENERAL_FAQ } from "@/content/faq";
 import { PLANS, SOCIETY_MEMBER_LIMIT } from "@/content/pricing";
-import { Facts } from "@/features/home/facts";
 import { FinalCta } from "@/features/home/final-cta";
 import { Hero } from "@/features/home/hero";
 import { Questions } from "@/features/home/questions";
+import { Roles } from "@/features/home/roles";
 import { Sports } from "@/features/home/sports";
 import { Start } from "@/features/home/start";
 import { Topics } from "@/features/home/topics";
@@ -32,13 +32,13 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <Facts />
       <Questions />
+      <Roles />
+      <Week />
       <Topics />
       <Sports />
-      <Week />
 
-      <section aria-labelledby="prezzi" className="pb-24 pt-8 md:pb-32">
+      <section id="costi" aria-labelledby="prezzi" className="pb-20 pt-4 md:pb-28">
         <Container className="flex flex-col gap-12">
           <Reveal>
             <SectionHeading
@@ -57,7 +57,7 @@ export default function HomePage() {
 
       <Start />
 
-      <section aria-labelledby="domande" className="py-24 md:py-32">
+      <section id="domande-frequenti" aria-labelledby="domande" className="py-20 md:py-28">
         <Container className="flex max-w-3xl flex-col gap-10">
           <Reveal>
             <SectionHeading id="domande" title="Le domande che ci fanno più spesso" highlight="più spesso" />

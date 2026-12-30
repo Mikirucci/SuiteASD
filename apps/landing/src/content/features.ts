@@ -38,7 +38,7 @@ export const TOPICS: readonly Topic[] = [
     highlights: ["Tesserati", "Certificati", "Iscrizioni", "Area personale"],
     shot: {
       screen: "tesserati",
-      alt: "L'elenco dei tesserati: riepilogo, ricerca, filtri per squadra e le card di ogni persona con lo stato dei documenti",
+      alt: "L'elenco dei tesserati con riepilogo, ricerca, filtri per squadra e lo stato dei documenti di ognuno",
     },
     items: [
       { name: "Tesserati", text: "Scheda di ogni persona con squadra, ruolo e stato dei documenti." },
@@ -89,8 +89,8 @@ export const TOPICS: readonly Topic[] = [
     summary: "Inserisci il risultato e la classifica si ricalcola. I numeri della stagione, senza foglio a parte.",
     highlights: ["Classifiche", "Tornei", "Statistiche", "Squadre"],
     shot: {
-      screen: "classifica",
-      alt: "La classifica del girone B di Serie D con Aquile Volley al primo posto con 32 punti",
+      screen: "phone-classifica",
+      alt: "Dal telefono: la classifica del girone B con Aquile Volley al primo posto",
     },
     items: [
       { name: "Classifica del girone", text: "Punti, posizioni e quozienti si ricalcolano a ogni risultato.", auto: true },
@@ -124,10 +124,6 @@ export const TOPICS: readonly Topic[] = [
     tagline: "Tu pensi alla squadra. Al resto, l'app.",
     summary: "Dieci attività ripetitive che l'app svolge al posto tuo, ognuna visibile e disattivabile.",
     highlights: ["Bacheca", "Notifiche", "Automazioni", "Registro"],
-    shot: {
-      screen: "automazioni",
-      alt: "La schermata delle automazioni: 10 attività su 10 attive e, per ognuna, orari, soglie e registro",
-    },
     items: [
       { name: "Bacheca", text: "Comunicazioni alla società, anche programmate, al posto delle chat." },
       { name: "Notifiche", text: "Nell'app e per email, con le preferenze di ognuno." },

@@ -9,8 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test",
-    "screens": "node scripts/capture-screens.mjs"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@radix-ui/react-tabs": "^1.2.0",

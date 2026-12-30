@@ -52,7 +52,7 @@ export default function OpenGraphImage() {
             <span style={{ marginRight: 20 }}>Tu pensi alla squadra.</span>
             <span style={{ background: MINT, padding: "0 12px" }}>Al resto, l&apos;app.</span>
           </div>
-          <div style={{ fontSize: 36, color: INK_MUTED }}>Il gestionale per le società sportive</div>
+          <div style={{ fontSize: 36, color: INK_MUTED }}>Il gestionale per le società sportive, di VATO24</div>
         </div>
       </div>
     ),
