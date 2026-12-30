@@ -109,10 +109,10 @@ describe("MembersPage", () => {
     renderScreen(<MembersPage />);
     await screen.findByText("Sara Conti");
     expect(screen.getByRole("button", { name: "Nuovo tesserato" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Importa CSV" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Importa da file" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Altre azioni" }));
     expect(await screen.findByRole("menuitem", { name: "Link di iscrizione" })).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: "Importa CSV" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Importa da file" })).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "Esporta CSV" })).toBeInTheDocument();
   });
 
@@ -307,7 +307,7 @@ describe("MembersPage", () => {
     expect(await screen.findByText("Sara Conti")).toBeInTheDocument();
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Nuovo tesserato" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Importa CSV" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Importa da file" })).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Riepilogo")).not.toBeInTheDocument();
     expect(calls.some((call) => call.path === "/members/summary")).toBe(false);
     expect(screen.getByText(/i tuoi dati e quelli dei tuoi figli/)).toBeInTheDocument();
