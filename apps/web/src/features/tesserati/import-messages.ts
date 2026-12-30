@@ -16,6 +16,7 @@ const FIELD_LABELS: Record<string, string> = {
   joinedAt: "Iscritto dal",
   notes: "Note",
   teams: "Squadre",
+  certificateExpiry: "Scadenza visita medica",
 };
 
 export function importFieldLabel(field: string | null): string {

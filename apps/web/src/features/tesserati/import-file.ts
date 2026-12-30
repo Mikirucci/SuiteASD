@@ -23,6 +23,7 @@ const TEMPLATE_HEADERS = [
   "Stato",
   "Data tesseramento",
   "Note",
+  "Scadenza visita medica",
 ];
 
 /** The byte order mark and the semicolons make the file open in columns in an Italian Excel. */
