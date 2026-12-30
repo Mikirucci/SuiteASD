@@ -5,6 +5,7 @@ import { COMPETITION, GROUP, SEASON, match } from "@/features/classifiche/test-f
 import { expectNoA11yViolations } from "@/test/a11y";
 import { installFakeApi, pageOf, problem } from "@/test/fake-api";
 import { renderWithQuery } from "@/test/render-with-query";
+import { pickFromMenu, pickFromRow } from "@/test/row-menu";
 import { ArbitriPage } from "./arbitri-page";
 import { BIANCHI, NO_FEE, REIMBURSED, TO_REIMBURSE, VERDI, assignment, referee } from "./test-fixtures";
 import type { Assignment, Referee } from "./types";
@@ -40,7 +41,7 @@ describe("ArbitriPage designations", () => {
     installFakeApi(ROUTES);
     const { container } = renderWithQuery(<ArbitriPage />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Designazioni e rimborsi, sotto controllo." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Arbitri" })).toBeInTheDocument();
     const list = await screen.findByRole("list", { name: "Designazioni" });
     const open = within(list).getAllByRole("listitem")[0];
     expect(open).toHaveTextContent("Aquile Volley - Delfini Volley");
@@ -90,7 +91,7 @@ describe("ArbitriPage designations", () => {
     await waitFor(() => expect(api.calls.find((call) => call.path === "/referee-assignments/as-open")?.body).toEqual({ reimbursedAt: expect.any(String) }));
     expect(await screen.findByText("Rimborso registrato")).toBeInTheDocument();
 
-    await userEvent.click(within(within(list).getAllByRole("listitem")[1] as HTMLElement).getByRole("button", { name: "Annulla il rimborso" }));
+    await pickFromRow(within(list).getAllByRole("listitem")[1] as HTMLElement, "Annulla il rimborso");
     await waitFor(() => expect(api.calls.find((call) => call.path === "/referee-assignments/as-paid")?.body).toEqual({ reimbursedAt: null }));
   });
 
@@ -133,7 +134,7 @@ describe("ArbitriPage designations", () => {
     const api = installFakeApi({ ...ROUTES, "PATCH /referee-assignments/as-open": { body: TO_REIMBURSE } });
     renderWithQuery(<ArbitriPage />);
     const list = await screen.findByRole("list", { name: "Designazioni" });
-    await userEvent.click(within(within(list).getAllByRole("listitem")[0] as HTMLElement).getByRole("button", { name: /^Modifica il compenso/ }));
+    await pickFromRow(within(list).getAllByRole("listitem")[0] as HTMLElement, /^Modifica il compenso/);
     const dialog = await screen.findByRole("dialog", { name: "Compenso di Marco Verdi" });
     const field = within(dialog).getByLabelText("Compenso in euro");
     expect(field).toHaveValue("25");
@@ -146,7 +147,7 @@ describe("ArbitriPage designations", () => {
     const api = installFakeApi({ ...ROUTES, "DELETE /referee-assignments/as-free": { status: 204 } });
     renderWithQuery(<ArbitriPage />);
     const list = await screen.findByRole("list", { name: "Designazioni" });
-    await userEvent.click(within(within(list).getAllByRole("listitem")[2] as HTMLElement).getByRole("button", { name: /^Elimina la designazione/ }));
+    await pickFromRow(within(list).getAllByRole("listitem")[2] as HTMLElement, /^Elimina la designazione/);
     const dialog = await screen.findByRole("dialog", { name: "Eliminare la designazione?" });
     await userEvent.click(within(dialog).getByRole("button", { name: "Elimina" }));
     expect(await screen.findByText("Designazione eliminata")).toBeInTheDocument();
@@ -226,7 +227,7 @@ describe("ArbitriPage referees", () => {
     const api = installFakeApi({ ...ROUTES, "PATCH /referees/r-verdi": { body: VERDI } });
     renderWithQuery(<ArbitriPage />);
     await openRefereesTab();
-    await userEvent.click(screen.getByRole("button", { name: "Modifica Marco Verdi" }));
+    await pickFromMenu("Altre azioni di Marco Verdi", "Modifica Marco Verdi");
     const dialog = await screen.findByRole("dialog", { name: "Modifica l'arbitro" });
     await userEvent.clear(within(dialog).getByLabelText("Telefono"));
     await userEvent.click(within(dialog).getByRole("button", { name: "Salva le modifiche" }));
@@ -237,7 +238,7 @@ describe("ArbitriPage referees", () => {
     installFakeApi({ ...ROUTES, "DELETE /referees/r-verdi": problem(409, "referee_has_assignments") });
     renderWithQuery(<ArbitriPage />);
     await openRefereesTab();
-    await userEvent.click(screen.getByRole("button", { name: "Elimina Marco Verdi" }));
+    await pickFromMenu("Altre azioni di Marco Verdi", "Elimina Marco Verdi");
     const dialog = await screen.findByRole("dialog", { name: "Eliminare l'arbitro?" });
     await userEvent.click(within(dialog).getByRole("button", { name: "Elimina" }));
     expect(await within(dialog).findByText("L'arbitro ha delle designazioni: eliminale prima di eliminarlo.")).toBeInTheDocument();

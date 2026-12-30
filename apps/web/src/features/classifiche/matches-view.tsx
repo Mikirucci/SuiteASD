@@ -3,11 +3,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CalendarDays, Check, Clock, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Button, IconButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Chip, type ChipTone } from "@/components/ui/chip";
 import { DataBoundary } from "@/components/ui/data-boundary";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PillFilter } from "@/components/ui/pill-filter";
+import { RowMenu } from "@/components/ui/row-menu";
 import { useToast } from "@/components/ui/toast";
 import { describeError, useApiMutation } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -51,10 +53,9 @@ interface MatchRowProps {
 function MatchRow({ match, canWrite, onResult, onEdit, onDelete }: MatchRowProps) {
   const chip = STATUS_CHIP[match.status];
   const score = scoreOf(match);
-  const ours = match.homeTeam.isOurTeam || match.awayTeam.isOurTeam;
   const title = matchTitle(match);
   return (
-    <li className={cn("rounded-lg bg-surface p-3 shadow-soft sm:p-4", ours && "ring-1 ring-inset ring-brand-200")}>
+    <li className="px-4 py-3 sm:px-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
         <div className="min-w-0 flex-1">
           <p className="mb-2 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
@@ -64,35 +65,33 @@ function MatchRow({ match, canWrite, onResult, onEdit, onDelete }: MatchRowProps
             <span>{match.playedAt ? formatMatchDate(match.playedAt) : "Data da definire"}</span>
           </p>
           <p className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 text-sm text-fg">
-            <span className={cn("truncate text-right", match.homeTeam.isOurTeam ? "font-extrabold" : "font-semibold")}>
+            <span className={cn("break-words text-right", match.homeTeam.isOurTeam ? "font-semibold" : "font-medium")}>
               {match.homeTeam.name}
             </span>
-            <span className="min-w-12 rounded-sm bg-ink-100 px-2 py-1 text-center text-base font-extrabold tabular-nums">
+            <span className="min-w-12 rounded-sm bg-ink-100 px-2 py-1 text-center text-base font-semibold tabular-nums">
               {score ?? "-"}
               <span className="sr-only">{score ? "" : "ancora da giocare"}</span>
             </span>
-            <span className={cn("truncate", match.awayTeam.isOurTeam ? "font-extrabold" : "font-semibold")}>
+            <span className={cn("break-words", match.awayTeam.isOurTeam ? "font-semibold" : "font-medium")}>
               {match.awayTeam.name}
             </span>
           </p>
         </div>
         {canWrite ? (
-          <div className="flex flex-wrap items-center gap-1">
+          <div className="flex items-center justify-between gap-2">
             {match.status !== "CANCELLED" ? (
-              <Button size="sm" variant="soft" onClick={() => onResult(match)}>
+              <Button size="sm" variant="secondary" onClick={() => onResult(match)}>
                 {match.status === "PLAYED" ? "Correggi risultato" : "Inserisci risultato"}
               </Button>
             ) : null}
-            <IconButton
-              aria-label={`Modifica la partita ${title}`}
-              icon={<Pencil />}
-              onClick={() => onEdit(match)}
-            />
-            <IconButton
-              aria-label={`Elimina la partita ${title}`}
-              icon={<Trash2 />}
-              onClick={() => onDelete(match)}
-            />
+            <RowMenu name={title}>
+              <DropdownMenuItem icon={<Pencil />} aria-label={`Modifica la partita ${title}`} onSelect={() => onEdit(match)}>
+                Modifica
+              </DropdownMenuItem>
+              <DropdownMenuItem icon={<Trash2 />} tone="danger" aria-label={`Elimina la partita ${title}`} onSelect={() => onDelete(match)}>
+                Elimina
+              </DropdownMenuItem>
+            </RowMenu>
           </div>
         ) : null}
       </div>
@@ -141,7 +140,7 @@ export function MatchesView({ competitionId, groupId, canWrite }: MatchesViewPro
   return (
     <section aria-labelledby="matches-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="matches-title" className="text-lg font-bold tracking-title text-fg">
+        <h2 id="matches-title" className="text-lg font-semibold tracking-title text-fg">
           Giornate e partite
         </h2>
         {query.data && query.data.length > 0 ? addButton : null}
@@ -178,8 +177,8 @@ export function MatchesView({ competitionId, groupId, canWrite }: MatchesViewPro
         ) : null}
         {visible.map((item) => (
           <div key={String(item.round)} className="flex flex-col gap-2">
-            <h3 className="text-sm font-bold uppercase tracking-label text-fg-muted">{roundTitle(item.round)}</h3>
-            <ul aria-label={roundTitle(item.round)} className="flex flex-col gap-2">
+            <h3 className="text-sm font-semibold text-fg-muted">{roundTitle(item.round)}</h3>
+            <ul aria-label={roundTitle(item.round)} className="divide-y divide-line overflow-hidden rounded-lg bg-surface shadow-soft">
               {item.matches.map((match) => (
                 <MatchRow
                   key={match.id}

@@ -108,7 +108,7 @@ function AssignmentForm({ referees, onDone }: AssignmentFormProps) {
           {...register("refereeId")}
         />
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 text-sm font-bold text-fg">Partita da arbitrare</legend>
+          <legend className="mb-1 text-sm font-semibold text-fg">Partita da arbitrare</legend>
           <ScopePicker scope={scopeThatResets} />
           <Select
             label="Partita"

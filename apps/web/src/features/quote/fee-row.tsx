@@ -45,7 +45,7 @@ export interface FeeRowProps {
 function ClaimLine({ note, viewer }: { note: string; viewer: FeeRowProps["viewer"] }) {
   const Icon = viewer === "secretariat" ? BellRing : Hourglass;
   return (
-    <span className="mt-1 flex items-start gap-1.5 text-xs font-semibold text-primary-fg">
+    <span className="mt-1 flex items-start gap-1.5 text-sm font-medium text-fg-muted">
       <Icon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
       {note}
     </span>
@@ -53,7 +53,8 @@ function ClaimLine({ note, viewer }: { note: string; viewer: FeeRowProps["viewer
 }
 
 /**
- * Row of the fees list: the whole text area opens the fee card, the quick actions (report a payment, register it,
+ * Row of the fees list, like a line of a bank statement: what it is on the left, how much on the right. The text opens
+ * the fee card, the quick actions (report a payment, register it,
  * look at the receipt) sit under it as separate buttons.
  */
 export function FeeRow({ fee, onOpen, viewer, nameMember = false, onClaim, onPay }: FeeRowProps) {
@@ -69,25 +70,34 @@ export function FeeRow({ fee, onOpen, viewer, nameMember = false, onClaim, onPay
       <button
         type="button"
         onClick={() => onOpen(fee)}
-        className="grid min-h-14 w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 rounded-lg px-3 py-3 text-left transition-colors duration-150 ease-soft hover:bg-ink-50 active:bg-ink-100 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:px-4"
+        className="flex min-h-14 w-full items-start gap-3 px-4 py-4 text-left transition-colors duration-150 ease-soft hover:bg-surface-muted/60 focus-visible:-outline-offset-2"
       >
-        <Avatar name={fee.memberName} decorative />
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-sm font-bold text-fg">{fee.memberName}</span>
-          <span className="text-sm text-fg">
-            {fee.description} · {formatEuro(fee.amountCents)}
-          </span>
-          <span className="text-xs text-fg-muted">{teams ? `${teams} · ${feeTimeline(fee)}` : feeTimeline(fee)}</span>
+        {viewer === "secretariat" ? <Avatar name={fee.memberName} decorative /> : null}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          {viewer === "secretariat" ? (
+            <>
+              <span className="break-words text-base font-semibold text-fg">{fee.memberName}</span>{" "}
+              <span className="break-words text-sm text-fg">{fee.description}</span>{" "}
+            </>
+          ) : (
+            <>
+              <span className="break-words text-base font-semibold text-fg">{fee.description}</span>{" "}
+              {nameMember ? <span className="break-words text-sm text-fg">{fee.memberName}</span> : null}{" "}
+            </>
+          )}
+          <span className="text-sm text-fg-muted">{teams && viewer === "secretariat" ? `${teams} · ${feeTimeline(fee)}` : feeTimeline(fee)}</span>
           {note ? <ClaimLine note={note} viewer={viewer} /> : null}
-        </span>
-        <span className="col-start-2 justify-self-start sm:col-start-3 sm:row-start-1">
+        </span>{" "}
+        <span className="flex shrink-0 flex-col items-end gap-1">
+          <span className="text-base font-semibold tabular-nums text-fg">{formatEuro(fee.amountCents)}</span>{" "}
           <FeeStatusChip fee={fee} />
         </span>
       </button>
       {hasActions ? (
-        <div className="flex flex-wrap items-center gap-2 px-3 pb-3 sm:px-4">
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-4">
           {showClaim ? (
             <Button
+              variant="secondary"
               leftIcon={<Banknote />}
               aria-label={`Ho pagato: ${fee.description}${nameMember ? `, ${fee.memberName}` : ""}`}
               onClick={() => onClaim(fee)}

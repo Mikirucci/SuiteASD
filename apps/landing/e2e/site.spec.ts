@@ -92,6 +92,13 @@ test.describe("home", () => {
     await expect(page.getByRole("heading", { name: "Le domande che ti fai ogni settimana" })).toBeInViewport();
   });
 
+  test("resta chiaro anche se il telefono usa il tema scuro", async ({ page }) => {
+    await page.goto("/");
+    const light = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(page.locator("body")).toHaveCSS("background-color", light);
+  });
+
   test("la home non nomina altre società", async ({ page }) => {
     await page.goto("/");
     const text = await page.locator("body").innerText();

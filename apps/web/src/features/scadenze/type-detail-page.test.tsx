@@ -63,14 +63,42 @@ function peopleRoute(request: MockRequest): { body: TypePeople } {
       (!teamId || candidate.teams.some((team) => team.id === teamId)) &&
       (!status || candidate.status === status),
   );
-  return { body: { stats: STATS, people } };
+  return { body: { stats: STATS, people, pagination: { page: 1, pageSize: 20, total: people.length, totalPages: people.length === 0 ? 0 : 1 } } };
 }
+
+/** The API cuts the filtered, ordered list in pages of `pageSize` and counts what matches. */
+function pagedRoute(everyone: TypePerson[]) {
+  return (request: MockRequest): { body: TypePeople } => {
+    const pageNumber = Number(request.query.get("page") ?? 1);
+    const pageSize = Number(request.query.get("pageSize") ?? 20);
+    const status = request.query.get("status");
+    const matching = everyone.filter((candidate) => !status || candidate.status === status);
+    const start = (pageNumber - 1) * pageSize;
+    return {
+      body: {
+        stats: STATS,
+        people: matching.slice(start, start + pageSize),
+        pagination: { page: pageNumber, pageSize, total: matching.length, totalPages: Math.ceil(matching.length / pageSize) },
+      },
+    };
+  };
+}
+
+const lastPeopleCall = (calls: { path: string; query: URLSearchParams }[]) => calls.filter((call) => call.path.endsWith("/people")).at(-1);
+
+const MANY: TypePerson[] = Array.from({ length: 45 }, (_, index) =>
+  person({
+    memberId: `m-${index + 1}`,
+    memberName: `Atleta ${String(index + 1).padStart(2, "0")}`,
+    status: index % 3 === 0 ? "EXPIRED" : "OK",
+  }),
+);
 
 function api(extra: Parameters<typeof mockApi>[0] = {}) {
   return mockApi({
     "GET /document-types": () => page([CERTIFICATE_TYPE, FORM_TYPE]),
     "GET /document-types/type-MEDICAL_CERTIFICATE/people": peopleRoute,
-    "GET /document-types/type-MEMBERSHIP_FORM/people": () => ({ body: { stats: { ...STATS, expiringPeople: 0, expiredPeople: 0 }, people: [PEOPLE[4]!] } }),
+    "GET /document-types/type-MEMBERSHIP_FORM/people": () => ({ body: { stats: { ...STATS, expiringPeople: 0, expiredPeople: 0 }, people: [PEOPLE[4]!], pagination: { page: 1, pageSize: 20, total: 1, totalPages: 1 } } }),
     "GET /teams": () => page(TEAMS),
     ...extra,
   });
@@ -85,6 +113,20 @@ afterEach(() => {
 });
 
 describe("TypeDetailPage", () => {
+  it("lets who manages documents stop keeping a copy of the file", async () => {
+    const { calls } = api({
+      "PATCH /document-types/type-MEDICAL_CERTIFICATE": () => ({ body: { ...CERTIFICATE_TYPE, keepsFiles: false } }),
+    });
+    renderScreen(<TypeDetailPage id="type-MEDICAL_CERTIFICATE" />);
+    const toggle = await screen.findByRole("switch", { name: /Conserva una copia del file/ });
+    expect(toggle).toBeChecked();
+
+    await userEvent.click(toggle);
+
+    await waitFor(() => expect(calls.find((call) => call.method === "PATCH")?.body).toEqual({ keepsFiles: false }));
+    expect(await screen.findByText("Bastano le date")).toBeInTheDocument();
+  });
+
   it("shows the report of the document type and every person with the state of their document", async () => {
     api();
     const { container } = renderScreen(<TypeDetailPage id="type-MEDICAL_CERTIFICATE" />);
@@ -93,10 +135,10 @@ describe("TypeDetailPage", () => {
     expect(screen.getByRole("link", { name: "Tutte le scadenze" })).toHaveAttribute("href", "/scadenze");
 
     const report = screen.getByRole("region", { name: "Rendiconto del documento" });
-    expect(within(report).getByText("In regola").parentElement?.parentElement).toHaveTextContent("1 persona");
-    expect(within(report).getByText("In scadenza").parentElement?.parentElement).toHaveTextContent("1 persona");
-    expect(within(report).getByText("Scaduti").parentElement?.parentElement).toHaveTextContent("1 persona");
-    expect(within(report).getByText("Mancanti").parentElement?.parentElement).toHaveTextContent("2 persone");
+    expect(within(report).getByText("In regola").parentElement).toHaveTextContent("1 persona");
+    expect(within(report).getByText("In scadenza").parentElement).toHaveTextContent("1 persona");
+    expect(within(report).getByText("Scaduti").parentElement).toHaveTextContent("1 persona");
+    expect(within(report).getByText("Mancanti").parentElement).toHaveTextContent("2 persone");
 
     const people = within(screen.getByRole("list", { name: "Persone del documento" })).getAllByRole("listitem");
     expect(people.map((item) => within(item).getByText(/^[A-Z][a-z]+ [A-Z][a-z]+$/).textContent)).toEqual([
@@ -127,7 +169,7 @@ describe("TypeDetailPage", () => {
     await waitFor(() => expect(calls.some((call) => call.query.get("status") === "EXPIRING")).toBe(true));
     await waitFor(() => expect(screen.queryByText("Anna Ferri")).not.toBeInTheDocument());
     expect(screen.getByText("Giulia Rossi")).toBeInTheDocument();
-    expect(within(screen.getByRole("region", { name: "Rendiconto del documento" })).getByText("Mancanti").parentElement?.parentElement).toHaveTextContent("2 persone");
+    expect(within(screen.getByRole("region", { name: "Rendiconto del documento" })).getByText("Mancanti").parentElement).toHaveTextContent("2 persone");
 
     await userEvent.click(screen.getByRole("button", { name: "Tutti" }));
     await userEvent.selectOptions(screen.getByLabelText("Squadra"), "td");
@@ -139,6 +181,58 @@ describe("TypeDetailPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Azzera i filtri" }));
     expect(await screen.findByText("Anna Ferri")).toBeInTheDocument();
     expect(screen.getByText("Sara Conti")).toBeInTheDocument();
+  });
+
+  describe("pages of people", () => {
+    const manyApi = () => api({ "GET /document-types/type-MEDICAL_CERTIFICATE/people": pagedRoute(MANY) });
+    const items = () => within(screen.getByRole("list", { name: "Persone del documento" })).getAllByRole("listitem");
+
+    it("shows twenty people at a time with where the reader is, and walks through the pages", async () => {
+      const { calls } = manyApi();
+      renderScreen(<TypeDetailPage id="type-MEDICAL_CERTIFICATE" />);
+      await screen.findByText("Atleta 01");
+      expect(items()).toHaveLength(20);
+      const pages = screen.getByRole("navigation", { name: "Pagine delle persone" });
+      expect(pages).toHaveTextContent("1-20 di 45");
+      expect(pages).toHaveTextContent("Pagina 1 di 3");
+      expect(within(pages).getByRole("button", { name: "Precedente" })).toBeDisabled();
+      expect(lastPeopleCall(calls)?.query.get("pageSize")).toBe("20");
+
+      await userEvent.click(within(pages).getByRole("button", { name: "Successiva" }));
+      expect(await screen.findByText("Atleta 21")).toBeInTheDocument();
+      expect(screen.queryByText("Atleta 01")).not.toBeInTheDocument();
+      expect(pages).toHaveTextContent("21-40 di 45");
+      expect(lastPeopleCall(calls)?.query.get("page")).toBe("2");
+
+      await userEvent.click(within(pages).getByRole("button", { name: "Successiva" }));
+      expect(await screen.findByText("Atleta 45")).toBeInTheDocument();
+      expect(items()).toHaveLength(5);
+      expect(pages).toHaveTextContent("41-45 di 45");
+      expect(within(pages).getByRole("button", { name: "Successiva" })).toBeDisabled();
+
+      await userEvent.click(within(pages).getByRole("button", { name: "Precedente" }));
+      expect(await screen.findByText("Atleta 21")).toBeInTheDocument();
+    });
+
+    it("starts again from the first page when the search or a filter changes", async () => {
+      const { calls } = manyApi();
+      renderScreen(<TypeDetailPage id="type-MEDICAL_CERTIFICATE" />);
+      await screen.findByText("Atleta 01");
+      await userEvent.click(within(screen.getByRole("navigation", { name: "Pagine delle persone" })).getByRole("button", { name: "Successiva" }));
+      await screen.findByText("Atleta 21");
+
+      await userEvent.click(screen.getByRole("button", { name: "Scaduto" }));
+      await waitFor(() => expect(lastPeopleCall(calls)?.query.get("status")).toBe("EXPIRED"));
+      expect(lastPeopleCall(calls)?.query.get("page")).toBe("1");
+      expect(await screen.findByText("Atleta 01")).toBeInTheDocument();
+    });
+
+    it("has no page controls when everybody fits on one page", async () => {
+      api();
+      renderScreen(<TypeDetailPage id="type-MEDICAL_CERTIFICATE" />);
+      await screen.findByText("Anna Ferri");
+      expect(screen.queryByRole("navigation", { name: "Pagine delle persone" })).not.toBeInTheDocument();
+    });
   });
 
   it("leaves out the expiry figures and filters for a document without expiry", async () => {
@@ -157,7 +251,7 @@ describe("TypeDetailPage", () => {
   it("explains when nobody has this document yet", async () => {
     api({
       "GET /document-types/type-MEDICAL_CERTIFICATE/people": () => ({
-        body: { stats: { validPeople: 0, expiringPeople: 0, expiredPeople: 0, missingPeople: 0 }, people: [] },
+        body: { stats: { validPeople: 0, expiringPeople: 0, expiredPeople: 0, missingPeople: 0 }, people: [], pagination: { page: 1, pageSize: 20, total: 0, totalPages: 0 } },
       }),
     });
     renderScreen(<TypeDetailPage id="type-MEDICAL_CERTIFICATE" />);

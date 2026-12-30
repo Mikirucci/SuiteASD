@@ -1,13 +1,12 @@
-import { closedReason } from "@/features/calendario/format";
+import { closedReason, isOpen } from "@/features/calendario/format";
 import type { CalendarEvent, Convocation } from "@/features/calendario/types";
-import type { Fee } from "@/features/quote/types";
 import type { DocumentIndicator } from "@/features/tesserati/types";
 import { addDays, startOfDay, startOfWeek } from "@/lib/dates";
 import type { Subject } from "./subjects";
 
-/** How many appointments the table after the current week shows. */
+/** How many appointments the list after the current week shows. */
 export const AFTER_WEEK_SHOWN = 6;
-/** How far past the end of the week events are fetched, so the table after it can fill up. */
+/** How far past the end of the week events are fetched, so the list after it can fill up. */
 const LOOKAHEAD_WEEKS = 6;
 
 export interface HomeWindow {
@@ -77,6 +76,12 @@ export function buildAppointmentRows(
   });
 }
 
+/** The rows of the first event still open to an answer: one for each person it is about. */
+export function nextAppointment(rows: readonly AppointmentRow[], now: Date): AppointmentRow[] {
+  const first = rows.find((row) => isOpen(row.event, now));
+  return first ? rows.filter((row) => row.event.id === first.event.id) : [];
+}
+
 /** This week (from today to Sunday) and the first few appointments after it. */
 export function splitByWeek(rows: readonly AppointmentRow[], window: HomeWindow): { thisWeek: AppointmentRow[]; afterWeek: AppointmentRow[] } {
   const startsAt = (row: AppointmentRow) => new Date(row.event.startsAt).getTime();
@@ -120,27 +125,4 @@ export function nearestExpiry(indicators: readonly DocumentIndicator[]): DatedIn
     (indicator): indicator is DatedIndicator => indicator.status !== "MISSING" && indicator.expiresAt !== null && indicator.daysRemaining !== null,
   );
   return dated.reduce<DatedIndicator | null>((nearest, indicator) => (nearest === null || indicator.daysRemaining < nearest.daysRemaining ? indicator : nearest), null);
-}
-
-export interface FeeSummary {
-  /** Pending and overdue fees. */
-  dueCount: number;
-  dueCents: number;
-  overdueCount: number;
-  /** Due fees the payer says she paid ("Ho pagato"), waiting for the administration to register them. */
-  claimedCount: number;
-  /** The pending (not yet overdue) fee that falls due first. */
-  next: Fee | null;
-}
-
-export function feeSummary(fees: readonly Fee[]): FeeSummary {
-  const due = fees.filter((fee) => fee.status === "PENDING" || fee.status === "OVERDUE");
-  const upcoming = due.filter((fee) => fee.status === "PENDING").sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-  return {
-    dueCount: due.length,
-    dueCents: due.reduce((sum, fee) => sum + fee.amountCents, 0),
-    overdueCount: due.filter((fee) => fee.status === "OVERDUE").length,
-    claimedCount: due.filter((fee) => fee.claimedAt !== null).length,
-    next: upcoming[0] ?? null,
-  };
 }

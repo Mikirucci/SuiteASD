@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, Trophy } from "lucide-react";
+import { ArrowDown, ArrowUp, Trophy } from "lucide-react";
 import { motion } from "motion/react";
 import { useId, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
@@ -67,14 +67,14 @@ function StandingsRow({ row, delta }: { row: StandingRow; delta: number | undefi
         row.isOurTeam && "bg-primary-soft",
       )}
     >
-      <div role="cell" className="text-sm font-bold tabular-nums text-fg-muted">
+      <div role="cell" className="text-sm font-semibold tabular-nums text-fg-muted">
         {row.position}
       </div>
       <div role="cell" className="flex min-w-0 items-center gap-3">
-        <Avatar name={row.name} size="md" decorative />
+        <Avatar name={row.name} size="sm" decorative />
         <div className="min-w-0">
-          <p className={cn("flex items-center gap-2 text-sm text-fg", row.isOurTeam ? "font-extrabold" : "font-bold")}>
-            <span className="truncate">{row.name}</span>
+          <p className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg", row.isOurTeam ? "font-semibold" : "font-medium")}>
+            <span className="min-w-0 break-words">{row.name}</span>
             {row.isOurTeam ? <Badge variant="brand">Noi</Badge> : null}
             {delta ? <Movement delta={delta} /> : null}
           </p>
@@ -83,7 +83,7 @@ function StandingsRow({ row, delta }: { row: StandingRow; delta: number | undefi
           </p>
         </div>
       </div>
-      <div role="cell" className="text-right text-base font-extrabold tabular-nums text-fg">
+      <div role="cell" className="text-right text-base font-semibold tabular-nums text-fg">
         {row.points}
       </div>
       <div role="cell" className="text-right text-sm tabular-nums text-fg-muted">
@@ -107,7 +107,7 @@ function HeaderCell({ children, className, label }: { children: string; classNam
     <div
       role="columnheader"
       aria-label={label}
-      className={cn("text-xs font-bold uppercase tracking-label text-fg-muted", className)}
+      className={cn("text-xs font-semibold text-fg-muted", className)}
     >
       {children}
     </div>
@@ -125,7 +125,7 @@ function StandingsSkeleton() {
       {Array.from({ length: 5 }, (_, index) => (
         <div key={index} className="flex min-h-14 items-center gap-3 border-b border-line px-4 py-2 last:border-b-0">
           <div aria-hidden="true" className="size-6 animate-pulse-soft rounded-sm bg-ink-200" />
-          <div aria-hidden="true" className="size-10 animate-pulse-soft rounded-full bg-ink-200" />
+          <div aria-hidden="true" className="size-8 animate-pulse-soft rounded-full bg-ink-200" />
           <div aria-hidden="true" className="h-3.5 flex-1 animate-pulse-soft rounded-md bg-ink-200" />
           <div aria-hidden="true" className="h-5 w-8 animate-pulse-soft rounded-md bg-ink-200" />
         </div>
@@ -168,19 +168,17 @@ export function StandingsView({ competitionId, groupId }: StandingsViewProps) {
       {standings ? (
         <section aria-labelledby={titleId} className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id={titleId} className="text-lg font-bold tracking-title text-fg">
+            <h2 id={titleId} className="text-lg font-semibold tracking-title text-fg">
               Classifica {standings.groupName}
             </h2>
-            <Chip tone="success" icon={<Check strokeWidth={3} />}>
-              Classifica aggiornata in automatico
-            </Chip>
+            <p className="text-sm text-fg-muted">Classifica aggiornata in automatico</p>
           </div>
           <div
             role="table"
             aria-label={`Classifica ${standings.groupName}`}
             className="overflow-hidden rounded-lg bg-surface shadow-soft"
           >
-            <div role="row" className={cn(ROW_GRID, "border-b border-line bg-ink-50 px-3 py-3 sm:px-4")}>
+            <div role="row" className={cn(ROW_GRID, "border-b border-line px-3 py-3 sm:px-4")}>
               <HeaderCell label="Pos, posizione">Pos</HeaderCell>
               <HeaderCell>Squadra</HeaderCell>
               <HeaderCell className="text-right" label="PT, punti">

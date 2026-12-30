@@ -1,4 +1,4 @@
-/** Wire types of the calendar endpoints. Source of truth: apps/api/src/modules/{events,convocations,attendance}/schema.ts. */
+/** Wire types of the calendar endpoints. Source of truth: the backend OpenAPI contract (docs/api/openapi.yaml in the SuiteASD-backend repository). */
 
 export type EventType = "MATCH" | "TRAINING" | "TOURNAMENT" | "MEETING";
 export type EventStatus = "SCHEDULED" | "POSTPONED" | "CANCELLED" | "COMPLETED";
@@ -74,6 +74,19 @@ export interface MemberRef {
   fieldRole: string | null;
 }
 
+/**
+ * Why an athlete is not coming, as a choice: no free text, so nobody writes health data in it (GDPR). Who is ill picks
+ * "Altro impegno".
+ */
+export type DeclineReason = "STUDY_OR_WORK" | "FAMILY" | "TRAVEL" | "OTHER";
+
+export const DECLINE_REASON_LABELS: Record<DeclineReason, string> = {
+  STUDY_OR_WORK: "Scuola o lavoro",
+  FAMILY: "Famiglia",
+  TRAVEL: "Viaggio",
+  OTHER: "Altro impegno",
+};
+
 export interface Convocation {
   id: string;
   event: { id: string; type: EventType; title: string; startsAt: string; status: EventStatus };
@@ -81,7 +94,7 @@ export interface Convocation {
   status: ConvocationStatus;
   sentAt: string | null;
   respondedAt: string | null;
-  declineReason: string | null;
+  declineReason: DeclineReason | null;
   /** Set when an administrator convocated an ineligible athlete; staff only. */
   overrideReason: string | null;
   createdAt: string;
@@ -96,19 +109,17 @@ export interface EventConvocations {
 export interface SendConvocationsResult {
   eventId: string;
   sent: number;
-  notified: number;
   convocationsSentAt: string | null;
 }
 
 export interface RemindConvocationsResult {
   eventId: string;
   reminded: number;
-  notified: number;
 }
 
 export interface RespondBody {
   status: "CONFIRMED" | "DECLINED";
-  reason?: string;
+  reason?: DeclineReason;
 }
 
 export interface AttendanceEntry {
@@ -165,7 +176,7 @@ export interface VenueOption {
 
 export type CertificateState = "OK" | "EXPIRING" | "EXPIRED" | "MISSING";
 
-/** The part of a member row the convocation picker needs (apps/api members module). */
+/** The part of a member row the convocation picker needs (the backend members module). */
 export interface RosterMember extends MemberRef {
   status: "ACTIVE" | "INACTIVE";
   documents: Array<{ key: string; status: CertificateState }>;

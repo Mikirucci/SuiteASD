@@ -105,7 +105,7 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
       >
         <div className="flex flex-col gap-4 p-1">
           <div className="flex flex-col gap-2">
-            <label htmlFor="import-file" className="text-sm font-semibold text-fg">
+            <label htmlFor="import-file" className="text-sm font-medium text-fg">
               File CSV
             </label>
             <input
@@ -114,7 +114,7 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
               accept=".csv,text/csv"
               onChange={(event) => void onFileChange(event)}
               aria-describedby="import-file-hint"
-              className="w-full min-w-0 rounded-md border border-line-control bg-surface text-sm text-fg shadow-soft file:mr-4 file:h-11 file:cursor-pointer file:border-0 file:bg-primary-soft file:px-4 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
+              className="w-full min-w-0 rounded-md border border-line-control bg-surface text-sm text-fg shadow-soft file:mr-4 file:h-11 file:cursor-pointer file:border-0 file:bg-primary-soft file:px-4 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-brand-100"
             />
             <p id="import-file-hint" className="text-xs text-fg-muted">
               La prima riga contiene i nomi delle colonne: nome e cognome sono obbligatori. Colonne utili: dataNascita,
@@ -133,13 +133,13 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
             <div className="flex flex-col gap-4">
               <ul aria-label="Esito del controllo" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
                 <li className="text-fg-muted">{preview.totalRows} righe lette</li>
-                <li className="flex items-center gap-1.5 font-semibold text-success">
+                <li className="flex items-center gap-1.5 font-medium text-success">
                   <CircleCheck aria-hidden="true" className="size-4" />
                   {preview.validRows} valide
                 </li>
                 <li
                   className={
-                    preview.invalidRows > 0 ? "flex items-center gap-1.5 font-semibold text-danger" : "text-fg-muted"
+                    preview.invalidRows > 0 ? "flex items-center gap-1.5 font-medium text-danger" : "text-fg-muted"
                   }
                 >
                   {preview.invalidRows > 0 ? <CircleAlert aria-hidden="true" className="size-4" /> : null}

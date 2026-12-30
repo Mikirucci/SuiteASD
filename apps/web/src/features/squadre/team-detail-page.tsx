@@ -1,10 +1,9 @@
 "use client";
 
-import { ArrowLeft, Pencil, SearchX, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { Pencil, SearchX, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, DataBoundary, EmptyState, SectionHeading, Skeleton } from "@/components/ui";
+import { BackLink, Button, DataBoundary, EmptyState, SectionHeading, Skeleton } from "@/components/ui";
 import { usePermission } from "@/hooks/use-permission";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -16,18 +15,6 @@ import { TeamAppointments, TeamFees } from "./team-side-panels";
 import { TeamFormDialog } from "./team-form-dialog";
 import { genderLabelOf } from "./team-format";
 import type { Team } from "@/features/tesserati/types";
-
-function BackLink() {
-  return (
-    <Link
-      href="/squadre"
-      className="touch-target -ml-2 inline-flex w-fit items-center gap-2 rounded-md px-2 text-sm font-semibold text-fg-muted transition-colors hover:text-fg"
-    >
-      <ArrowLeft aria-hidden="true" className="size-4" />
-      Tutte le squadre
-    </Link>
-  );
-}
 
 function DetailSkeleton() {
   return (
@@ -75,7 +62,7 @@ export function TeamDetailPage({ id }: { id: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <BackLink />
+      <BackLink href="/squadre">Tutte le squadre</BackLink>
 
       <DataBoundary
         isLoading={query.isPending}
@@ -96,7 +83,7 @@ export function TeamDetailPage({ id }: { id: string }) {
           <>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex min-w-0 flex-col gap-3">
-                <SectionHeading as="h1" label="Squadra" title={team.name} description={team.description ?? undefined} />
+                <SectionHeading as="h1" title={team.name} description={team.description ?? undefined} />
                 <Facts team={team} />
               </div>
               {canWrite ? (

@@ -3,31 +3,16 @@
 import { ResourceView } from "./crud/resource-view";
 import { KitsOverview } from "./kits/kits-overview";
 import { PageShell } from "./page-shell";
-import { sponsorsConfig } from "./resources/sponsors";
+import { RelatedLink } from "./related-link";
 import { staffConfig } from "./resources/staff";
 import { tripsConfig } from "./resources/trips";
-import { venuesConfig } from "./resources/venues";
-
-export function VenuesPage() {
-  return (
-    <PageShell
-      label="Palestre"
-      title="Dove ci alleniamo e giochiamo."
-      highlight="giochiamo."
-      description="Indirizzi, capienza e orari di disponibilità degli impianti."
-    >
-      <ResourceView config={venuesConfig} />
-    </PageShell>
-  );
-}
 
 export function TripsPage() {
   return (
     <PageShell
-      label="Trasferte"
-      title="Chi parte, con cosa e quanto costa."
-      highlight="quanto costa."
-      description="Destinazione, orari, mezzo, posti e costo di ogni trasferta."
+      title="Trasferte"
+      description="Orari, mezzo e costo di ogni trasferta."
+      actions={<RelatedLink href="/altro/uscite/Trasferte" label="Vedi i costi delle trasferte" />}
     >
       <ResourceView config={tripsConfig} />
     </PageShell>
@@ -37,25 +22,11 @@ export function TripsPage() {
 export function KitsPage() {
   return (
     <PageShell
-      label="Divise"
-      title="Ogni maglia al suo posto."
-      highlight="al suo posto."
-      description="Un capo per volta: apri una card per vedere taglie, numeri e a chi è assegnato."
+      title="Divise"
+      description="Ogni capo con taglie, numeri e a chi è assegnato."
+      actions={<RelatedLink href="/altro/uscite/Divise" label="Vedi i costi delle divise" />}
     >
       <KitsOverview />
-    </PageShell>
-  );
-}
-
-export function SponsorsPage() {
-  return (
-    <PageShell
-      label="Sponsor"
-      title="Contratti e scadenze sotto controllo."
-      highlight="sotto controllo."
-      description="Importi, scadenze e referenti di chi sostiene la società."
-    >
-      <ResourceView config={sponsorsConfig} />
     </PageShell>
   );
 }
@@ -63,12 +34,10 @@ export function SponsorsPage() {
 export function StaffPage() {
   return (
     <PageShell
-      label="Staff"
-      title="Chi guida le squadre."
-      highlight="guida le squadre."
-      description="Allenatori, dirigenti e qualifiche, con i contatti a portata di mano."
+      title="Staff"
+      description="Allenatori e dirigenti, con le squadre che seguono."
     >
-      <ResourceView config={staffConfig} layout="grid" columns={2} />
+      <ResourceView config={staffConfig} />
     </PageShell>
   );
 }

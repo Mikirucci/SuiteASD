@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { cn } from "@/lib/cn";
 
 export interface AppIconProps {
@@ -7,11 +6,12 @@ export interface AppIconProps {
   className?: string;
   /** Hide from assistive tech when the wordmark is next to it. */
   decorative?: boolean;
+  /** Inverted colours, for the solid blue panels. */
+  onColor?: boolean;
 }
 
 /** Volleyball in white on a rounded blue square: the SuiteASD app icon. */
-export function AppIcon({ size = 40, className, decorative }: AppIconProps) {
-  const gradientId = useId();
+export function AppIcon({ size = 40, className, decorative, onColor = false }: AppIconProps) {
   return (
     <svg
       viewBox="0 0 64 64"
@@ -22,15 +22,9 @@ export function AppIcon({ size = 40, className, decorative }: AppIconProps) {
       aria-hidden={decorative || undefined}
       className={cn("shrink-0", className)}
     >
-      <defs>
-        <linearGradient id={gradientId} x1="12" y1="2" x2="52" y2="62" gradientUnits="userSpaceOnUse">
-          <stop offset="0" style={{ stopColor: "var(--color-brand-500)" }} />
-          <stop offset="1" style={{ stopColor: "var(--color-brand-700)" }} />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="15" fill={`url(#${gradientId})`} />
+      <rect width="64" height="64" rx="16" className={onColor ? "fill-white" : "fill-brand-500"} />
       {/* Ball geometry derived from the Lucide "volleyball" glyph (ISC), the same one used in the promo video */}
-      <g transform="translate(12.8 12.8) scale(1.6)" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <g transform="translate(12.8 12.8) scale(1.6)" fill="none" className={onColor ? "stroke-court" : "stroke-white"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="10" />
         <path d="M11 7a16 16 20 0 1 10.98 4.362" />
         <path d="M12 12a13 13 0 0 1-8.66 5" />
@@ -46,17 +40,17 @@ export interface LogoProps {
   /** `mark` shows only the icon. */
   variant?: "full" | "mark";
   size?: number;
+  /** White wordmark and white icon tile, for the solid blue panels. */
+  onColor?: boolean;
   className?: string;
 }
 
-export function Logo({ variant = "full", size = 36, className }: LogoProps) {
+export function Logo({ variant = "full", size = 36, onColor = false, className }: LogoProps) {
   if (variant === "mark") return <AppIcon size={size} className={className} />;
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <AppIcon size={size} decorative />
-      <span className="text-lg font-extrabold tracking-title text-fg">
-        Suite<span className="text-primary-fg">ASD</span>
-      </span>
+      <AppIcon size={size} decorative onColor={onColor} />
+      <span className={cn("text-lg font-semibold tracking-title", onColor ? "text-white" : "text-fg")}>SuiteASD</span>
     </span>
   );
 }

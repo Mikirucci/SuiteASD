@@ -137,7 +137,7 @@ export function makeConvocation(
 export const MATCH_CONVOCATIONS: Convocation[] = [
   makeConvocation(ANNA, "PENDING"),
   makeConvocation(BEATRICE, "CONFIRMED"),
-  makeConvocation(CHIARA, "DECLINED", { declineReason: "Esame all'università" }),
+  makeConvocation(CHIARA, "DECLINED", { declineReason: "STUDY_OR_WORK" }),
   makeConvocation(ELENA, "CONFIRMED"),
   makeConvocation(GIULIA, "CONFIRMED"),
   makeConvocation(ILARIA, "CONFIRMED"),

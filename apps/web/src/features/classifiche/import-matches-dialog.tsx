@@ -151,7 +151,7 @@ export function ImportMatchesDialog({ open, onOpenChange, competitionId, groupId
       >
         <div className="flex flex-col gap-4 p-1">
           <div className="flex flex-col gap-2">
-            <label htmlFor="import-matches-file" className="text-sm font-semibold text-fg">
+            <label htmlFor="import-matches-file" className="text-sm font-medium text-fg">
               File CSV
             </label>
             <input
@@ -160,7 +160,7 @@ export function ImportMatchesDialog({ open, onOpenChange, competitionId, groupId
               accept=".csv,text/csv"
               onChange={(event) => void onFileChange(event)}
               aria-describedby="import-matches-hint"
-              className="w-full min-w-0 rounded-md border border-line-control bg-surface text-sm text-fg shadow-soft file:mr-4 file:h-11 file:cursor-pointer file:border-0 file:bg-primary-soft file:px-4 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
+              className="w-full min-w-0 rounded-md border border-line-control bg-surface text-sm text-fg shadow-soft file:mr-4 file:h-11 file:cursor-pointer file:border-0 file:bg-primary-soft file:px-4 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-brand-100"
             />
             <p id="import-matches-hint" className="text-xs text-fg-muted">
               Una riga per partita, con le colonne giornata, data (gg/mm/aaaa), ora, casa, ospite e, se già giocata, risultato (per esempio 3-1). Le squadre che non
@@ -180,11 +180,11 @@ export function ImportMatchesDialog({ open, onOpenChange, competitionId, groupId
             <div className="flex flex-col gap-4">
               <ul aria-label="Esito del controllo" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
                 <li className="text-fg-muted">{pluralize(preview.totalRows, "riga letta", "righe lette")}</li>
-                <li className="flex items-center gap-1.5 font-semibold text-success">
+                <li className="flex items-center gap-1.5 font-medium text-success">
                   <CircleCheck aria-hidden="true" className="size-4" />
                   {preview.validRows} valide
                 </li>
-                <li className={preview.invalidRows > 0 ? "flex items-center gap-1.5 font-semibold text-danger" : "text-fg-muted"}>
+                <li className={preview.invalidRows > 0 ? "flex items-center gap-1.5 font-medium text-danger" : "text-fg-muted"}>
                   {preview.invalidRows > 0 ? <CircleAlert aria-hidden="true" className="size-4" /> : null}
                   {preview.invalidRows} con errori
                 </li>

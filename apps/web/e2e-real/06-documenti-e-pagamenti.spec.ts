@@ -41,13 +41,19 @@ function dayAhead(days: number): string {
 test.describe("società nuova: documento, pagamento segnalato, ricevuta", () => {
   test("Gianni registra la società, crea la squadra, il piano quota e il link di iscrizione", async ({ page }) => {
     await page.goto("/registrazione");
-    await page.getByLabel("Nome della società").fill(SOCIETY);
-    await page.getByRole("button", { name: "Continua" }).click();
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
     await page.getByRole("textbox", { name: "Nome", exact: true }).fill(gianni.firstName);
     await page.getByRole("textbox", { name: "Cognome", exact: true }).fill(gianni.lastName);
-    await page.getByLabel("Email").fill(gianni.email);
+    await page.getByRole("textbox", { name: "Email" }).fill(gianni.email);
     await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
     await page.getByLabel("Ripeti la password").fill(DEMO_PASSWORD);
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+    await page.getByLabel("Nome della società").fill(SOCIETY);
+    await page.getByLabel("Sport").selectOption("VOLLEY");
+    await page.getByLabel("Tipo di società").selectOption("ASD");
+    await page.getByLabel("Quanti atleti").selectOption("UP_TO_50");
+    await page.getByRole("checkbox", { name: /Dichiaro di avere i poteri/ }).check();
+    await page.getByRole("checkbox", { name: /clausole indicate al punto 13/ }).check();
     await page.getByRole("button", { name: "Crea la società" }).click();
     await expect(page.getByRole("heading", { level: 1, name: /Ciao Gianni/ })).toBeVisible();
 
@@ -62,7 +68,8 @@ test.describe("società nuova: documento, pagamento segnalato, ricevuta", () => 
     await page.getByRole("button", { name: "Nuovo piano" }).first().click();
     const plan = page.getByRole("dialog", { name: "Nuovo piano quota" });
     await plan.getByLabel(/Nome del piano/).fill(PLAN);
-    await plan.getByLabel(/Importo in euro/).fill("60");
+    await plan.getByLabel(/Importo di ogni pagamento/).fill("60");
+    await plan.getByLabel(/Data di scadenza/).fill(dayAhead(5));
     await plan.getByRole("button", { name: "Crea il piano" }).click();
     await expect(page.getByText("Piano creato")).toBeVisible();
 
@@ -91,14 +98,18 @@ test.describe("società nuova: documento, pagamento segnalato, ricevuta", () => 
     await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
     await page.getByRole("button", { name: "Continua" }).click();
     await page.getByLabel("Data di nascita").fill("1998-04-12");
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Completa l'iscrizione" }).click();
     await expect(page).toHaveURL(/\/area-personale$/);
 
-    // The two squares of the home: what to hand in and what to pay
+    // The home: what to hand in, what to pay, and the appointments (or that there are none yet)
     await expect(page.getByRole("region", { name: "Documenti" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Pagamenti" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Questa settimana", exact: true })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Dopo questa settimana" })).toBeVisible();
+    await expect(
+      page
+        .getByRole("link", { name: "Vedi tutto il calendario" })
+        .or(page.getByRole("heading", { name: "Nessun appuntamento in programma" })),
+    ).toBeVisible();
   });
 
   test("Marco carica il certificato: una riga sola, senza il pulsante generale, con il file apribile", async ({ page }) => {
@@ -121,14 +132,14 @@ test.describe("società nuova: documento, pagamento segnalato, ricevuta", () => 
     await page.keyboard.press("Escape");
   });
 
-  test("Gianni genera la quota, vede il certificato di Marco senza il pulsante Aggiungi documento", async ({ page }) => {
+  test("Gianni trova la quota di Marco, arrivato dopo il piano, e vede il certificato senza il pulsante Aggiungi documento", async ({ page }) => {
     await signIn(page, gianni, "/quote");
+
+    // The plan existed before Marco enrolled: he owes it without anybody generating anything
     await page.getByRole("link", { name: PLAN }).click();
-    await page.getByRole("button", { name: "Genera quote" }).first().click();
-    const generate = page.getByRole("dialog", { name: "Genera le quote" });
-    await generate.getByLabel("Scadenza delle quote").fill(dayAhead(5));
-    await generate.getByRole("button", { name: "Genera le quote" }).click();
-    await expect(page.getByRole("dialog", { name: "Genera le quote" })).toHaveCount(0);
+    await expect(page.getByRole("list", { name: "Persone del piano" }).getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByRole("list", { name: "Persone del piano" })).toContainText(MARCO_NAME);
+    await expect(page.getByRole("button", { name: /Genera/ })).toHaveCount(0);
 
     await page.goto("/tesserati");
     await page.getByRole("list", { name: "Tesserati" }).getByRole("link", { name: new RegExp(MARCO_NAME) }).click();

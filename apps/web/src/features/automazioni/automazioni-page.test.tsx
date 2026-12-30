@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "@/test/a11y";
 import { installFakeApi, pageOf, problem } from "@/test/fake-api";
 import { renderWithQuery } from "@/test/render-with-query";
+import { menuOfRow, pickFromRow } from "@/test/row-menu";
 import { AutomazioniPage } from "./automazioni-page";
 import {
   ALL_AUTOMATIONS,
@@ -49,7 +50,7 @@ describe("AutomazioniPage", () => {
   it("shows the share of active automations and the checklist with state and automatic tag", async () => {
     installFakeApi(ROUTES);
     const { container } = renderWithQuery(<AutomazioniPage />);
-    expect(screen.getByRole("heading", { level: 1, name: "Tu pensi alla squadra. Al resto, l'app." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Automazioni" })).toBeInTheDocument();
     expect(screen.getByRole("status", { name: "Caricamento delle attività" })).toBeInTheDocument();
 
     expect(await screen.findByText("9 su 10 attive · 90%")).toBeInTheDocument();
@@ -135,7 +136,7 @@ describe("AutomazioniPage", () => {
     await screen.findByRole("list", { name: "Checklist delle attività" });
     expect(within(row("Aggiornare le classifiche")).getByText("Sempre attiva")).toBeInTheDocument();
     expect(within(row("Aggiornare le classifiche")).queryByRole("switch")).not.toBeInTheDocument();
-    expect(within(row("Aggiornare le classifiche")).queryByRole("button", { name: /Esegui ora|Impostazioni/ })).not.toBeInTheDocument();
+    expect(await menuOfRow(row("Aggiornare le classifiche"))).toEqual(["Registro"]);
   });
 
   it("runs an automation now and reports its counters", async () => {
@@ -145,8 +146,8 @@ describe("AutomazioniPage", () => {
     });
     renderWithQuery(<AutomazioniPage />);
     await screen.findByRole("list", { name: "Checklist delle attività" });
-    expect(within(row("Inviare le convocazioni")).queryByRole("button", { name: /Esegui ora/ })).not.toBeInTheDocument();
-    await userEvent.click(within(row("Ricordare le quote")).getByRole("button", { name: /Esegui ora/ }));
+    expect(await menuOfRow(row("Inviare le convocazioni"))).toEqual(["Impostazioni", "Registro"]);
+    await pickFromRow(row("Ricordare le quote"), "Esegui ora");
 
     expect(await screen.findByText("Esecuzione completata")).toBeInTheDocument();
     expect(screen.getByText("Quote controllate: 12 · Promemoria inviati: 3")).toBeInTheDocument();
@@ -162,11 +163,11 @@ describe("AutomazioniPage", () => {
     renderWithQuery(<AutomazioniPage />);
     await screen.findByRole("list", { name: "Checklist delle attività" });
 
-    await userEvent.click(within(row("Ricordare le quote")).getByRole("button", { name: /Esegui ora/ }));
+    await pickFromRow(row("Ricordare le quote"), "Esegui ora");
     expect(await screen.findByText("Esecuzione non riuscita")).toBeInTheDocument();
     expect(screen.getByText("Controlla il registro per i dettagli.")).toBeInTheDocument();
 
-    await userEvent.click(within(row("Controllare i certificati")).getByRole("button", { name: /Esegui ora/ }));
+    await pickFromRow(row("Controllare i certificati"), "Esegui ora");
     expect(await screen.findByText("L'attività è appena partita. Riprova tra un momento.")).toBeInTheDocument();
   });
 
@@ -177,7 +178,7 @@ describe("AutomazioniPage", () => {
     });
     renderWithQuery(<AutomazioniPage />);
     await screen.findByRole("list", { name: "Checklist delle attività" });
-    await userEvent.click(within(row("Ricordare le quote")).getByRole("button", { name: /Impostazioni/ }));
+    await pickFromRow(row("Ricordare le quote"), "Impostazioni");
 
     const dialog = await screen.findByRole("dialog", { name: "Impostazioni: Ricordare le quote" });
     const before = within(dialog).getByLabelText("Promemoria prima della scadenza");
@@ -208,7 +209,7 @@ describe("AutomazioniPage", () => {
     });
     renderWithQuery(<AutomazioniPage />);
     await screen.findByRole("list", { name: "Checklist delle attività" });
-    await userEvent.click(within(row("Inviare le convocazioni")).getByRole("button", { name: /Impostazioni/ }));
+    await pickFromRow(row("Inviare le convocazioni"), "Impostazioni");
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(within(dialog).getByRole("switch", { name: "Ricorda a chi non ha risposto" }));
     await userEvent.clear(within(dialog).getByLabelText(/Invio delle convocazioni/));
@@ -222,7 +223,8 @@ describe("AutomazioniPage", () => {
   it("changes when an automation runs and where it notifies", async () => {
     const api = installFakeApi({ ...ROUTES, "PATCH /automations/fee-reminders": { body: FEE_REMINDERS } });
     renderWithQuery(<AutomazioniPage />);
-    await userEvent.click(within(await screen.findByRole("list", { name: "Checklist delle attività" })).getAllByRole("button", { name: /Impostazioni/ })[0] as HTMLElement);
+    await screen.findByRole("list", { name: "Checklist delle attività" });
+    await pickFromRow(row("Ricordare le quote"), "Impostazioni");
     const dialog = await screen.findByRole("dialog", { name: "Impostazioni: Ricordare le quote" });
 
     const hour = within(dialog).getByLabelText("A che ora parte");
@@ -239,7 +241,8 @@ describe("AutomazioniPage", () => {
   it("does not save when every channel is switched off", async () => {
     const api = installFakeApi({ ...ROUTES, "PATCH /automations/fee-reminders": { body: FEE_REMINDERS } });
     renderWithQuery(<AutomazioniPage />);
-    await userEvent.click(within(await screen.findByRole("list", { name: "Checklist delle attività" })).getAllByRole("button", { name: /Impostazioni/ })[0] as HTMLElement);
+    await screen.findByRole("list", { name: "Checklist delle attività" });
+    await pickFromRow(row("Ricordare le quote"), "Impostazioni");
     const dialog = await screen.findByRole("dialog", { name: "Impostazioni: Ricordare le quote" });
     await userEvent.click(within(dialog).getByRole("switch", { name: "Nell'app" }));
     await userEvent.click(within(dialog).getByRole("switch", { name: "Email" }));
@@ -255,7 +258,7 @@ describe("AutomazioniPage", () => {
     });
     renderWithQuery(<AutomazioniPage />);
     await screen.findByRole("list", { name: "Checklist delle attività" });
-    await userEvent.click(within(row("Ricordare le quote")).getByRole("button", { name: /Impostazioni/ }));
+    await pickFromRow(row("Ricordare le quote"), "Impostazioni");
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(within(dialog).getByRole("button", { name: "Salva le impostazioni" }));
     expect(await within(dialog).findByText("Le impostazioni non sono valide. Controlla i campi evidenziati.")).toBeInTheDocument();
@@ -269,7 +272,7 @@ describe("AutomazioniPage", () => {
     });
     const { baseElement } = renderWithQuery(<AutomazioniPage />);
     await screen.findByRole("list", { name: "Checklist delle attività" });
-    await userEvent.click(within(row("Ricordare le quote")).getByRole("button", { name: /Registro/ }));
+    await pickFromRow(row("Ricordare le quote"), "Registro");
 
     const drawer = await screen.findByRole("dialog", { name: "Registro delle esecuzioni" });
     expect(drawer).toHaveAccessibleDescription("Ricordare le quote");
@@ -283,7 +286,7 @@ describe("AutomazioniPage", () => {
     await expectNoA11yViolations(baseElement);
 
     await userEvent.keyboard("{Escape}");
-    await userEvent.click(within(row("Controllare i certificati")).getByRole("button", { name: /Registro/ }));
+    await pickFromRow(row("Controllare i certificati"), "Registro");
     const failed = await screen.findByRole("list", { name: "Esecuzioni di Controllare i certificati" });
     expect(failed).toHaveTextContent("Non riuscita");
     expect(failed).toHaveTextContent("Dettaglio tecnico: SMTP connection refused");
@@ -301,11 +304,11 @@ describe("AutomazioniPage", () => {
     renderWithQuery(<AutomazioniPage />);
     await screen.findByRole("list", { name: "Checklist delle attività" });
 
-    await userEvent.click(within(row("Emettere le ricevute")).getByRole("button", { name: /Registro/ }));
+    await pickFromRow(row("Emettere le ricevute"), "Registro");
     expect(await screen.findByRole("heading", { name: "Nessuna esecuzione registrata" })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
 
-    await userEvent.click(within(row("Ricordare le quote")).getByRole("button", { name: /Registro/ }));
+    await pickFromRow(row("Ricordare le quote"), "Registro");
     const runs = await screen.findByRole("list", { name: "Esecuzioni di Ricordare le quote" });
     expect(runs.children).toHaveLength(1);
     await userEvent.click(screen.getByRole("button", { name: "Mostra esecuzioni precedenti" }));
@@ -321,7 +324,7 @@ describe("AutomazioniPage", () => {
     });
     renderWithQuery(<AutomazioniPage />);
     await screen.findByRole("list", { name: "Checklist delle attività" });
-    await userEvent.click(within(row("Ricordare le quote")).getByRole("button", { name: /Registro/ }));
+    await pickFromRow(row("Ricordare le quote"), "Registro");
     const drawer = await screen.findByRole("dialog", { name: "Registro delle esecuzioni" });
     expect(await within(drawer).findByText("Il servizio non è disponibile al momento. Riprova tra poco.")).toBeInTheDocument();
     failing = false;
@@ -335,8 +338,9 @@ describe("AutomazioniPage", () => {
     renderWithQuery(<AutomazioniPage />);
     await screen.findByRole("list", { name: "Checklist delle attività" });
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Impostazioni|Esegui ora/ })).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /Registro/ })).toHaveLength(ALL_AUTOMATIONS.length);
+    for (const item of screen.getAllByRole("heading", { level: 3 })) {
+      expect(await menuOfRow(row(item.textContent ?? ""))).toEqual(["Registro"]);
+    }
     expect(within(row("Aggiornare le classifiche")).getByText("Sempre attiva")).toBeInTheDocument();
     expect(within(row("Ricordare le quote")).getByText("Promemoria: 1 e 7 giorni prima della scadenza")).toBeInTheDocument();
   });
@@ -355,7 +359,7 @@ describe("AutomazioniPage", () => {
     });
     renderWithQuery(<AutomazioniPage />);
     expect(await screen.findByRole("switch", { name: "Attiva Ricordare le quote" })).not.toBeChecked();
-    expect(screen.queryByRole("button", { name: /Esegui ora/ })).not.toBeInTheDocument();
+    expect(await menuOfRow(row("Ricordare le quote"))).toEqual(["Impostazioni", "Registro"]);
     expect(screen.getByText("0 su 1 attive · 0%")).toBeInTheDocument();
     expect(screen.getByText("Nessuna attività è delegata: attivane una e smetti di ricordare scadenze a mano.")).toBeInTheDocument();
   });

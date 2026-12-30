@@ -81,7 +81,7 @@ export async function mockBackend(
     } else if (key === "GET /me") {
       response = {
         body: {
-          user: { id: "u1", email: "presidente@aquilevolley.it", firstName: "Michele", lastName: "Rucci", phone: null },
+          user: { id: "u1", email: "presidente@aquilevolley.it", firstName: "Michele", lastName: "Rucci", emailVerified: true, phone: null },
           society: { id: "s1", name: "Aquile Volley", slug: "aquile-volley" },
           roles: [role === "admin" ? "ADMIN" : "ATLETA"],
           permissions: PERMISSIONS[role],
@@ -142,7 +142,7 @@ export const TEAMS: Team[] = ["U14", "U16", "U18", "Serie D"].map((name, index) 
 function teamRef(name: string) {
   const team = TEAMS.find((candidate) => candidate.name === name);
   if (!team) throw new Error(`Unknown demo team ${name}`);
-  return { id: team.id, name: team.name, category: team.category, position: null, jerseyNumber: null };
+  return { id: team.id, name: team.name, category: team.category };
 }
 
 const CERTIFICATE_TYPE_ID = "type-certificate";
@@ -263,6 +263,7 @@ export const CERTIFICATE_TYPE = {
   requiresExpiry: true,
   isRequired: true,
   validityDays: 365,
+  keepsFiles: true,
   createdAt: NOW,
   updatedAt: NOW,
 };
@@ -285,6 +286,7 @@ export function certificateOf(memberId: string) {
       key: "MEDICAL_CERTIFICATE",
       name: "Certificato medico",
       requiresExpiry: true,
+      keepsFiles: true,
     },
     title: null,
     issuedAt: "2026-02-10",

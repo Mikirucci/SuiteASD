@@ -1,47 +1,71 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, CalendarCheck, FileCheck2, UserCheck, Users, Wallet, type LucideIcon } from "lucide-react";
+import { CalendarCheck, FileCheck2, UserCheck, Users, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useForm, useWatch, type Path } from "react-hook-form";
 import { z } from "zod";
-import { Alert, Button, EmptyState, ErrorState, Highlight, Input, Select, Skeleton } from "@/components/ui";
+import { Alert, Button, Checkbox, EmptyState, ErrorState, Input, Select, Skeleton } from "@/components/ui";
+import { AccountModeSwitch, type AccountMode } from "@/features/auth/account-mode";
 import { useAuth } from "@/features/auth/auth-provider";
 import { StepHeading, Stepper, useFormSteps } from "@/features/auth/form-steps";
+import { googleErrorMessage } from "@/features/auth/google-errors";
+import { discardGoogleSignUp, forgetGoogleSignUp, type GoogleSignUp } from "@/features/auth/google-sign-in";
+import { GoogleSignUpChoice } from "@/features/auth/google-sign-in-button";
 import { PasswordInput } from "@/features/auth/password-input";
+import { useGoogleSignUp } from "@/features/auth/use-google-sign-up";
+import { isOutdated, OUTDATED_MESSAGE, TEXTS_UNAVAILABLE_MESSAGE, useLegalPages, useReloadLegalPages, versionOf } from "@/features/legal/api";
+import {
+  DECLARATION_REQUIRED_MESSAGE,
+  GuardianNotice,
+  guardianDeclarationLabel,
+  PRIVACY_REQUIRED_MESSAGE,
+  PrivacyReadLabel,
+} from "@/features/legal/guardian-consent";
 import { teamLabel } from "@/features/tesserati/document-format";
 import { ApiError, describeError } from "@/lib/api";
 import { toDayKey } from "@/lib/dates";
 import { enrol, useJoinInfo, type EnrolBody, type JoinInfo } from "./api";
 import { KindChoiceGroup } from "./kind-choice";
-
-const MIN_SELF_ENROLMENT_AGE = 14;
+import { ageOn, GENDERS, GONE_MESSAGES, MIN_SELF_ENROLMENT_AGE, RELATIONS, SERVER_MESSAGES } from "./enrolment";
 
 const name = (label: string) => z.string().trim().min(1, `Inserisci ${label}`).max(80, "Massimo 80 caratteri");
 
-const enrolSchema = z
-  .object({
-    kind: z.enum(["ATLETA", "GENITORE"]),
-    firstName: name("il tuo nome"),
-    lastName: name("il tuo cognome"),
-    email: z.email("Inserisci un'email valida").max(254, "L'email è troppo lunga"),
-    phone: z.string().trim().max(30, "Massimo 30 caratteri"),
-    password: z.string().min(8, "La password deve avere almeno 8 caratteri").max(128, "Massimo 128 caratteri"),
-    relation: z.enum(["PADRE", "MADRE", "TUTORE", "ALTRO"]),
-    athleteFirstName: z.string().trim().max(80, "Massimo 80 caratteri"),
-    athleteLastName: z.string().trim().max(80, "Massimo 80 caratteri"),
-    birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Inserisci la data di nascita"),
-    gender: z.enum(["", "FEMALE", "MALE"]),
-    fieldRole: z.string().trim().max(40, "Massimo 40 caratteri"),
-  })
-  .superRefine((values, ctx) => {
-    if (values.kind === "GENITORE") {
-      if (values.athleteFirstName === "") ctx.addIssue({ code: "custom", path: ["athleteFirstName"], message: "Inserisci il nome dell'atleta" });
-      if (values.athleteLastName === "") ctx.addIssue({ code: "custom", path: ["athleteLastName"], message: "Inserisci il cognome dell'atleta" });
+const enrolFields = z.object({
+  kind: z.enum(["ATLETA", "GENITORE"]),
+  firstName: name("il tuo nome"),
+  lastName: name("il tuo cognome"),
+  email: z.email("Inserisci un'email valida").max(254, "L'email è troppo lunga"),
+  phone: z.string().trim().max(30, "Massimo 30 caratteri"),
+  password: z.string().min(8, "La password deve avere almeno 8 caratteri").max(128, "Massimo 128 caratteri"),
+  relation: z.enum(["PADRE", "MADRE", "TUTORE", "ALTRO"]),
+  athleteFirstName: z.string().trim().max(80, "Massimo 80 caratteri"),
+  athleteLastName: z.string().trim().max(80, "Massimo 80 caratteri"),
+  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Inserisci la data di nascita"),
+  gender: z.enum(["", "FEMALE", "MALE"]),
+  fieldRole: z.string().trim().max(40, "Massimo 40 caratteri"),
+  guardianDeclaration: z.boolean(),
+  privacyRead: z.boolean().refine((value) => value, PRIVACY_REQUIRED_MESSAGE),
+});
+
+const childChecks = (
+  values: { kind: "ATLETA" | "GENITORE"; athleteFirstName: string; athleteLastName: string; guardianDeclaration: boolean },
+  ctx: z.RefinementCtx,
+) => {
+  if (values.kind === "GENITORE") {
+    if (values.athleteFirstName === "") ctx.addIssue({ code: "custom", path: ["athleteFirstName"], message: "Inserisci il nome dell'atleta" });
+    if (values.athleteLastName === "") ctx.addIssue({ code: "custom", path: ["athleteLastName"], message: "Inserisci il cognome dell'atleta" });
+    if (!values.guardianDeclaration) {
+      ctx.addIssue({ code: "custom", path: ["guardianDeclaration"], message: DECLARATION_REQUIRED_MESSAGE });
     }
-  });
+  }
+};
+
+const enrolSchema = enrolFields.superRefine(childChecks);
+/** With Google no password is asked. */
+const googleEnrolSchema = enrolFields.extend({ password: z.string() }).superRefine(childChecks);
 
 type EnrolValues = z.infer<typeof enrolSchema>;
 type EnrolField = Path<EnrolValues>;
@@ -60,40 +84,8 @@ const GAINS: ReadonlyArray<{ icon: LucideIcon; title: string; text: string }> = 
   { icon: Wallet, title: "Quote", text: "vedi cosa è stato pagato e cosa resta da pagare." },
 ];
 
-const RELATIONS = [
-  { value: "MADRE", label: "Madre" },
-  { value: "PADRE", label: "Padre" },
-  { value: "TUTORE", label: "Tutore" },
-  { value: "ALTRO", label: "Altro familiare" },
-] as const;
-
-const GENDERS = [
-  { value: "FEMALE", label: "Femmina" },
-  { value: "MALE", label: "Maschio" },
-] as const;
-
-/** Whole years between a birth day ("YYYY-MM-DD") and today. */
-export function ageOn(birthDate: string, today: Date): number {
-  const [year = 0, month = 1, day = 1] = birthDate.split("-").map(Number);
-  const age = today.getFullYear() - year;
-  const birthdayPassed = today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day);
-  return birthdayPassed ? age : age - 1;
-}
-
-const GONE_MESSAGES: Record<string, string> = {
-  join_link_revoked: "Questo link non è più valido: la società lo ha disattivato.",
-  join_link_expired: "Questo link è scaduto.",
-  join_link_exhausted: "Questo link ha raggiunto il numero di iscrizioni consentite.",
-};
-
-const SERVER_MESSAGES: Record<string, string> = {
-  member_already_exists: "Sei già iscritto a questa società: accedi con la tua email.",
-  fiscal_code_taken: "Questo atleta è già registrato. Chiedi alla segreteria di mandarti un invito.",
-  guardian_required: "Sotto i 14 anni deve iscriversi un genitore: scegli «Iscrivo mio figlio o mia figlia».",
-  invalid_birth_date: "La data di nascita non può essere nel futuro.",
-};
-
 function describeEnrolError(error: unknown): string {
+  if (isOutdated(error)) return OUTDATED_MESSAGE;
   if (error instanceof ApiError) {
     if (error.code && error.code in GONE_MESSAGES) return GONE_MESSAGES[error.code] ?? describeError(error);
     if (error.code && error.code in SERVER_MESSAGES) return SERVER_MESSAGES[error.code] ?? describeError(error);
@@ -118,7 +110,7 @@ function Closed({ message }: { message: string }) {
       title="Link non utilizzabile"
       description={message}
       action={
-        <Link href="/login" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-primary-fg hover:bg-primary-soft">
+        <Link href="/login" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-primary-fg hover:bg-primary-soft">
           Vai all&apos;accesso
         </Link>
       }
@@ -133,7 +125,7 @@ function EnrolIntro({ info, compact }: { info: JoinInfo; compact: boolean }) {
   const team = info.team;
   if (compact) {
     return (
-      <h1 className="text-sm font-semibold text-fg-muted">
+      <h1 className="text-sm font-medium text-fg-muted">
         Iscrizione a <span className="text-fg">{info.society.name}</span>
         {team ? (
           <>
@@ -146,27 +138,27 @@ function EnrolIntro({ info, compact }: { info: JoinInfo; compact: boolean }) {
   return (
     <>
       <header className="flex flex-col gap-3">
-        <h1 className="text-xl font-extrabold leading-tight tracking-title text-fg sm:text-2xl">
-          Ti stai iscrivendo a <Highlight>{info.society.name}</Highlight>
+        <h1 className="text-2xl font-semibold tracking-title text-fg">
+          Ti stai iscrivendo a {info.society.name}
         </h1>
         {team ? (
-          <p className="flex items-center gap-2 text-base font-semibold text-fg">
-            <Users aria-hidden="true" className="size-5 shrink-0 text-primary-fg" />
+          <p className="flex items-center gap-2 text-base font-medium text-fg">
+            <Users aria-hidden="true" className="size-5 shrink-0 text-fg-subtle" />
             Entri nella squadra {teamLabel(team)}
           </p>
         ) : null}
       </header>
 
       <section aria-labelledby="enrol-gains" className="border-y border-line py-4">
-        <h2 id="enrol-gains" className="text-sm font-bold text-fg">
+        <h2 id="enrol-gains" className="text-sm font-semibold text-fg">
           Alla fine ottieni la tua area personale
         </h2>
         <ul aria-label="La tua area personale" className="mt-3 flex flex-col gap-3">
           {GAINS.map(({ icon: Icon, title, text }) => (
             <li key={title} className="flex items-start gap-3 text-sm text-fg-muted">
-              <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary-fg" />
+              <Icon aria-hidden="true" className="size-5 shrink-0 text-fg-subtle" />
               <span>
-                <span className="font-semibold text-fg">{title}</span>: {text}
+                <span className="font-medium text-fg">{title}</span>: {text}
               </span>
             </li>
           ))}
@@ -176,38 +168,49 @@ function EnrolIntro({ info, compact }: { info: JoinInfo; compact: boolean }) {
   );
 }
 
-function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
+function EnrolForm({ code, info, google }: { code: string; info: JoinInfo; google: GoogleSignUp | null }) {
   const router = useRouter();
   const { adoptSession } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
+  const legalPages = useLegalPages();
+  const reloadLegalPages = useReloadLegalPages();
+  const privacyVersion = versionOf(legalPages.data, "privacy");
   const {
     register,
     handleSubmit,
     setError,
     setFocus,
+    setValue,
+    getValues,
     trigger,
     control,
     formState: { errors, isSubmitting },
   } = useForm<EnrolValues>({
-    resolver: zodResolver(enrolSchema),
+    resolver: zodResolver(google ? googleEnrolSchema : enrolSchema),
     defaultValues: {
-      kind: "ATLETA",
-      firstName: "",
-      lastName: "",
-      email: "",
-      phone: "",
+      kind: google?.draft.kind === "GENITORE" ? "GENITORE" : "ATLETA",
+      firstName: google?.firstName ?? "",
+      lastName: google?.lastName ?? "",
+      email: google?.email ?? "",
+      phone: google?.draft.phone ?? "",
       password: "",
-      relation: "MADRE",
+      relation: RELATIONS.find((relation) => relation.value === google?.draft.relation)?.value ?? "MADRE",
       athleteFirstName: "",
       athleteLastName: "",
       birthDate: "",
       gender: "",
       fieldRole: "",
+      guardianDeclaration: false,
+      privacyRead: false,
     },
   });
-  const { step, goTo, headingRef } = useFormSteps<EnrolField>(setFocus);
+  const { step, goTo, headingRef } = useFormSteps<EnrolField>(setFocus, google ? ACCOUNT_STEP : CHOICE_STEP);
+  const [mode, setMode] = useState<AccountMode>("new");
+  const existing = mode === "existing";
   const kind = useWatch({ control, name: "kind" });
   const guardian = kind === "GENITORE";
+  const [childFirstName, childLastName] = useWatch({ control, name: ["athleteFirstName", "athleteLastName"] });
+  const childName = `${childFirstName} ${childLastName}`.trim();
 
   const submit = handleSubmit(async (values) => {
     setFormError(null);
@@ -218,16 +221,23 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
     }
     if (!guardian && ageOn(values.birthDate, today) < MIN_SELF_ENROLMENT_AGE) {
       setError("birthDate", {
-        message: "Sotto i 14 anni deve iscriverti un genitore: torna indietro e scegli «Iscrivo mio figlio o mia figlia»",
+        message: "Se hai meno di 18 anni deve iscriverti un genitore o un tutore: torna indietro e scegli «Iscrivo mio figlio o mia figlia»",
       });
+      return;
+    }
+    if (!privacyVersion) {
+      setFormError(TEXTS_UNAVAILABLE_MESSAGE);
+      void legalPages.refetch();
       return;
     }
     const body: EnrolBody = {
       kind: values.kind,
       relation: values.relation,
+      privacyVersion,
+      ...(guardian ? { guardianDeclaration: true } : {}),
       account: {
         email: values.email.trim(),
-        password: values.password,
+        ...(google ? {} : { password: values.password }),
         firstName: values.firstName,
         lastName: values.lastName,
         ...(values.phone ? { phone: values.phone } : {}),
@@ -238,13 +248,25 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
         ...(values.gender === "" ? {} : { gender: values.gender }),
         ...(values.fieldRole ? { fieldRole: values.fieldRole } : {}),
       },
+      ...(google ? { google: { idToken: google.idToken, nonce: google.nonce } } : {}),
     };
     try {
       const session = await enrol(code, body);
+      forgetGoogleSignUp();
       await adoptSession(session);
       router.replace("/area-personale");
     } catch (error) {
+      const refused = googleErrorMessage(error);
+      if (refused) {
+        discardGoogleSignUp();
+        setFormError(refused);
+        return;
+      }
       setFormError(describeEnrolError(error));
+      if (isOutdated(error)) {
+        setValue("privacyRead", false);
+        void reloadLegalPages();
+      }
       const fix = stepToFix(error);
       if (!fix) return;
       if (fix.field) setError(fix.field, { message: fix.field === "email" ? "Questa email è già iscritta" : "La password non coincide" });
@@ -268,12 +290,12 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
   };
 
   const back = (
-    <Button variant="ghost" size="lg" leftIcon={<ArrowLeft />} onClick={() => goTo(step - 1)}>
+    <Button variant="ghost" size="lg" onClick={() => goTo(step - 1)}>
       Indietro
     </Button>
   );
   const forward = (
-    <Button type="submit" size="lg" rightIcon={<ArrowRight />}>
+    <Button type="submit" size="lg">
       Continua
     </Button>
   );
@@ -289,8 +311,8 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
           <>
             <StepHeading id={CHOICE_HEADING_ID} headingRef={headingRef} title="Chi si iscrive?" />
             <KindChoiceGroup labelledBy={CHOICE_HEADING_ID} registration={register("kind")} />
-            <p className="text-sm text-fg-muted">Sotto i 14 anni l&apos;iscrizione la fa un genitore o un tutore.</p>
-            <Button type="submit" size="lg" fullWidth rightIcon={<ArrowRight />}>
+            <p className="text-sm text-fg-muted">Chi ha meno di 18 anni lo iscrive un genitore o un tutore.</p>
+            <Button type="submit" size="lg" fullWidth>
               Continua
             </Button>
           </>
@@ -307,20 +329,27 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
                   : "Con questi dati entri nella tua area personale."
               }
             />
+            {google ? null : <AccountModeSwitch value={mode} onChange={setMode} />}
+            <GoogleSignUpChoice
+              signUp={google}
+              draft={() => ({ kind: getValues("kind"), relation: getValues("relation"), phone: getValues("phone") })}
+            />
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Nome" required autoComplete="given-name" error={errors.firstName?.message} {...register("firstName")} />
               <Input label="Cognome" required autoComplete="family-name" error={errors.lastName?.message} {...register("lastName")} />
             </div>
             {guardian ? <Select label="Tu sei" options={RELATIONS} error={errors.relation?.message} {...register("relation")} /> : null}
-            <Input label="Email" type="email" required autoComplete="email" error={errors.email?.message} {...register("email")} />
-            <PasswordInput
-              label="Password"
-              required
-              autoComplete="new-password"
-              hint="Almeno 8 caratteri. Se hai già un account, scrivi la tua password di sempre."
-              error={errors.password?.message}
-              {...register("password")}
-            />
+            <Input label="Email" type="email" required autoComplete="email" readOnly={google !== null} error={errors.email?.message} {...register("email")} />
+            {google ? null : (
+              <PasswordInput
+                label="Password"
+                required
+                autoComplete={existing ? "current-password" : "new-password"}
+                hint={existing ? "La password del tuo account SuiteASD." : "Almeno 8 caratteri."}
+                error={errors.password?.message}
+                {...register("password")}
+              />
+            )}
             <Input label="Telefono" type="tel" autoComplete="tel" hint="Facoltativo." error={errors.phone?.message} {...register("phone")} />
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               {back}
@@ -347,6 +376,24 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
               <Select label="Genere" placeholder="Non indicato" options={GENDERS} error={errors.gender?.message} {...register("gender")} />
             </div>
             <Input label="Ruolo in campo" hint="Facoltativo, ad esempio Libero." error={errors.fieldRole?.message} {...register("fieldRole")} />
+            <fieldset className="flex flex-col gap-4 border-t border-line pt-5">
+              <legend className="sr-only">Conferme</legend>
+              {guardian ? (
+                <>
+                  <GuardianNotice />
+                  <Checkbox
+                    label={guardianDeclarationLabel(childName)}
+                    error={errors.guardianDeclaration?.message}
+                    {...register("guardianDeclaration")}
+                  />
+                </>
+              ) : null}
+              <Checkbox
+                label={<PrivacyReadLabel version={privacyVersion} context={{ join: code }} />}
+                error={errors.privacyRead?.message}
+                {...register("privacyRead")}
+              />
+            </fieldset>
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               {back}
               <Button type="submit" size="lg" loading={isSubmitting}>
@@ -363,6 +410,15 @@ function EnrolForm({ code, info }: { code: string; info: JoinInfo }) {
 /** Public page of an enrolment link: who it is for, what the person gets, and the steps that create the account and the member in one go. */
 export function EnrolPage({ code }: { code: string }) {
   const info = useJoinInfo(code);
+  const google = useGoogleSignUp();
+  const router = useRouter();
+  const { me } = useAuth();
+  // Someone with an account and no society yet does not type it again: the code is used from their dashboard
+  const unlinked = me !== null && me.society === null;
+
+  useEffect(() => {
+    if (unlinked) router.replace(`/area-personale?codice=${encodeURIComponent(code)}`);
+  }, [unlinked, code, router]);
 
   if (info.isLoading) {
     return (
@@ -383,10 +439,10 @@ export function EnrolPage({ code }: { code: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <EnrolForm code={code} info={info.data} />
+      <EnrolForm key={google ? "google" : "password"} code={code} info={info.data} google={google} />
       <p className="text-center text-sm text-fg-muted">
         Hai già un account?{" "}
-        <Link href="/login" className="font-semibold text-primary-fg underline underline-offset-2">
+        <Link href="/login" className="font-medium text-primary-fg underline underline-offset-2">
           Accedi
         </Link>
       </p>

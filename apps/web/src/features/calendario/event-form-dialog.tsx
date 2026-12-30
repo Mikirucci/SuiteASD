@@ -125,7 +125,7 @@ function EventForm({ state, onSaved }: EventFormProps) {
           <Select label="Tipo di evento" options={EVENT_TYPE_OPTIONS} {...register("type")} />
         ) : (
           <p className="text-sm text-fg-muted">
-            Tipo di evento: <span className="font-semibold text-fg">{EVENT_TYPE_LABELS[state.event.type]}</span>
+            Tipo di evento: <span className="font-medium text-fg">{EVENT_TYPE_LABELS[state.event.type]}</span>
           </p>
         )}
         <Input

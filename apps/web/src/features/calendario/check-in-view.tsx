@@ -16,7 +16,7 @@ const PAST_DAYS = 21;
 const FUTURE_DAYS = 7;
 
 const TOGGLE_BASE =
-  "inline-flex h-11 min-w-24 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-semibold ring-1 ring-inset " +
+  "inline-flex h-11 min-w-24 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium ring-1 ring-inset " +
   "transition-colors duration-150 ease-soft [&_svg]:size-4";
 
 interface PresenceToggleProps {
@@ -51,14 +51,14 @@ function PresenceToggle({ name, value, onChange }: PresenceToggleProps) {
 }
 
 function ReadOnlyMark({ present }: { present: boolean | null }) {
-  if (present === null) return <span className="text-xs font-semibold text-fg-muted">Da segnare</span>;
+  if (present === null) return <span className="text-xs font-medium text-fg-muted">Da segnare</span>;
   return present ? (
-    <span className="inline-flex items-center gap-1 text-xs font-bold text-success">
+    <span className="inline-flex items-center gap-1 text-xs font-semibold text-success">
       <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
       Presente
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 text-xs font-bold text-danger">
+    <span className="inline-flex items-center gap-1 text-xs font-semibold text-danger">
       <X aria-hidden="true" className="size-3.5" strokeWidth={3} />
       Assente
     </span>
@@ -101,19 +101,19 @@ function SheetEditor({ eventId, sheet, canCheckIn }: SheetEditorProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm font-semibold text-fg" aria-live="polite">
+      <p className="text-sm font-medium text-fg" aria-live="polite">
         {pluralize(present, "presente", "presenti")} · {pluralize(absent, "assente", "assenti")} · {toRecord} da segnare
       </p>
       {save.error ? <Alert tone="danger">{describeCalendarError(save.error)}</Alert> : null}
-      <ul aria-label="Atleti dell'allenamento" className="flex flex-col gap-2">
+      <ul aria-label="Atleti dell'allenamento" className="divide-y divide-line overflow-hidden rounded-lg bg-surface shadow-soft">
         {sheet.data.map((entry) => {
           const name = `${entry.member.firstName} ${entry.member.lastName}`;
           return (
-            <li key={entry.member.id} className="flex flex-col gap-3 rounded-lg bg-surface p-3 shadow-soft sm:flex-row sm:items-center sm:justify-between">
+            <li key={entry.member.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div className="flex min-w-0 items-center gap-3">
                 <Avatar name={name} decorative />
                 <div className="min-w-0">
-                  <p className="break-words text-sm font-bold text-fg">{name}</p>
+                  <p className="break-words text-sm font-semibold text-fg">{name}</p>
                   {entry.member.fieldRole ? <p className="text-xs text-fg-muted">{entry.member.fieldRole}</p> : null}
                 </div>
               </div>
@@ -195,6 +195,7 @@ export function CheckInView({ teamId, canCheckIn }: CheckInViewProps) {
         }
       >
         <Select
+          className="sm:max-w-md"
           label="Allenamento"
           options={trainings.map((event) => ({ value: event.id, label: trainingLabel(event) }))}
           value={eventId ?? ""}

@@ -12,6 +12,8 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   leadingIcon?: ReactNode;
   /** Interactive element shown inside the field, on the right (e.g. show password). */
   trailing?: ReactNode;
+  /** Classes of the control itself, for a field that shows a code. `className` goes on the wrapper. */
+  controlClassName?: string;
   ref?: Ref<HTMLInputElement>;
 }
 
@@ -25,6 +27,7 @@ export function Input({
   id,
   required,
   className,
+  controlClassName,
   ref,
   ...props
 }: InputProps) {
@@ -49,9 +52,10 @@ export function Input({
           className={cn(
             controlClasses,
             controlBorder(Boolean(error)),
-            "h-11",
+            "h-12",
             leadingIcon && "pl-11",
             trailing && "pr-12",
+            controlClassName,
           )}
           {...props}
         />

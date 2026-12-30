@@ -67,7 +67,7 @@ export function ProgressRing({ value, max = 10, tone, size = 88, label, children
           className={strokeClasses[resolvedTone]}
         />
       </svg>
-      <span aria-hidden="true" className="absolute text-lg font-bold tracking-title text-fg">
+      <span aria-hidden="true" className="absolute text-lg font-semibold tracking-title text-fg">
         {text}
       </span>
     </div>

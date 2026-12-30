@@ -65,7 +65,7 @@ test.describe("notifiche", () => {
   test("shows the notification center with read state, without accessibility violations", async ({ page }) => {
     await open(page);
 
-    await expect(page.getByRole("heading", { level: 1, name: /Avvisi a tutti, al momento giusto/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Notifiche" })).toBeVisible();
     const list = page.getByRole("list", { name: "Notifiche", exact: true });
     await expect(list.getByRole("listitem")).toHaveCount(3);
     await expect(list.getByRole("listitem").filter({ hasText: "Convocazione" })).toContainText("Non letta");
@@ -143,7 +143,7 @@ test.describe("notifiche", () => {
     await page.getByRole("tab", { name: "Preferenze" }).click();
 
     await expect(page.getByRole("heading", { name: "Dove ricevere gli avvisi" })).toBeVisible();
-    await expect(page.getByRole("switch")).toHaveCount(16);
+    await expect(page.getByRole("switch")).toHaveCount(18);
     const email = page.getByRole("switch", { name: "Email per Convocazioni" });
     await expect(email).toBeChecked();
     await settle(page);
@@ -181,19 +181,18 @@ test.describe("notifiche su telefono", () => {
     expect(await overflow()).toBeLessThanOrEqual(0);
     expect(await auditAccessibility(page)).toEqual([]);
 
-    const bar = page.getByRole("navigation", { name: "Navigazione principale" });
-    const barLink = bar.getByRole("link", { name: "Notifiche 2 da leggere" });
-    await expect(barLink).toBeVisible();
-    const barBox = await barLink.boundingBox();
-    expect(barBox?.height ?? 0).toBeGreaterThanOrEqual(44);
-    expect(barBox?.width ?? 0).toBeGreaterThanOrEqual(44);
+    const bell = page.getByRole("banner").getByRole("link", { name: "Notifiche 2 da leggere" });
+    await expect(bell).toBeVisible();
+    const bellBox = await bell.boundingBox();
+    expect(bellBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+    expect(bellBox?.width ?? 0).toBeGreaterThanOrEqual(44);
 
     const markRead = await page.getByRole("button", { name: "Segna come letta: Convocazione" }).boundingBox();
     expect(markRead?.height ?? 0).toBeGreaterThanOrEqual(44);
     expect(markRead?.width ?? 0).toBeGreaterThanOrEqual(44);
 
     await page.getByRole("tab", { name: "Preferenze" }).click();
-    await expect(page.getByRole("switch")).toHaveCount(16);
+    await expect(page.getByRole("switch")).toHaveCount(18);
     await settle(page);
     expect(await overflow()).toBeLessThanOrEqual(0);
     expect(await auditAccessibility(page)).toEqual([]);

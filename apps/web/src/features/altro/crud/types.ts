@@ -14,7 +14,9 @@ export type FieldKind =
   | "money"
   | "date"
   | "datetime"
-  | "member";
+  | "member"
+  | "suggest"
+  | "slots";
 
 export interface FieldDef {
   /** Key in the form values. */
@@ -29,6 +31,8 @@ export interface FieldDef {
   half?: boolean;
   /** `member` only: form value that remembers the name of the chosen member (shown while editing). */
   labelName?: string;
+  /** `suggest` only: where the names to offer come from, `{ data: string[] }` at `path`. */
+  suggestions?: { path: string; query?: Record<string, string> };
 }
 
 /** Every form field is text: the resource converts to and from API types in `initialValues` and `toBody`. */
@@ -67,6 +71,14 @@ export interface RowContent {
   figure?: ReactNode;
 }
 
+/** One more action in the menu of each record, opening a dialog of its own. */
+export interface ExtraAction<T> {
+  label: string;
+  icon: LucideIcon;
+  /** The dialog of the action for one record; `onClose` closes it. */
+  dialog: (item: T, onClose: () => void) => ReactNode;
+}
+
 export interface ResourceFilter {
   /** Describes what is filtered, e.g. "Filtra per stato". */
   label: string;
@@ -102,6 +114,15 @@ export interface ResourceConfig<T extends { id: string }> {
   nameOf: (item: T) => string;
   /** Rows whose actions are hidden because another module owns them. */
   isReadOnly?: (item: T) => boolean;
+  /**
+   * The whole card opens the record on the same page: its fields can be changed right there, with the attachments
+   * and the delete action inside, so the card has no menu of actions.
+   */
+  openOnClick?: boolean;
+  /** Shown above the fields of a record that is opened: for instance why it cannot be changed here. */
+  detailNote?: (item: T) => ReactNode;
+  /** Shown to who may write, next to edit and delete. */
+  extraAction?: ExtraAction<T>;
   /** Text search sent as `q`. */
   searchLabel?: string;
   filter?: ResourceFilter;

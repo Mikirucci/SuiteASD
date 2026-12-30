@@ -42,7 +42,7 @@ describe("HomeOverview of a running society", () => {
   it("greets the administrator under a single h1 and orders the page in three levels", async () => {
     installFakeApi(ROUTES);
     renderWithQuery(<HomeOverview />);
-    expect(screen.getByRole("heading", { level: 1, name: "Ciao Paolo, buon lavoro." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Ciao Paolo" })).toBeInTheDocument();
     expect(screen.getByText(/Accesso come amministratore/)).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     await screen.findByRole("heading", { level: 2, name: "I tuoi servizi" });
@@ -72,29 +72,25 @@ describe("HomeOverview of a running society", () => {
     expect(within(todo).queryByText("Tutto in ordine")).not.toBeInTheDocument();
   });
 
-  it("shows the main services with their key number and quick links to the menu pages", async () => {
+  it("shows the main services with their key number and the way to their page", async () => {
     installFakeApi(ROUTES);
     const { container } = renderWithQuery(<HomeOverview />);
     const services = await screen.findByRole("region", { name: "I tuoi servizi" });
     const titles = within(services).getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
     expect(titles).toEqual(["Persone", "Calendario e partite", "Pagamenti", "Documenti e scadenze"]);
 
-    const people = within(services).getByRole("list", { name: "Collegamenti rapidi: Persone" });
-    expect(within(people).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["Tesserati", "/tesserati"],
-      ["Squadre", "/squadre"],
-      ["Accessi e inviti", "/inviti"],
+    expect(within(services).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Persone", "/tesserati"],
+      ["Calendario e partite", "/calendario"],
+      ["Pagamenti", "/quote"],
+      ["Documenti e scadenze", "/scadenze"],
     ]);
     expect(await within(services).findByText("118")).toBeInTheDocument();
     expect(within(services).getByText("In 6 squadre.")).toBeInTheDocument();
 
-    const calendar = within(services).getByRole("list", { name: "Collegamenti rapidi: Calendario e partite" });
-    expect(within(calendar).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/calendario", "/calendario/presenze", "/classifiche"]);
     expect(await within(services).findByText(/Il prossimo: Aquile Volley vs Delfini Volley/)).toBeInTheDocument();
     expect(within(services).getByText("eventi nei prossimi 14 giorni")).toBeInTheDocument();
 
-    const fees = within(services).getByRole("list", { name: "Collegamenti rapidi: Pagamenti" });
-    expect(within(fees).getByRole("link", { name: "Bilancio" })).toHaveAttribute("href", "/altro/bilancio");
     expect(await within(services).findByText("€ 180")).toBeInTheDocument();
     expect(within(services).getByText("€ 240 già incassati.")).toBeInTheDocument();
 
@@ -103,7 +99,7 @@ describe("HomeOverview of a running society", () => {
     await expectNoA11yViolations(container);
   });
 
-  it("keeps ranking, notifications and automations in a quieter level, with the rest of the menu", async () => {
+  it("keeps ranking, notifications and automations in a quieter level", async () => {
     installFakeApi(ROUTES);
     renderWithQuery(<HomeOverview />);
     const rest = await screen.findByRole("region", { name: "Il resto" });
@@ -113,12 +109,6 @@ describe("HomeOverview of a running society", () => {
     expect(within(rest).getByText("2 da leggere")).toBeInTheDocument();
     expect(await within(rest).findByText(/attività gestite in automatico/)).toBeInTheDocument();
 
-    const others = within(rest).getByRole("navigation", { name: "Altre sezioni" });
-    expect(within(others).getByRole("link", { name: "Pagelle" })).toHaveAttribute("href", "/pagelle");
-    expect(within(others).getByRole("link", { name: "Palestre" })).toHaveAttribute("href", "/altro/palestre");
-    // Already linked above: not repeated
-    expect(within(others).queryByRole("link", { name: "Tesserati" })).not.toBeInTheDocument();
-    expect(within(others).queryByRole("link", { name: "Bilancio" })).not.toBeInTheDocument();
   });
 
   it("lists our team below the top three when it is further down", async () => {
@@ -163,7 +153,7 @@ describe("HomeOverview of a running society", () => {
       "GET /fees/summary": () =>
         ++attempts <= 1
           ? problem(500, "internal")
-          : { body: { incassatoCents: 1000, daIncassareCents: 4200, scadutoCents: 0, promemoriaInviati: 0, paidCount: 1, pendingCount: 0, overdueCount: 0 } },
+          : { body: { incassatoCents: 1000, daIncassareCents: 4200, scadutoCents: 0, paidCount: 1, pendingCount: 0, overdueCount: 0 } },
     });
     renderWithQuery(<HomeOverview />);
     const todo = await screen.findByRole("region", { name: "Da fare adesso" });
@@ -193,9 +183,6 @@ describe("HomeOverview by role", () => {
       "Calendario e partite",
       "Documenti e scadenze",
     ]);
-    // Squadre and Accessi e inviti need the right to write: the coach sees Tesserati only
-    const people = within(services).getByRole("list", { name: "Collegamenti rapidi: Persone" });
-    expect(within(people).getAllByRole("link").map((link) => link.textContent)).toEqual(["Tesserati"]);
     expect(await within(services).findByText("118")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Pagamenti" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Quota scaduta/ })).not.toBeInTheDocument();
@@ -221,9 +208,17 @@ describe("HomeOverview by role", () => {
     auth.permissions = [];
     const api = installFakeApi(ROUTES);
     renderWithQuery(<HomeOverview />);
-    expect(screen.getByRole("heading", { level: 1, name: "Ciao Paolo, buon lavoro." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Ciao Paolo" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Non ci sono ancora sezioni per te" })).toBeInTheDocument();
     expect(api.calls).toHaveLength(0);
+  });
+
+  it("sends to the menu the people whose sections have nothing to sum up", () => {
+    auth.permissions = ["venues:read"];
+    installFakeApi(ROUTES);
+    renderWithQuery(<HomeOverview />);
+    expect(screen.getByRole("heading", { level: 2, name: "Scegli una sezione dal menu" })).toBeInTheDocument();
+    expect(screen.queryByText("Non ci sono ancora sezioni per te")).not.toBeInTheDocument();
   });
 
   it("gives the secretary the services of the administration", async () => {
@@ -232,9 +227,7 @@ describe("HomeOverview by role", () => {
     installFakeApi(ROUTES);
     renderWithQuery(<HomeOverview />);
     const services = await screen.findByRole("region", { name: "I tuoi servizi" });
-    const fees = within(services).getByRole("list", { name: "Collegamenti rapidi: Pagamenti" });
-    // No ledger right: no link to the balance sheet
-    expect(within(fees).getAllByRole("link").map((link) => link.textContent)).toEqual(["Pagamenti"]);
+    expect(within(services).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/tesserati", "/calendario", "/quote", "/scadenze"]);
   });
 });
 

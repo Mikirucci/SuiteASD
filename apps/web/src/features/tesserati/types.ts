@@ -1,4 +1,4 @@
-/** Wire types of the members, teams and documents endpoints. Source of truth: apps/api/src/modules/{members,documents,teams}/schema.ts. */
+/** Wire types of the members, teams and documents endpoints. Source of truth: the backend OpenAPI contract (docs/api/openapi.yaml in the SuiteASD-backend repository). */
 
 import type { GuardianRelation } from "@/lib/api";
 
@@ -28,8 +28,6 @@ export interface MemberTeamRef {
   id: string;
   name: string;
   category: string | null;
-  position: string | null;
-  jerseyNumber: number | null;
 }
 
 export interface MemberListItem {
@@ -169,14 +167,26 @@ export interface DocumentType {
   requiresExpiry: boolean;
   isRequired: boolean;
   validityDays: number | null;
+  /** The society keeps a copy of the file; when false the dates are enough and no file is uploaded. */
+  keepsFiles: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+/** One attempt to open the file of a document: who, when, and whether it was allowed. Only the administrator reads it. */
+export interface DocumentFileAccess {
+  id: string;
+  userId: string;
+  /** Absent when the person is no longer in the society. */
+  userName: string | null;
+  granted: boolean;
+  createdAt: string;
 }
 
 export interface MemberDocument {
   id: string;
   memberId: string;
-  documentType: { id: string; key: string; name: string; requiresExpiry: boolean };
+  documentType: { id: string; key: string; name: string; requiresExpiry: boolean; keepsFiles: boolean };
   title: string | null;
   issuedAt: string | null;
   expiresAt: string | null;

@@ -53,13 +53,10 @@ export function PagellePage() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        index={6}
-        label="Pagelle e statistiche"
-        title="Ogni partita, ogni giocatrice."
-        highlight="ogni giocatrice."
+        title="Pagelle"
         description={
           isStaff
-            ? "Dopo la gara assegna voto e note, controlla le statistiche e pubblica: la giocatrice riceve la notifica."
+            ? "Voti, note e statistiche dopo ogni gara."
             : "Voto, note dell'allenatore e statistiche di ogni gara, appena la pagella è pubblicata."
         }
       />

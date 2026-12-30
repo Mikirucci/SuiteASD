@@ -42,7 +42,7 @@ test.describe("calendario, allenatore", () => {
   test("shows the week strip, the events of the day and the match card, without accessibility violations", async ({ page }) => {
     await openAs(page, "/calendario", coach);
 
-    await expect(page.getByRole("heading", { level: 1, name: /Partite e convocazioni, già organizzate/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Calendario" })).toBeVisible();
     await expect(dayStrip(page).getByRole("button", { name: /gio 12 novembre, con eventi/ })).toHaveAttribute("aria-pressed", "true");
     await expect(dayStrip(page).getByRole("button", { name: /ven 13 novembre, nessun evento/ })).toBeVisible();
     await expect(dayEvents(page).getByRole("heading", { level: 3, name: "Allenamento" })).toBeVisible();
@@ -80,7 +80,7 @@ test.describe("calendario, allenatore", () => {
     await expect(dialog.getByRole("progressbar", { name: /Presenze confermate/ })).toHaveAttribute("aria-valuenow", "5");
     await expect(dialog.getByRole("list", { name: "Confermati" }).getByRole("listitem").filter({ hasText: "Giulia Rossi" })).toBeVisible();
     await expect(dialog.getByRole("list", { name: "Senza risposta" }).getByRole("listitem").filter({ hasText: "Anna Ferri" })).toBeVisible();
-    await expect(dialog.getByRole("list", { name: "Rifiutati" }).getByRole("listitem").filter({ hasText: "Chiara Neri" })).toContainText("Esame all'università");
+    await expect(dialog.getByRole("list", { name: "Rifiutati" }).getByRole("listitem").filter({ hasText: "Chiara Neri" })).toContainText("Scuola o lavoro");
     await expect(dialog.getByText(/^Avviso inviato il /)).toBeVisible();
     await settle(page);
     expect(await auditAccessibility(page)).toEqual([]);
@@ -162,7 +162,8 @@ test.describe("calendario, allenatore", () => {
   test("downloads the calendar as an iCal file", async ({ page }) => {
     await openAs(page, "/calendario", coach);
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Esporta in iCal" }).click();
+    await page.getByRole("button", { name: "Altre azioni" }).click();
+    await page.getByRole("menuitem", { name: "Esporta in iCal" }).click();
     expect((await download).suggestedFilename()).toBe("calendario.ics");
     await expect(page.getByText("Calendario esportato")).toBeVisible();
   });
@@ -189,17 +190,17 @@ test.describe("calendario, genitore", () => {
     expect(await auditAccessibility(page)).toEqual([]);
 
     await section.getByRole("button", { name: /Non ci sono: Giulia Rossi/ }).click();
-    await section.getByLabel("Motivo (facoltativo)").fill("Ha l'esame di maturità");
+    await section.getByLabel("Motivo (facoltativo)").selectOption({ label: "Scuola o lavoro" });
     await section.getByRole("button", { name: "Conferma che non ci sono" }).click();
 
     await expect(page.getByText("Risposta registrata")).toBeVisible();
-    expect(api.bodies.get("PUT /convocations/cv-m-giulia/response")).toEqual({ status: "DECLINED", reason: "Ha l'esame di maturità" });
+    expect(api.bodies.get("PUT /convocations/cv-m-giulia/response")).toEqual({ status: "DECLINED", reason: "STUDY_OR_WORK" });
     await expect(section.getByText(/Nessuna convocazione da confermare/)).toBeVisible();
   });
 
   test("confirms with one tap", async ({ page }) => {
     const { api } = await openAs(page, "/area-personale/calendario", GUARDIAN, { viewer: "athlete" });
-    await page.getByRole("button", { name: "Confermo la presenza di Giulia Rossi" }).click();
+    await page.getByRole("button", { name: "Ci sono: Giulia Rossi", exact: true }).click();
     await expect(page.getByText("Presenza confermata", { exact: true })).toBeVisible();
     expect(api.bodies.get("PUT /convocations/cv-m-giulia/response")).toEqual({ status: "CONFIRMED" });
   });
@@ -209,7 +210,7 @@ test.describe("presenze agli allenamenti", () => {
   test("the coach marks who is at training and reads history and percentages", async ({ page }) => {
     const { api } = await openAs(page, "/calendario/presenze", coach);
 
-    await expect(page.getByRole("heading", { level: 1, name: /Chi c'è, a colpo d'occhio/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Presenze" })).toBeVisible();
     await expect(page.getByLabel("Allenamento", { exact: true })).toHaveValue("ev-past");
     await expect(page.getByText("1 presente · 0 assenti · 2 da segnare")).toBeVisible();
     await settle(page);
@@ -276,6 +277,17 @@ test.describe("calendario su telefono", () => {
     const box = await dialog.boundingBox();
     expect((box?.x ?? -1) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
     expect(await auditAccessibility(page)).toEqual([]);
+  });
+
+  test("the message after an answer never covers the actions at the bottom", async ({ page }) => {
+    await openAs(page, "/area-personale/calendario", GUARDIAN, { viewer: "athlete" });
+    await page.getByRole("button", { name: "Ci sono: Giulia Rossi", exact: true }).click();
+    const message = page.getByRole("status").filter({ hasText: "Presenza confermata" });
+    await expect(message).toBeVisible();
+    await settle(page);
+    const box = await message.boundingBox();
+    expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
+    expect((box?.y ?? 720) + (box?.height ?? 0)).toBeLessThan(720 / 3);
   });
 
   test("the attendance page fits a 320px screen", async ({ page }) => {

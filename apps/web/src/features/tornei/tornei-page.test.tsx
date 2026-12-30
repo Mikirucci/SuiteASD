@@ -37,7 +37,7 @@ describe("TorneiPage", () => {
     const api = installFakeApi(ROUTES);
     const { container } = renderWithQuery(<TorneiPage />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Ogni girone ha la sua classifica." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Tornei" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Classifica Girone A" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Classifica Girone B" })).toBeInTheDocument();
     expect(within(screen.getByRole("table", { name: "Classifica Girone A" })).getByText("Aquile Volley")).toBeInTheDocument();
@@ -53,6 +53,7 @@ describe("TorneiPage", () => {
     expect(screen.queryByRole("tab", { name: "Gestione" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Partite" }));
     expect(await screen.findByText("Nessuna partita in questo girone")).toBeInTheDocument();
+    expect(screen.getByText("Classifica Girone A")).not.toBeVisible();
     expect(screen.queryByRole("button", { name: "Aggiungi partita" })).not.toBeInTheDocument();
   });
 

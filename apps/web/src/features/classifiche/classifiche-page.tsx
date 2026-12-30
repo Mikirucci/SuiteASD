@@ -48,11 +48,8 @@ export function ClassifichePage() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        index={5}
-        label="Gironi e classifiche"
-        title="Classifiche che si aggiornano da sole."
-        highlight="da sole."
-        description="Inserisci il risultato di una partita: punti, posizioni e quozienti si ricalcolano subito."
+        title="Classifiche"
+        description={canWrite ? "Inserisci un risultato: la classifica si aggiorna da sola." : "Posizioni e risultati, aggiornati a ogni partita."}
       />
 
       {loadError ? (
@@ -73,7 +70,7 @@ export function ClassifichePage() {
               <Skeleton className="h-18" />
             </div>
           ) : (
-            <ScopePicker scope={scope} />
+            <ScopePicker scope={scope} compact={!canWrite} />
           )}
 
           <Tabs value={tab} onValueChange={setTab}>
@@ -91,7 +88,7 @@ export function ClassifichePage() {
               ) : null}
             </TabsList>
             {/* Standings stay mounted, so the positions gained after a result are still tracked while another tab is open */}
-            <TabsContent value="classifica" forceMount>
+            <TabsContent value="classifica" forceMount hidden={tab !== "classifica"}>
               {competition && group ? (
                 <StandingsView key={group.id} competitionId={competition.id} groupId={group.id} />
               ) : loading ? null : (

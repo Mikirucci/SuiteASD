@@ -39,7 +39,7 @@ function StepMark({ number, state }: { number: number; state: StepState }) {
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-10 shrink-0 items-center justify-center rounded-full text-base font-extrabold tabular-nums",
+        "flex size-10 shrink-0 items-center justify-center rounded-full text-base font-semibold tabular-nums",
         state === "done" ? "bg-success text-white" : "border-2 border-line-control bg-surface text-fg",
       )}
     >
@@ -55,7 +55,7 @@ function StepRow({ step, number, primary }: { step: Step; number: number; primar
       <StepMark number={number} state={step.state} />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h3 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-bold text-fg">
+          <h3 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-fg">
             <span className="sr-only">{`Passo ${number}: `}</span>
             {step.title}
             {done ? (
@@ -88,7 +88,7 @@ function PendingStepRow({ step, number, primary }: { step: Step; number: number;
   return (
     <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
       <div className="flex min-w-0 flex-col gap-1">
-        <h3 className="text-base font-bold text-fg">
+        <h3 className="text-base font-semibold text-fg">
           <span className="sr-only">{`Passo ${number}: `}</span>
           {step.title}
         </h3>
@@ -212,10 +212,10 @@ export function GettingStarted({ summary, mode }: GettingStartedProps) {
         <Card>
           <div className="mb-4 flex flex-col gap-2">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h2 id="home-start" className="text-lg font-extrabold tracking-title text-fg">
+              <h2 id="home-start" className="text-lg font-semibold tracking-title text-fg">
                 Per iniziare
               </h2>
-              <p className="text-sm font-semibold text-fg">{`${done} su ${steps.length} fatti`}</p>
+              <p className="text-sm font-medium text-fg">{`${done} su ${steps.length} fatti`}</p>
             </div>
             {progress}
             {doneTopics.length > 0 ? (
@@ -239,14 +239,14 @@ export function GettingStarted({ summary, mode }: GettingStartedProps) {
   return (
     <section aria-labelledby="home-start" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="home-start" className="text-lg font-extrabold tracking-title text-fg">
+        <h2 id="home-start" className="text-lg font-semibold tracking-title text-fg">
           Per iniziare
         </h2>
         <p className="max-w-prose text-sm text-fg-muted">{`Ci sono ${steps.length} passi per avere la società pronta. Falli nell'ordine che preferisci.`}</p>
       </div>
       <Card>
         <div className="mb-6 flex flex-col gap-2">
-          <p className="text-sm font-semibold text-fg">{`${done} su ${steps.length} fatti`}</p>
+          <p className="text-sm font-medium text-fg">{`${done} su ${steps.length} fatti`}</p>
           {progress}
         </div>
         <ol className="flex flex-col divide-y divide-line">

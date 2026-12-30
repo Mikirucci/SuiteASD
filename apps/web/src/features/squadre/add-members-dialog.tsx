@@ -46,7 +46,7 @@ function PickerRow({
         label={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Avatar name={fullNameOf(member)} size="sm" decorative />
-            <span className="font-semibold">{fullNameOf(member)}</span>
+            <span className="font-medium">{fullNameOf(member)}</span>
             {inside ? <Badge variant="success">Già in squadra</Badge> : null}
             {!inside && others.length > 0 ? (
               <span className="text-xs text-fg-muted">{others.map((ref) => teamLabel(ref)).join(", ")}</span>

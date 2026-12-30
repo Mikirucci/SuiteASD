@@ -90,7 +90,7 @@ function ConvocateForm({ event, teamId, canOverride, onDone }: ConvocateFormProp
           Gli atleti idonei della squadra sono già convocati in automatico. Qui aggiungi chi manca, ad esempio con una deroga.
         </p>
         <fieldset className="flex flex-col gap-1">
-          <legend className="mb-2 text-sm font-semibold text-fg">Scegli chi convocare</legend>
+          <legend className="mb-2 text-sm font-medium text-fg">Scegli chi convocare</legend>
           {athletes.map((member) => {
             const taken = takenMemberIds.has(member.id);
             const expired = hasExpiredCertificate(member);
@@ -102,7 +102,7 @@ function ConvocateForm({ event, teamId, canOverride, onDone }: ConvocateFormProp
                 onChange={(change) => toggle(member.id, change.target.checked)}
                 label={
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="font-semibold">
+                    <span className="font-medium">
                       {member.firstName} {member.lastName}
                     </span>
                     {member.fieldRole ? <span className="text-fg-muted">{member.fieldRole}</span> : null}

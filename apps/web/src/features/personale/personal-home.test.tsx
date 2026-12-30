@@ -11,7 +11,7 @@ import {
   makeEvent,
   member as memberRef,
 } from "@/features/calendario/test-fixtures";
-import type { CalendarEvent, Convocation, ConvocationStatus, MemberRef } from "@/features/calendario/types";
+import type { CalendarEvent, Convocation, ConvocationStatus, DeclineReason, MemberRef } from "@/features/calendario/types";
 import type { MeResponse } from "@/lib/api";
 import { expectNoA11yViolations } from "@/test/a11y";
 import {
@@ -53,7 +53,6 @@ function fee(overrides: Partial<Fee> = {}): Fee {
     feePlanId: null,
     description: "Quota novembre",
     amountCents: 6000,
-    currency: "EUR",
     dueDate: "2026-11-10",
     status: "PENDING",
     paidAt: null,
@@ -112,41 +111,38 @@ function api(extra: Parameters<typeof mockApi>[0] = {}) {
   });
 }
 
-const WEEK_TABLE = "Appuntamenti di questa settimana";
-const LATER_TABLE = "Appuntamenti dopo questa settimana";
+const WEEK_LIST = "Appuntamenti di questa settimana";
+const LATER_LIST = "Appuntamenti dopo questa settimana";
 
-function rowTitles(table: HTMLElement): string[] {
-  return within(table)
-    .getAllByRole("row")
-    .slice(1)
-    .map((row) => within(row).getAllByRole("button")[0]?.textContent ?? "");
-}
+/** An event of today that takes the blue panel, so that the ones under test stay in the lists. */
+const FIRST = training({ id: "ev-first", title: "Riunione tecnica", startsAt: at(11, 12, 15), endsAt: at(11, 12, 16) });
 
-/** The row of an event; `hidden` because the table is out of the accessibility tree while a dialog is open. */
-function rowOf(table: HTMLElement, name: string | RegExp): HTMLElement {
-  const row = within(table).getByRole("button", { name, hidden: true }).closest("tr");
-  if (!row) throw new Error("The event button is not inside a table row");
-  return row;
-}
+/** The panel of the next appointment, named after its event; `hidden` because a dialog may be open over it. */
+const findNext = (title = "Allenamento U16") => screen.findByRole("region", { name: title, hidden: true });
+
+/** The line of an event; `hidden` because the list is out of the accessibility tree while a dialog is open. */
+const lineOf = (list: HTMLElement, name: string | RegExp) =>
+  within(list).getByRole("button", { name: typeof name === "string" ? new RegExp(name) : name, hidden: true });
+
+const lines = (list: HTMLElement) => within(list).getAllByRole("listitem").map((item) => item.textContent);
 
 describe("PersonalHome: documents and payments squares", () => {
   it("greets the athlete and shows a square for the documents and one for the payments", async () => {
     api();
     const { container } = renderScreen(<PersonalHome />);
-    expect(screen.getByRole("heading", { level: 1, name: "Ciao Sara, ecco la tua area." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Ciao Sara" })).toBeInTheDocument();
 
     const documents = await screen.findByRole("region", { name: "Documenti" });
-    expect(await within(documents).findByText("1 in scadenza")).toBeInTheDocument();
-    expect(within(documents).getByText("1 documento da sistemare")).toBeInTheDocument();
+    expect(await within(documents).findByText("1 da sistemare")).toBeInTheDocument();
     expect(within(documents).getByText("Certificato medico")).toBeInTheDocument();
-    expect(within(documents).getByText("Scade il 27 novembre 2026 · scade tra 15 giorni")).toBeInTheDocument();
-    expect(within(documents).getByRole("link", { name: "Apri documenti" })).toHaveAttribute("href", "/area-personale/documenti");
+    expect(within(documents).getByText("Scade tra 15 giorni")).toBeInTheDocument();
+    expect(within(documents).getByRole("link", { name: "Documenti" })).toHaveAttribute("href", "/area-personale/documenti");
 
     const payments = await screen.findByRole("region", { name: "Pagamenti" });
-    expect(await within(payments).findByText("1 quota da pagare · € 60")).toBeInTheDocument();
-    expect(within(payments).getByText("10 novembre 2026")).toBeInTheDocument();
-    expect(within(payments).getByText("Quota novembre · € 60")).toBeInTheDocument();
-    expect(within(payments).getByRole("link", { name: "Apri pagamenti" })).toHaveAttribute("href", "/area-personale/pagamenti");
+    expect(await within(payments).findByText("€ 60")).toBeInTheDocument();
+    expect(within(payments).getByText("1 quota da pagare")).toBeInTheDocument();
+    expect(within(payments).getByText("Entro il 10 nov: € 60")).toBeInTheDocument();
+    expect(within(payments).getByRole("link", { name: "Pagamenti" })).toHaveAttribute("href", "/area-personale/pagamenti");
     await expectNoA11yViolations(container);
   });
 
@@ -172,7 +168,7 @@ describe("PersonalHome: documents and payments squares", () => {
     });
     renderScreen(<PersonalHome />);
     const documents = await screen.findByRole("region", { name: "Documenti" });
-    const line = await within(documents).findByText(/^Scad(e|uto) il 1 dicembre 2026/);
+    const line = await within(documents).findByText(/^Scad(e tra|uto da) \d+ giorni$/);
     expect(line).toHaveClass(tone);
     for (const other of ["text-danger", "text-warning", "text-fg-muted"].filter((name) => name !== tone)) {
       expect(line).not.toHaveClass(other);
@@ -191,11 +187,12 @@ describe("PersonalHome: documents and payments squares", () => {
     renderScreen(<PersonalHome />);
     const documents = await screen.findByRole("region", { name: "Documenti" });
     expect(await within(documents).findByText("1 documento mancante")).toBeInTheDocument();
-    expect(within(documents).getByText("1 documento da sistemare")).toBeInTheDocument();
-    expect(within(documents).getByText("Nessuna scadenza in arrivo")).toBeInTheDocument();
+    expect(within(documents).getByText("1 da sistemare")).toBeInTheDocument();
+    expect(within(documents).queryByText("In regola")).not.toBeInTheDocument();
 
     const payments = await screen.findByRole("region", { name: "Pagamenti" });
-    expect(await within(payments).findByText("2 quote da pagare · € 100")).toBeInTheDocument();
+    expect(await within(payments).findByText("€ 100")).toBeInTheDocument();
+    expect(within(payments).getByText("2 quote da pagare")).toBeInTheDocument();
     expect(within(payments).getByText("1 scaduta")).toBeInTheDocument();
     expect(within(payments).getByText("1 segnalata come pagata")).toBeInTheDocument();
   });
@@ -208,10 +205,10 @@ describe("PersonalHome: documents and payments squares", () => {
     renderScreen(<PersonalHome />);
     const documents = await screen.findByRole("region", { name: "Documenti" });
     expect(await within(documents).findByText("In regola")).toBeInTheDocument();
-    expect(within(documents).getByText("Nessun documento da sistemare")).toBeInTheDocument();
+    expect(within(documents).getByText("Nessuna scadenza in arrivo")).toBeInTheDocument();
     const payments = await screen.findByRole("region", { name: "Pagamenti" });
     expect(await within(payments).findByText("Tutto pagato")).toBeInTheDocument();
-    expect(within(payments).queryByText("Prossima scadenza")).not.toBeInTheDocument();
+    expect(within(payments).queryByText(/^Entro il/)).not.toBeInTheDocument();
   });
 
   it("shows a loading state in each square while the data arrives", async () => {
@@ -231,7 +228,7 @@ describe("PersonalHome: documents and payments squares", () => {
     expect(await within(payments).findByRole("alert")).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "Documenti" })).queryByRole("alert")).not.toBeInTheDocument();
     await userEvent.click(within(payments).getByRole("button", { name: "Riprova" }));
-    expect(await within(payments).findByText("1 quota da pagare · € 60")).toBeInTheDocument();
+    expect(await within(payments).findByText("1 quota da pagare")).toBeInTheDocument();
   });
 
   it("gives each child squares of their own, with the name of the child", async () => {
@@ -250,20 +247,21 @@ describe("PersonalHome: documents and payments squares", () => {
     expect(await within(martaDocuments).findByText("1 documento mancante")).toBeInTheDocument();
     expect(await within(annaPayments).findByText("Tutto pagato")).toBeInTheDocument();
     expect(await within(martaPayments).findByText(/1 quota da pagare/)).toBeInTheDocument();
-    expect(within(martaDocuments).getByRole("link", { name: "Apri documenti di Marta Conti" })).toHaveAttribute("href", "/area-personale/documenti");
+    expect(within(martaDocuments).getByRole("link", { name: "Documenti di Marta Conti" })).toHaveAttribute("href", "/area-personale/documenti");
   });
 
-  it("explains when no member is linked to the account, without any appointment table", async () => {
+  it("explains when no member is linked to the account, without any appointment", async () => {
     auth.me = { ...athleteMe(), member: null };
     api();
     renderScreen(<PersonalHome />);
     expect(await screen.findByRole("heading", { name: "Nessun tesserato collegato al tuo account" })).toBeInTheDocument();
-    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Allenamento U16" })).not.toBeInTheDocument();
   });
 });
 
 describe("PersonalHome: appointments of the week and after", () => {
-  it("lists this week and the first appointments after it, only for the team of the athlete and the events of no team", async () => {
+  it("puts the next appointment first, then the rest of the week and what comes after, only for the team of the athlete and the events of no team", async () => {
     const calls = api({
       "GET /events": () =>
         page([
@@ -275,22 +273,26 @@ describe("PersonalHome: appointments of the week and after", () => {
         ]),
       "GET /convocations": () => page([convocationOf(training({ id: "ev-a" }), "PENDING"), convocationOf(training({ id: "ev-c", title: "Aquile vs Delfini", type: "MATCH" }), "CONFIRMED")]),
     }).calls;
-    renderScreen(<PersonalHome />);
+    const { container } = renderScreen(<PersonalHome />);
 
-    const week = await screen.findByRole("table", { name: WEEK_TABLE });
-    await waitFor(() => expect(rowTitles(week)).toEqual(["Allenamento U16", "Cena sociale", "Aquile vs Delfini"]));
-    const later = screen.getByRole("table", { name: LATER_TABLE });
-    expect(rowTitles(later)).toEqual(["Allenamento di lunedì"]);
+    const next = await findNext("Allenamento U16");
+    expect(next).toHaveTextContent("Giovedì 12 novembre, 19:00");
+    expect(next).toHaveTextContent("Palazzetto · U16");
+    expect(within(next).getByText("La società aspetta la tua risposta")).toBeInTheDocument();
+    expect(within(next).getByRole("button", { name: "Ci sono: Sara Conti" })).toHaveAttribute("aria-pressed", "false");
 
-    const trainingRow = within(rowOf(week, "Allenamento U16"));
-    expect(trainingRow.getByText("Gio 12 nov · 19:00")).toBeInTheDocument();
-    expect(trainingRow.getByText("Allenamento · U16")).toBeInTheDocument();
-    expect(trainingRow.getByText("Palazzetto")).toBeInTheDocument();
-    expect(trainingRow.getByText("Da rispondere")).toBeInTheDocument();
-    expect(within(rowOf(week, "Aquile vs Delfini")).getByText("Confermato")).toBeInTheDocument();
-    expect(within(rowOf(week, "Cena sociale")).getByText("Nessuna risposta richiesta")).toBeInTheDocument();
-    expect(within(week).queryByRole("columnheader", { name: "Atleta" })).not.toBeInTheDocument();
-    expect(within(week).getByRole("columnheader", { name: "La tua risposta" })).toBeInTheDocument();
+    const week = screen.getByRole("list", { name: WEEK_LIST });
+    expect(lines(week)).toEqual([expect.stringContaining("Cena sociale"), expect.stringContaining("Aquile vs Delfini")]);
+    const later = screen.getByRole("list", { name: LATER_LIST });
+    expect(lines(later)).toEqual([expect.stringContaining("Allenamento di lunedì")]);
+    expect(screen.queryByText("Allenamento Serie D")).not.toBeInTheDocument();
+
+    expect(lineOf(week, "Aquile vs Delfini")).toHaveTextContent("Sabato, 20:30 · Palazzetto");
+    expect(within(lineOf(week, "Aquile vs Delfini")).getByText("Confermato")).toBeInTheDocument();
+    expect(within(lineOf(week, "Cena sociale")).queryByText(/risposta|convocazione/i)).not.toBeInTheDocument();
+    expect(within(week).queryByText("Sara Conti")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Vedi tutto il calendario" })).toHaveAttribute("href", "/area-personale/calendario");
+    await expectNoA11yViolations(container);
 
     const request = calls.find((call) => call.path === "/events");
     expect(request?.query.get("from")).toBe(new Date(2026, 10, 12).toISOString());
@@ -304,25 +306,27 @@ describe("PersonalHome: appointments of the week and after", () => {
   it("keeps the first six appointments after the week", async () => {
     api({
       "GET /events": () =>
-        page(Array.from({ length: 9 }, (_, index) => training({ id: `ev-${index}`, title: `Allenamento ${index + 1}`, startsAt: at(11, 16 + index, 19) }))),
+        page([FIRST, ...Array.from({ length: 9 }, (_, index) => training({ id: `ev-${index}`, title: `Allenamento ${index + 1}`, startsAt: at(11, 16 + index, 19) }))]),
     });
     renderScreen(<PersonalHome />);
-    const later = await screen.findByRole("table", { name: LATER_TABLE });
-    await waitFor(() => expect(rowTitles(later)).toHaveLength(6));
-    expect(rowTitles(later)[5]).toBe("Allenamento 6");
+    const later = await screen.findByRole("list", { name: LATER_LIST });
+    expect(lines(later)).toHaveLength(6);
+    expect(lines(later)[5]).toContain("Allenamento 6");
   });
 
-  it("explains an empty week and an empty future", async () => {
+  it("says once that nothing is planned", async () => {
     api({ "GET /events": () => page([]) });
     renderScreen(<PersonalHome />);
-    expect(await screen.findByRole("heading", { name: "Nessun appuntamento questa settimana" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Nessun appuntamento nelle prossime settimane" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Nessun appuntamento in programma" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Questa settimana" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Più avanti" })).not.toBeInTheDocument();
   });
 
-  it("shows a loading state for the tables", async () => {
+  it("shows a loading state for the appointments, without holding back documents and payments", async () => {
     api({ "GET /events": () => new Promise(() => undefined) });
     renderScreen(<PersonalHome />);
-    expect(await screen.findAllByRole("status", { name: "Caricamento degli appuntamenti" })).toHaveLength(2);
+    expect(await screen.findByRole("status", { name: "Caricamento degli appuntamenti" })).toBeInTheDocument();
+    expect(await within(screen.getByRole("region", { name: "Pagamenti" })).findByText("1 quota da pagare")).toBeInTheDocument();
   });
 
   it("shows an error with a retry when the appointments cannot be loaded", async () => {
@@ -331,26 +335,26 @@ describe("PersonalHome: appointments of the week and after", () => {
     renderScreen(<PersonalHome />);
     const alert = await screen.findByRole("alert");
     await userEvent.click(within(alert).getByRole("button", { name: "Riprova" }));
-    expect(await screen.findByRole("table", { name: WEEK_TABLE })).toBeInTheDocument();
+    expect(await findNext()).toBeInTheDocument();
   });
 
   it("does not ask for convocations when the user cannot answer them", async () => {
     auth.me = { ...athleteMe(), permissions: athleteMe().permissions.filter((permission) => permission !== "convocations:respond") };
     const calls = api().calls;
     renderScreen(<PersonalHome />);
-    const week = await screen.findByRole("table", { name: WEEK_TABLE });
-    await waitFor(() => expect(rowTitles(week)).toEqual(["Allenamento U16"]));
+    const next = await findNext();
+    expect(within(next).queryByRole("button", { name: /^(Ci|Non ci) sono/ })).not.toBeInTheDocument();
     expect(calls.some((call) => call.path === "/convocations")).toBe(false);
   });
 
-  it("adds a column with the person when the user looks after more than one", async () => {
+  it("names the person on every line when the user looks after more than one", async () => {
     auth.me = guardianMe();
     const trainingEvent = training();
     api({
-      "GET /members/m-anna": () => ({ body: detailOf(member({ id: "m-anna", firstName: "Anna", lastName: "Conti", teams: [{ ...U16, category: null, position: null, jerseyNumber: null }] })) }),
-      "GET /members/m-marta": () => ({ body: detailOf(member({ id: "m-marta", firstName: "Marta", lastName: "Conti", teams: [{ ...U16, category: null, position: null, jerseyNumber: null }] })) }),
+      "GET /members/m-anna": () => ({ body: detailOf(member({ id: "m-anna", firstName: "Anna", lastName: "Conti", teams: [{ ...U16, category: null }] })) }),
+      "GET /members/m-marta": () => ({ body: detailOf(member({ id: "m-marta", firstName: "Marta", lastName: "Conti", teams: [{ ...U16, category: null }] })) }),
       "GET /fees": () => page([]),
-      "GET /events": () => page([trainingEvent]),
+      "GET /events": () => page([FIRST, trainingEvent]),
       "GET /convocations": () =>
         page([
           convocationOf(trainingEvent, "PENDING", memberRef("m-anna", "Anna", "Conti")),
@@ -358,10 +362,9 @@ describe("PersonalHome: appointments of the week and after", () => {
         ]),
     });
     renderScreen(<PersonalHome />);
-    const week = await screen.findByRole("table", { name: WEEK_TABLE });
-    expect(within(week).getByRole("columnheader", { name: "Atleta" })).toBeInTheDocument();
-    const anna = rowOf(week, "Allenamento U16: Anna Conti");
-    const marta = rowOf(week, "Allenamento U16: Marta Conti");
+    const week = await screen.findByRole("list", { name: WEEK_LIST });
+    const anna = lineOf(week, /Allenamento U16.*Anna Conti/);
+    const marta = lineOf(week, /Allenamento U16.*Marta Conti/);
     expect(within(anna).getByText("Anna Conti")).toBeInTheDocument();
     expect(within(anna).getByText("Da rispondere")).toBeInTheDocument();
     expect(within(marta).getByText("Marta Conti")).toBeInTheDocument();
@@ -376,32 +379,33 @@ describe("PersonalHome: appointments of the week and after", () => {
             id: "m-sara",
             firstName: "Sara",
             lastName: "Conti",
-            teams: [{ ...U16, category: null, position: null, jerseyNumber: null }],
+            teams: [{ ...U16, category: null }],
             documents: [indicator({ key: "MEDICAL_CERTIFICATE", name: "Certificato medico", status: "EXPIRED", expiresAt: "2026-10-01", daysRemaining: -42 })],
           }),
         ),
       }),
     });
     renderScreen(<PersonalHome />);
-    const week = await screen.findByRole("table", { name: WEEK_TABLE });
-    expect(await within(week).findByText("Non sei convocabile: controlla i documenti")).toBeInTheDocument();
-    await userEvent.click(within(week).getByRole("button", { name: "Allenamento U16" }));
+    const next = await findNext();
+    expect(within(next).getByText("Non sei convocabile: controlla i documenti")).toBeInTheDocument();
+    expect(within(next).queryByRole("button", { name: /^Ci sono/ })).not.toBeInTheDocument();
+    await userEvent.click(within(next).getByRole("button", { name: "Allenamento U16" }));
     const dialog = await screen.findByRole("dialog", { name: "Allenamento U16" });
     expect(within(dialog).getByText("Non sei convocabile: controlla i documenti")).toBeInTheDocument();
     expect(within(dialog).getByRole("link", { name: "Apri documenti" })).toHaveAttribute("href", "/area-personale/documenti");
-    expect(within(dialog).queryByRole("button", { name: /Confermo la presenza/ })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: /^Ci sono/ })).not.toBeInTheDocument();
   });
 
   it("does not claim the athlete cannot be convocated when nothing says so", async () => {
     api({
       "GET /members/m-sara": () => ({
-        body: detailOf(member({ id: "m-sara", firstName: "Sara", lastName: "Conti", teams: [{ ...U16, category: null, position: null, jerseyNumber: null }] })),
+        body: detailOf(member({ id: "m-sara", firstName: "Sara", lastName: "Conti", teams: [{ ...U16, category: null }] })),
       }),
     });
     renderScreen(<PersonalHome />);
-    const week = await screen.findByRole("table", { name: WEEK_TABLE });
-    expect(await within(week).findByText("Nessuna convocazione")).toBeInTheDocument();
-    expect(within(week).queryByText(/Non sei convocabile/)).not.toBeInTheDocument();
+    const next = await findNext();
+    expect(within(next).getByText("Nessuna convocazione")).toBeInTheDocument();
+    expect(screen.queryByText(/Non sei convocabile/)).not.toBeInTheDocument();
   });
 });
 
@@ -414,7 +418,7 @@ describe("PersonalHome: answering from an appointment", () => {
       "GET /events": () => page([trainingEvent]),
       "GET /convocations": () => page([stored]),
       [`PUT /convocations/${initial.id}/response`]: (request) => {
-        const body = request.body as { status: "CONFIRMED" | "DECLINED"; reason?: string };
+        const body = request.body as { status: "CONFIRMED" | "DECLINED"; reason?: DeclineReason };
         stored = { ...stored, status: body.status, declineReason: body.reason ?? null };
         return { body: stored };
       },
@@ -424,9 +428,9 @@ describe("PersonalHome: answering from an appointment", () => {
   }
 
   async function openTraining() {
-    const week = await screen.findByRole("table", { name: WEEK_TABLE });
-    await userEvent.click(await within(week).findByRole("button", { name: "Allenamento U16" }));
-    return { week, dialog: await screen.findByRole("dialog", { name: "Allenamento U16" }) };
+    const next = await findNext();
+    await userEvent.click(within(next).getByRole("button", { name: "Allenamento U16" }));
+    return { next, dialog: await screen.findByRole("dialog", { name: "Allenamento U16" }) };
   }
 
   it("opens the event on click, with its details and the two buttons to answer", async () => {
@@ -435,43 +439,76 @@ describe("PersonalHome: answering from an appointment", () => {
     const { dialog } = await openTraining();
     expect(dialog).toHaveAccessibleDescription("Giovedì 12 novembre · 19:00–20:30 · Palazzetto");
     expect(within(dialog).getByText("Allenamento · U16")).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: "Confermo la presenza di Sara Conti" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Ci sono: Sara Conti" })).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Non ci sono: Sara Conti" })).toBeInTheDocument();
     await expectNoA11yViolations(dialog);
+  });
+
+  it("answers yes from the panel, without opening the event", async () => {
+    const calls = answerApi(convocationOf(trainingEvent, "PENDING"));
+    renderScreen(<PersonalHome />);
+    const next = await findNext();
+    await userEvent.click(within(next).getByRole("button", { name: "Ci sono: Sara Conti" }));
+    expect(await within(next).findByText("Presenza confermata")).toBeInTheDocument();
+    expect(within(next).getByRole("button", { name: "Ci sono: Sara Conti" })).toHaveAttribute("aria-pressed", "true");
+    expect(calls.find((call) => call.method === "PUT")?.body).toEqual({ status: "CONFIRMED" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("asks for the optional reason when the answer from the panel is no", async () => {
+    const calls = answerApi(convocationOf(trainingEvent, "PENDING"));
+    renderScreen(<PersonalHome />);
+    const next = await findNext();
+    await userEvent.click(within(next).getByRole("button", { name: "Non ci sono: Sara Conti" }));
+    const dialog = await screen.findByRole("dialog", { name: "Allenamento U16" });
+    expect(calls.some((call) => call.method === "PUT")).toBe(false);
+    await userEvent.selectOptions(within(dialog).getByLabelText("Motivo (facoltativo)"), "Famiglia");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Conferma che non ci sono" }));
+    await waitFor(() => expect(calls.find((call) => call.method === "PUT")?.body).toEqual({ status: "DECLINED", reason: "FAMILY" }));
+    expect(await within(next).findByText("Assenza comunicata")).toBeInTheDocument();
+  });
+
+  it("explains in the panel a refusal of the server", async () => {
+    answerApi(convocationOf(trainingEvent, "PENDING"), {
+      "PUT /convocations/cv-ev-train-m-sara/response": () => problem(409, "event_started"),
+    });
+    renderScreen(<PersonalHome />);
+    const next = await findNext();
+    await userEvent.click(within(next).getByRole("button", { name: "Ci sono: Sara Conti" }));
+    expect(await within(next).findByText("L'evento è già iniziato.")).toBeInTheDocument();
   });
 
   it("confirms the presence, refreshes the lists and lets the athlete change her mind", async () => {
     const calls = answerApi(convocationOf(trainingEvent, "PENDING"));
     renderScreen(<PersonalHome />);
-    const { week, dialog } = await openTraining();
-    await userEvent.click(within(dialog).getByRole("button", { name: "Confermo la presenza di Sara Conti" }));
+    const { next, dialog } = await openTraining();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Ci sono: Sara Conti" }));
 
-    expect(await screen.findByText("Presenza confermata")).toBeInTheDocument();
+    await waitFor(() => expect(within(next).getByText("Presenza confermata")).toBeInTheDocument());
     expect(calls.find((call) => call.method === "PUT")?.body).toEqual({ status: "CONFIRMED" });
-    await waitFor(() => expect(within(rowOf(week, "Allenamento U16")).getByText("Confermato")).toBeInTheDocument());
     expect(calls.filter((call) => call.path === "/convocations" && call.method === "GET").length).toBeGreaterThanOrEqual(2);
     expect(calls.filter((call) => call.path === "/events").length).toBeGreaterThanOrEqual(2);
 
-    await waitFor(() => expect(within(dialog).queryByRole("button", { name: /Confermo la presenza/ })).not.toBeInTheDocument());
+    await waitFor(() => expect(within(dialog).getByRole("button", { name: "Ci sono: Sara Conti" })).toHaveAttribute("aria-pressed", "true"));
     await userEvent.click(within(dialog).getByRole("button", { name: "Non ci sono: Sara Conti" }));
     await userEvent.click(within(dialog).getByRole("button", { name: "Conferma che non ci sono" }));
-    await waitFor(() => expect(within(rowOf(week, "Allenamento U16")).getByText("Rifiutato")).toBeInTheDocument());
+    await waitFor(() => expect(within(next).getByText("Assenza comunicata")).toBeInTheDocument());
     expect(calls.filter((call) => call.method === "PUT")).toHaveLength(2);
   });
 
   it("declines with an optional reason", async () => {
     const calls = answerApi(convocationOf(trainingEvent, "PENDING"));
     renderScreen(<PersonalHome />);
-    const { week, dialog } = await openTraining();
+    const { next, dialog } = await openTraining();
     await userEvent.click(within(dialog).getByRole("button", { name: "Non ci sono: Sara Conti" }));
-    await userEvent.type(within(dialog).getByLabelText("Motivo (facoltativo)"), "Ho l'esame");
+    await userEvent.selectOptions(within(dialog).getByLabelText("Motivo (facoltativo)"), "Famiglia");
     await userEvent.click(within(dialog).getByRole("button", { name: "Conferma che non ci sono" }));
 
     expect(await screen.findByText("Risposta registrata")).toBeInTheDocument();
-    expect(calls.find((call) => call.method === "PUT")?.body).toEqual({ status: "DECLINED", reason: "Ho l'esame" });
-    await waitFor(() => expect(within(rowOf(week, "Allenamento U16")).getByText("Rifiutato")).toBeInTheDocument());
-    expect(await within(dialog).findByText("Motivo: Ho l'esame")).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: "Confermo la presenza di Sara Conti" })).toBeInTheDocument();
+    expect(calls.find((call) => call.method === "PUT")?.body).toEqual({ status: "DECLINED", reason: "FAMILY" });
+    await waitFor(() => expect(within(next).getByText("Assenza comunicata")).toBeInTheDocument());
+    expect(await within(dialog).findByText("Motivo: Famiglia")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Ci sono: Sara Conti" })).toBeInTheDocument();
   });
 
   it("explains a refusal of the server when the event started meanwhile", async () => {
@@ -480,15 +517,15 @@ describe("PersonalHome: answering from an appointment", () => {
     });
     renderScreen(<PersonalHome />);
     const { dialog } = await openTraining();
-    await userEvent.click(within(dialog).getByRole("button", { name: "Confermo la presenza di Sara Conti" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Ci sono: Sara Conti" }));
     expect(await within(dialog).findByText("L'evento è già iniziato.")).toBeInTheDocument();
   });
 
   it("opens from the keyboard and gives the focus back to the event when it closes", async () => {
     answerApi(convocationOf(trainingEvent, "PENDING"));
     renderScreen(<PersonalHome />);
-    const week = await screen.findByRole("table", { name: WEEK_TABLE });
-    const button = await within(week).findByRole("button", { name: "Allenamento U16" });
+    const next = await findNext();
+    const button = within(next).getByRole("button", { name: "Allenamento U16" });
     button.focus();
     await userEvent.keyboard("{Enter}");
     const dialog = await screen.findByRole("dialog", { name: "Allenamento U16" });
@@ -498,14 +535,14 @@ describe("PersonalHome: answering from an appointment", () => {
     await waitFor(() => expect(button).toHaveFocus());
   });
 
-  it("opens from any cell of the row with the mouse, and gives the focus back to the event when it closes", async () => {
-    answerApi(convocationOf(trainingEvent, "PENDING"));
+  it("opens from any point of the line with the mouse, and gives the focus back to the event when it closes", async () => {
+    answerApi(convocationOf(trainingEvent, "PENDING"), { "GET /events": () => page([FIRST, trainingEvent]) });
     renderScreen(<PersonalHome />);
-    const week = await screen.findByRole("table", { name: WEEK_TABLE });
-    await userEvent.click(await within(week).findByText("Palazzetto"));
+    const week = await screen.findByRole("list", { name: WEEK_LIST });
+    await userEvent.click(await within(week).findByText("Giovedì, 19:00 · Palazzetto"));
     await screen.findByRole("dialog", { name: "Allenamento U16" });
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(within(week).getByRole("button", { name: "Allenamento U16" })).toHaveFocus());
+    await waitFor(() => expect(lineOf(week, "Allenamento U16")).toHaveFocus());
   });
 
   it("answers for the right child when the guardian has more than one", async () => {
@@ -514,10 +551,10 @@ describe("PersonalHome: answering from an appointment", () => {
     const marta = memberRef("m-marta", "Marta", "Conti");
     let martaStatus: ConvocationStatus = "PENDING";
     const calls = api({
-      "GET /members/m-anna": () => ({ body: detailOf(member({ id: "m-anna", firstName: "Anna", lastName: "Conti", teams: [{ ...U16, category: null, position: null, jerseyNumber: null }] })) }),
-      "GET /members/m-marta": () => ({ body: detailOf(member({ id: "m-marta", firstName: "Marta", lastName: "Conti", teams: [{ ...U16, category: null, position: null, jerseyNumber: null }] })) }),
+      "GET /members/m-anna": () => ({ body: detailOf(member({ id: "m-anna", firstName: "Anna", lastName: "Conti", teams: [{ ...U16, category: null }] })) }),
+      "GET /members/m-marta": () => ({ body: detailOf(member({ id: "m-marta", firstName: "Marta", lastName: "Conti", teams: [{ ...U16, category: null }] })) }),
       "GET /fees": () => page([]),
-      "GET /events": () => page([trainingEvent]),
+      "GET /events": () => page([FIRST, trainingEvent]),
       "GET /convocations": () => page([convocationOf(trainingEvent, "PENDING", anna), convocationOf(trainingEvent, martaStatus, marta)]),
       "PUT /convocations/cv-ev-train-m-marta/response": () => {
         martaStatus = "CONFIRMED";
@@ -525,36 +562,36 @@ describe("PersonalHome: answering from an appointment", () => {
       },
     }).calls;
     renderScreen(<PersonalHome />);
-    const week = await screen.findByRole("table", { name: WEEK_TABLE });
-    await userEvent.click(await within(week).findByRole("button", { name: "Allenamento U16: Marta Conti" }));
+    const week = await screen.findByRole("list", { name: WEEK_LIST });
+    await userEvent.click(lineOf(week, /Allenamento U16.*Marta Conti/));
     const dialog = await screen.findByRole("dialog", { name: "Allenamento U16" });
     expect(within(dialog).queryByRole("button", { name: /Anna Conti/ })).not.toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole("button", { name: "Confermo la presenza di Marta Conti" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Ci sono: Marta Conti" }));
     await screen.findByText("Presenza confermata");
     expect(calls.find((call) => call.method === "PUT")?.path).toBe("/convocations/cv-ev-train-m-marta/response");
-    await waitFor(() => expect(within(rowOf(week, "Allenamento U16: Marta Conti")).getByText("Confermato")).toBeInTheDocument());
-    expect(within(rowOf(week, "Allenamento U16: Anna Conti")).getByText("Da rispondere")).toBeInTheDocument();
+    await waitFor(() => expect(within(lineOf(week, /Allenamento U16.*Marta Conti/)).getByText("Confermato")).toBeInTheDocument());
+    expect(within(lineOf(week, /Allenamento U16.*Anna Conti/)).getByText("Da rispondere")).toBeInTheDocument();
   });
 
   it("tells that an event already started and does not offer to answer it", async () => {
     const morning = training({ id: "ev-morning", title: "Allenamento del mattino", startsAt: at(11, 12, 8), endsAt: at(11, 12, 9, 30) });
     api({ "GET /events": () => page([morning]), "GET /convocations": () => page([convocationOf(morning, "PENDING")]) });
     renderScreen(<PersonalHome />);
-    const week = await screen.findByRole("table", { name: WEEK_TABLE });
+    const week = await screen.findByRole("list", { name: WEEK_LIST });
     expect(await within(week).findByText("Senza risposta")).toBeInTheDocument();
-    await userEvent.click(within(week).getByRole("button", { name: "Allenamento del mattino" }));
+    await userEvent.click(lineOf(week, "Allenamento del mattino"));
     const dialog = await screen.findByRole("dialog", { name: "Allenamento del mattino" });
     expect(within(dialog).getByText("L'evento è già iniziato: non si può più rispondere.")).toBeInTheDocument();
-    expect(within(dialog).queryByRole("button", { name: /Confermo la presenza|Non ci sono/ })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: /^(Ci|Non ci) sono/ })).not.toBeInTheDocument();
   });
 
   it("keeps the answer given to an event that already started, read only", async () => {
     const morning = training({ id: "ev-morning", title: "Allenamento del mattino", startsAt: at(11, 12, 8), endsAt: at(11, 12, 9, 30) });
     api({ "GET /events": () => page([morning]), "GET /convocations": () => page([convocationOf(morning, "CONFIRMED")]) });
     renderScreen(<PersonalHome />);
-    const week = await screen.findByRole("table", { name: WEEK_TABLE });
+    const week = await screen.findByRole("list", { name: WEEK_LIST });
     expect(await within(week).findByText("Confermato")).toBeInTheDocument();
-    await userEvent.click(within(week).getByRole("button", { name: "Allenamento del mattino" }));
+    await userEvent.click(lineOf(week, "Allenamento del mattino"));
     const dialog = await screen.findByRole("dialog", { name: "Allenamento del mattino" });
     expect(within(dialog).getByText("L'evento è già iniziato: non si può più cambiare la risposta.")).toBeInTheDocument();
     expect(within(dialog).queryByRole("button", { name: /Non ci sono/ })).not.toBeInTheDocument();
@@ -564,22 +601,21 @@ describe("PersonalHome: answering from an appointment", () => {
     const cancelled = training({ id: "ev-cancelled", title: "Allenamento annullato", status: "CANCELLED" });
     api({ "GET /events": () => page([cancelled]), "GET /convocations": () => page([convocationOf(cancelled, "PENDING")]) });
     renderScreen(<PersonalHome />);
-    const week = await screen.findByRole("table", { name: WEEK_TABLE });
+    const week = await screen.findByRole("list", { name: WEEK_LIST });
     expect(await within(week).findByText("Annullato")).toBeInTheDocument();
-    await userEvent.click(within(week).getByRole("button", { name: "Allenamento annullato" }));
+    await userEvent.click(lineOf(week, "Allenamento annullato"));
     const dialog = await screen.findByRole("dialog", { name: "Allenamento annullato" });
     expect(within(dialog).getByText("Evento annullato: non c'è più nulla a cui rispondere.")).toBeInTheDocument();
-    expect(within(dialog).queryByRole("button", { name: /Confermo la presenza|Non ci sono/ })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: /^(Ci|Non ci) sono/ })).not.toBeInTheDocument();
   });
 
   it("shows an event of no team without any answer to give", async () => {
     const dinner = makeEvent({ id: "ev-dinner", type: "MEETING", title: "Cena sociale", startsAt: at(11, 13, 20), team: null });
     api({ "GET /events": () => page([dinner]) });
     renderScreen(<PersonalHome />);
-    const week = await screen.findByRole("table", { name: WEEK_TABLE });
-    await userEvent.click(await within(week).findByRole("button", { name: "Cena sociale" }));
+    await userEvent.click(within(await findNext("Cena sociale")).getByRole("button", { name: "Cena sociale" }));
     const dialog = await screen.findByRole("dialog", { name: "Cena sociale" });
     expect(within(dialog).getByText("Per questo evento non serve rispondere.")).toBeInTheDocument();
-    expect(within(dialog).queryByRole("button", { name: /Confermo la presenza|Non ci sono/ })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: /^(Ci|Non ci) sono/ })).not.toBeInTheDocument();
   });
 });

@@ -81,7 +81,13 @@ function RefereeForm({ state, onDone }: { state: RefereeDialogState; onDone: () 
           <Input label="Email" type="email" autoComplete="off" error={errors.email?.message} {...register("email")} />
           <Input label="Telefono" type="tel" autoComplete="off" error={errors.phone?.message} {...register("phone")} />
         </div>
-        <Textarea label="Note" rows={3} error={errors.notes?.message} {...register("notes")} />
+        <Textarea
+          label="Note"
+          rows={3}
+          hint="La persona può leggerle se chiede i suoi dati."
+          error={errors.notes?.message}
+          {...register("notes")}
+        />
       </form>
       <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <DialogClose asChild>

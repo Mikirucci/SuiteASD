@@ -78,9 +78,32 @@ export interface AddChildBody {
   birthDate: string;
   gender?: "FEMALE" | "MALE";
   relation: "PADRE" | "MADRE" | "TUTORE" | "ALTRO";
+  /** The version of the society's privacy notice the parent has read. */
+  privacyVersion: string;
+  /** The declaration of parental responsibility: the server records it together with the child. */
+  guardianDeclaration: true;
 }
 
 export function useAddChild() {
   const invalidate = useInvalidateMemberData();
   return useApiMutation((body: AddChildBody, client) => client.post<MemberDetail>("/me/children", body), { onSuccess: invalidate });
+}
+
+/** Whether a minor may have their own sign-in: only a parent decides, and only between 14 and 17 years. */
+export interface OwnAccess {
+  eligible: boolean;
+  allowed: boolean;
+}
+
+const ownAccessKey = (memberId: string) => ["own-access", memberId] as const;
+
+export function useOwnAccess(memberId: string, enabled: boolean) {
+  return useApiQuery<OwnAccess>(ownAccessKey(memberId), `/members/${memberId}/own-access`, { enabled });
+}
+
+export function useSetOwnAccess(memberId: string) {
+  const queryClient = useQueryClient();
+  return useApiMutation((allowed: boolean, client) => client.put<OwnAccess>(`/members/${memberId}/own-access`, { allowed }), {
+    onSuccess: (access) => queryClient.setQueryData(ownAccessKey(memberId), access),
+  });
 }

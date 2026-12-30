@@ -1,4 +1,4 @@
-/** Wire types of the fees API. Keep in sync with apps/api/src/modules/fees/schema.ts. */
+/** Wire types of the fees API. Keep in sync with the backend OpenAPI contract (docs/api/openapi.yaml in the SuiteASD-backend repository). */
 
 export type FeeKind = "ENROLLMENT" | "MONTHLY" | "EXTRA";
 export type PaymentMethod = "CASH" | "BANK_TRANSFER" | "CARD";
@@ -26,8 +26,6 @@ export interface Receipt {
   /** Zero-padded number, e.g. "0147". */
   code: string;
   issuedAt: string;
-  /** When the receipt notification went out to the payer and the administration; null until then. */
-  sentAt: string | null;
 }
 
 export interface Fee {
@@ -38,7 +36,6 @@ export interface Fee {
   feePlanId: string | null;
   description: string;
   amountCents: number;
-  currency: string;
   /** Calendar day, "YYYY-MM-DD". */
   dueDate: string;
   status: PaymentStatusCode;
@@ -60,7 +57,6 @@ export interface FeesSummary {
   incassatoCents: number;
   daIncassareCents: number;
   scadutoCents: number;
-  promemoriaInviati: number;
   paidCount: number;
   pendingCount: number;
   overdueCount: number;
@@ -71,11 +67,10 @@ export interface FeePlan {
   name: string;
   kind: FeeKind;
   amountCents: number;
-  currency: string;
-  teamId: string | null;
-  seasonId: string | null;
-  installments: number | null;
-  dueDay: number | null;
+  /** Teams the plan is billed to; empty = every active member of the society. */
+  teamIds: string[];
+  /** How many times the plan is paid. */
+  installments: number;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -89,24 +84,23 @@ export interface PayFeeBody {
   reference?: string;
 }
 
-export interface FeePlanBody {
+/** POST /fee-plans: creating the plan also creates its fees, one per target member and due date. */
+export interface CreateFeePlanBody {
   name: string;
   kind: FeeKind;
+  /** Amount of every installment. */
   amountCents: number;
-  teamId?: string | null;
-  installments?: number | null;
-  dueDay?: number | null;
-  isActive?: boolean;
+  /** Empty = every active member of the society. */
+  teamIds: string[];
+  /** One calendar day ("YYYY-MM-DD") per installment. */
+  dueDates: string[];
 }
 
-export interface GenerateFeesBody {
-  dueDate: string;
-  description?: string;
-}
-
-export interface GenerateFeesResult {
-  created: number;
-  skipped: number;
+/** PATCH /fee-plans/:id: amount, teams and dates stay as the fees were created. */
+export interface UpdateFeePlanBody {
+  name: string;
+  kind: FeeKind;
+  isActive: boolean;
 }
 
 /** Where a person stands in one plan: late if any fee is late, waiting if something is left to pay, settled otherwise. */

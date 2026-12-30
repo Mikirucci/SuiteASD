@@ -1,19 +1,19 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ClipboardList, Send } from "lucide-react";
-import Link from "next/link";
+import { ClipboardList, Send } from "lucide-react";
 import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DataBoundary } from "@/components/ui/data-boundary";
 import { EmptyState } from "@/components/ui/empty-state";
+import { BackLink } from "@/components/ui/page-header";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/features/auth/auth-provider";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { formatMatchDate, matchTitle, scoreOf } from "@/features/classifiche/format";
+import { formatMatchDate, matchTitle } from "@/features/classifiche/format";
 import type { Match } from "@/features/classifiche/types";
 import { describeError, useApiMutation, useApiQuery } from "@/lib/api";
 import { EvaluationDialog } from "./evaluation-dialog";
@@ -75,7 +75,6 @@ export function MatchReportView({ matchId }: { matchId: string }) {
   const matchData = match.data;
   const played = matchData?.status === "PLAYED";
   const title = matchData ? matchTitle(matchData) : (cards.data?.label ?? "Pagelle della partita");
-  const score = matchData ? scoreOf(matchData) : null;
   const details = matchData
     ? [
         matchData.round ? `Giornata ${matchData.round}` : null,
@@ -87,19 +86,10 @@ export function MatchReportView({ matchId }: { matchId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        href="/pagelle"
-        className="inline-flex min-h-11 items-center gap-2 self-start rounded-md text-sm font-semibold text-primary-fg hover:underline"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Tutte le pagelle
-      </Link>
+      <BackLink href="/pagelle">Tutte le pagelle</BackLink>
       <SectionHeading
         as="h1"
-        index={6}
-        label="Pagelle e statistiche"
         title={title}
-        highlight={score ?? undefined}
         description={details}
       />
 
@@ -144,7 +134,7 @@ export function MatchReportView({ matchId }: { matchId: string }) {
         }
       >
         <h2 className="sr-only">Giocatrici</h2>
-        <ul aria-label="Pagelle della partita" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul aria-label="Pagelle della partita" className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {entries.map((entry) => (
             <ReportCardItem
               key={entry.member.id}

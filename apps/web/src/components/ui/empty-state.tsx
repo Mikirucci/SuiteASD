@@ -19,10 +19,10 @@ export function EmptyState({ icon: Icon, title, description, action, as: Heading
       role="status"
       className={cn("flex flex-col items-center rounded-lg bg-surface px-6 py-12 text-center shadow-soft", className)}
     >
-      <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-md bg-primary-soft text-primary-fg">
-        <Icon className="size-6" />
+      <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-surface-muted text-fg-muted">
+        <Icon className="size-5" />
       </span>
-      <Heading className="mt-4 text-base font-bold tracking-title text-fg">{title}</Heading>
+      <Heading className="mt-4 text-base font-semibold tracking-title text-fg">{title}</Heading>
       {description ? <p className="mt-1 max-w-sm text-sm text-fg-muted">{description}</p> : null}
       {action ? <div className="mt-6">{action}</div> : null}
     </div>

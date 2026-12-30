@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "@/test/a11y";
 import { installFakeApi, pageOf, problem } from "@/test/fake-api";
 import { renderWithQuery } from "@/test/render-with-query";
+import { menuOfRow, pickFromMenu, pickFromRow } from "@/test/row-menu";
 import { BachecaPage } from "./bacheca-page";
 import { DRAFT, LONG_NOTICE, PINNED, SCHEDULED, TEAMS, TEAM_NOTICE, announcement } from "./test-fixtures";
 import type { Announcement } from "./types";
@@ -35,16 +36,16 @@ describe("BachecaPage as a reader", () => {
     installFakeApi(ROUTES);
     const { container } = renderWithQuery(<BachecaPage />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Le comunicazioni, in un posto solo." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Bacheca" })).toBeInTheDocument();
     const list = await screen.findByRole("list", { name: "Comunicazioni" });
     expect(within(list).getAllByRole("article")).toHaveLength(2);
     const pinned = within(list).getByRole("article", { name: "Palestra chiusa sabato" });
     expect(within(pinned).getByText("In evidenza")).toBeInTheDocument();
-    expect(within(pinned).getByText("Tutta la società")).toBeInTheDocument();
-    expect(within(within(list).getByRole("article", { name: "Convocazione U16 per il torneo" })).getByText("U16")).toBeInTheDocument();
+    expect(within(pinned).getByText(/^Tutta la società · /)).toBeInTheDocument();
+    expect(within(within(list).getByRole("article", { name: "Convocazione U16 per il torneo" })).getByText(/^U16 · /)).toBeInTheDocument();
 
     expect(screen.queryByRole("button", { name: "Nuova comunicazione" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Modifica|Elimina|Fissa/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Altre azioni di/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Filtra per stato" })).not.toBeInTheDocument();
     await expectNoA11yViolations(container);
   });
@@ -164,7 +165,7 @@ describe("BachecaPage as a manager", () => {
   it("edits an announcement keeping it published", async () => {
     const api = installFakeApi({ ...ROUTES, "PATCH /announcements/a-pinned": { body: PINNED } });
     renderWithQuery(<BachecaPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Modifica Palestra chiusa sabato" }));
+    await pickFromMenu("Altre azioni di Palestra chiusa sabato", "Modifica Palestra chiusa sabato");
     const dialog = await screen.findByRole("dialog", { name: "Modifica la comunicazione" });
     expect(within(dialog).getByLabelText("Pubblicazione")).toHaveValue("keep");
     const title = within(dialog).getByLabelText(/^Titolo/);
@@ -183,9 +184,9 @@ describe("BachecaPage as a manager", () => {
     const api = installFakeApi({ ...ROUTES, "PATCH /announcements/a-u16": { body: { ...TEAM_NOTICE, isPinned: true } } });
     renderWithQuery(<BachecaPage />);
     const item = await screen.findByRole("article", { name: "Convocazione U16 per il torneo" });
-    await userEvent.click(within(item).getByRole("button", { name: "Fissa in alto" }));
+    await pickFromRow(item, "Fissa in alto");
     await waitFor(() => expect(api.calls.find((call) => call.method === "PATCH")?.body).toEqual({ isPinned: true }));
-    expect(within(screen.getByRole("article", { name: "Palestra chiusa sabato" })).getByRole("button", { name: "Togli dall'alto" })).toBeInTheDocument();
+    expect(await menuOfRow(screen.getByRole("article", { name: "Palestra chiusa sabato" }))).toContain("Togli dall'alto");
   });
 
   it("deletes after confirmation and shows the server error if it fails", async () => {
@@ -195,7 +196,7 @@ describe("BachecaPage as a manager", () => {
       "DELETE /announcements/a-pinned": () => (failing ? problem(500, "internal") : { status: 204 }),
     });
     renderWithQuery(<BachecaPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Elimina Palestra chiusa sabato" }));
+    await pickFromMenu("Altre azioni di Palestra chiusa sabato", "Elimina Palestra chiusa sabato");
     const dialog = await screen.findByRole("dialog", { name: "Eliminare la comunicazione?" });
     await userEvent.click(within(dialog).getByRole("button", { name: "Elimina" }));
     expect(await within(dialog).findByText("Il servizio non è disponibile al momento. Riprova tra poco.")).toBeInTheDocument();

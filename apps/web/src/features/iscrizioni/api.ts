@@ -1,11 +1,11 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { api, useApiMutation, useApiQuery, type SessionResponse } from "@/lib/api";
+import { api, useApiMutation, useApiQuery, type GoogleCredential, type SessionResponse } from "@/lib/api";
 
 export type JoinLinkStatus = "ACTIVE" | "EXPIRED" | "REVOKED" | "EXHAUSTED";
 
-/** Enrolment link, as the administration sees it. Source of truth: apps/api/src/modules/enrolment/schema.ts. */
+/** Enrolment link, as the administration sees it. Source of truth: the backend OpenAPI contract (docs/api/openapi.yaml in the SuiteASD-backend repository). */
 export interface JoinLink {
   id: string;
   code: string;
@@ -60,8 +60,10 @@ export function useJoinInfo(code: string) {
 }
 
 export interface EnrolBody {
+  /** Instead of the account password. */
+  google?: GoogleCredential;
   kind: "ATLETA" | "GENITORE";
-  account: { email: string; password: string; firstName: string; lastName: string; phone?: string };
+  account: { email: string; password?: string; firstName: string; lastName: string; phone?: string };
   athlete: {
     firstName?: string;
     lastName?: string;
@@ -71,8 +73,27 @@ export interface EnrolBody {
     fieldRole?: string;
   };
   relation: "PADRE" | "MADRE" | "TUTORE" | "ALTRO";
+  /** Version of the privacy notice of the society the person saw. */
+  privacyVersion: string;
+  /** The parent declares to hold parental responsibility (or guardianship): needed when a guardian enrols a child. */
+  guardianDeclaration?: true;
 }
 
 export function enrol(code: string, body: EnrolBody): Promise<SessionResponse> {
   return api.post<SessionResponse>(`/join/${code}`, body, { auth: false });
+}
+
+export interface SocietyLinkBody {
+  code: string;
+  kind: EnrolBody["kind"];
+  athlete: EnrolBody["athlete"];
+  phone?: string;
+  relation: EnrolBody["relation"];
+  privacyVersion: string;
+  guardianDeclaration?: true;
+}
+
+/** Brings the signed-in personal account into the society of the code: the answer is a new session inside it. */
+export function linkToSociety(body: SocietyLinkBody): Promise<SessionResponse> {
+  return api.post<SessionResponse>("/me/society-link", body);
 }

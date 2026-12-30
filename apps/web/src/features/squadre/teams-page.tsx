@@ -2,7 +2,7 @@
 
 import { Plus, Search, SearchX, UsersRound } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Button, DataBoundary, EmptyState, Input, SectionHeading, Select } from "@/components/ui";
+import { Button, DataBoundary, EmptyState, Input, PageHeader, Select } from "@/components/ui";
 import type { Team } from "@/features/tesserati/types";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { usePermission } from "@/hooks/use-permission";
@@ -25,7 +25,7 @@ function countLabel(shown: number, total: number): string {
 
 /**
  * The teams of the society, on two levels: the title, then one row with search, gender and the new-team button, then
- * the cards, all of the same size and striped with the colour of the gender.
+ * the cards, all of the same size.
  */
 export function TeamsPage() {
   const canWrite = usePermission("teams:write");
@@ -88,12 +88,9 @@ export function TeamsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <SectionHeading
-        as="h1"
-        label="Squadre"
-        title="Le squadre della società."
-        highlight="squadre"
-        description="Apri una squadra per vedere i tesserati, i prossimi appuntamenti e le quote. Per aggiungere i tesserati manda il link d'iscrizione: gli atleti entrano nella squadra giusta da soli."
+      <PageHeader
+        title="Squadre"
+        description="Tesserati, appuntamenti e quote di ogni squadra."
       />
 
       {teams.length > 0 ? (
@@ -127,7 +124,7 @@ export function TeamsPage() {
             {newButton}
           </div>
           {/* Said to screen readers whenever the list changes, shown only when a filter narrows it */}
-          <p aria-live="polite" className={cn("flex items-center gap-3 text-sm font-semibold text-fg-muted", !filtering && "sr-only")}>
+          <p aria-live="polite" className={cn("flex items-center gap-3 text-sm font-medium text-fg-muted", !filtering && "sr-only")}>
             {countLabel(visible.length, teams.length)}
             {filtering && visible.length > 0 ? (
               <Button variant="ghost" size="sm" onClick={resetFilters}>

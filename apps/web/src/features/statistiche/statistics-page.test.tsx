@@ -42,7 +42,7 @@ describe("StatisticsPage hierarchy", () => {
     await renderOverview();
 
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole("heading", { level: 1, name: "La società in un colpo d'occhio." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Statistiche" })).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual([
       "Numeri principali",
       "Quote",
@@ -57,9 +57,15 @@ describe("StatisticsPage hierarchy", () => {
 
   it("gives every section a plain-language reading hint", async () => {
     await renderOverview();
-    for (const name of ["Quote", "Certificati medici", "Tesserati per squadra", "Prossimi eventi", "Ultimi risultati"]) {
-      const section = screen.getByRole("region", { name });
-      expect(within(section).getByText("Come leggere.")).toBeInTheDocument();
+    const hints = {
+      Quote: /^La barra divide le quote/,
+      "Certificati medici": /^Ogni riga conta i tesserati/,
+      "Tesserati per squadra": /^Ogni barra è lunga/,
+      "Prossimi eventi": /^Gli eventi in programma/,
+      "Ultimi risultati": /^Le partite giocate/,
+    };
+    for (const [name, hint] of Object.entries(hints)) {
+      expect(within(screen.getByRole("region", { name })).getByText(hint)).toBeInTheDocument();
     }
   });
 

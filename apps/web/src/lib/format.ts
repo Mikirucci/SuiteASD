@@ -36,6 +36,11 @@ export function formatDay(day: string): string {
   return new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short", year: "numeric" }).format(dayToDate(day));
 }
 
+/** "10 nov 2026" from an instant ("2026-11-10T09:00:00Z"), in the browser's time zone. */
+export function formatInstantDay(iso: string): string {
+  return new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
+}
+
 /** "10 nov" from "2026-11-10": the year is left out in lists. */
 export function formatDayShort(day: string): string {
   return new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short" }).format(dayToDate(day));
@@ -49,6 +54,11 @@ export function formatDateTime(iso: string): string {
 /** Singular/plural helper for counts: pluralize(2, "quota", "quote") -> "2 quote". */
 export function pluralize(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
+}
+
+/** Just the word that goes with a count shown on its own: pluralWord(2, "quota", "quote") -> "quote". */
+export function pluralWord(count: number, one: string, many: string): string {
+  return count === 1 ? one : many;
 }
 
 export function formatFileSize(bytes: number): string {

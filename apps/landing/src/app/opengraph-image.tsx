@@ -25,6 +25,8 @@ const APP_ICON = `data:image/svg+xml;utf8,${encodeURIComponent(
     `<path d="M8.17 15.366a16 16 0 0 1-1.713-11.69"/></g></svg>`,
 )}`;
 
+export const dynamic = "force-static";
+
 export default function OpenGraphImage() {
   return new ImageResponse(
     (

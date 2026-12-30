@@ -96,7 +96,7 @@ test.describe("Tesserati (01)", () => {
     await membersBackend(page);
     await page.goto("/tesserati");
 
-    await expect(page.getByRole("heading", { level: 1, name: "Tutti i tesserati, in ordine." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Tesserati" })).toBeVisible();
     const list = page.getByRole("list", { name: "Tesserati" });
     await expect(list.getByRole("listitem")).toHaveCount(PAGE_SIZE);
 
@@ -107,11 +107,11 @@ test.describe("Tesserati (01)", () => {
     await expect(anna.getByText("1 documento mancante: Certificato medico")).toBeVisible();
     await expect(list.getByRole("listitem").filter({ hasText: "In regola" }).first()).toBeVisible();
 
-    const summary = page.getByRole("group", { name: "Riepilogo" });
+    const summary = page.getByRole("region", { name: "Riepilogo" });
     await expect(summary).toContainText("Tesserati");
     await expect(summary).toContainText("27");
     await expect(summary).toContainText("4");
-    await expect(summary).toContainText("1documento mancante");
+    await expect(summary).toContainText(/1\s*documento mancante/);
     const pills = page.getByRole("group", { name: "Filtra per squadra" }).getByRole("button");
     await expect(pills).toHaveText(["Tutte", "U14", "U16", "U18", "Serie D", "Senza squadra"]);
 

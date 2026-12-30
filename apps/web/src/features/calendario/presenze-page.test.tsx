@@ -49,7 +49,7 @@ describe("PresenzePage check-in", () => {
     );
     const { container } = renderWithProviders(<PresenzePage />);
 
-    expect(screen.getByRole("heading", { level: 1, name: /Chi c'è, a colpo d'occhio\./ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Presenze" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Calendario" })).toHaveAttribute("href", "/calendario");
     const select = await screen.findByLabelText("Allenamento");
     expect(select).toHaveValue("ev-past");

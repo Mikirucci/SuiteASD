@@ -36,15 +36,17 @@ export function pageOf<T>(data: T[]): ApiAnswer {
 export interface MeOptions {
   permissions: string[];
   roles?: string[];
+  /** Whether the email of the signed-in user is confirmed (default true). */
+  emailVerified?: boolean;
   member?: { id: string; firstName: string; lastName: string } | null;
   children?: Array<{ memberId: string; firstName: string; lastName: string; relation: string }>;
 }
 
 /** Body of GET /me with the given permissions (the shared mock returns none). */
-export function meWith({ permissions, roles = ["ALLENATORE"], member = null, children = [] }: MeOptions) {
+export function meWith({ permissions, roles = ["ALLENATORE"], emailVerified = true, member = null, children = [] }: MeOptions) {
   const society = { id: "s1", name: "Aquile Volley" };
   return {
-    user: { id: "u1", email: "allenatore@aquilevolley.it", firstName: "Michele", lastName: "Rucci", phone: null },
+    user: { id: "u1", email: "allenatore@aquilevolley.it", firstName: "Michele", lastName: "Rucci", emailVerified, phone: null },
     society: { ...society, slug: "aquile-volley" },
     roles,
     permissions,
@@ -69,7 +71,9 @@ export async function routeApi(page: Page, me: MeOptions, handler: ApiHandler): 
     const url = new URL(request.url());
     const path = url.pathname.replace(/^\/api\/v1/, "");
     const key = `${request.method()} ${path}`;
-    const body = request.postDataJSON() as unknown;
+    // An uploaded file travels as the raw body: it has no JSON to record
+    const isJson = (request.headers()["content-type"] ?? "").includes("json");
+    const body = isJson ? (request.postDataJSON() as unknown) : null;
 
     const answer: ApiAnswer | undefined =
       key === "GET /me" && request.headers().authorization?.startsWith("Bearer ")

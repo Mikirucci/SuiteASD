@@ -1,5 +1,6 @@
 import {
-  Banknote,
+  ArrowLeftRight,
+  BadgePercent,
   Bell,
   Building2,
   Bus,
@@ -14,7 +15,10 @@ import {
   Megaphone,
   Medal,
   MessagesSquare,
+  Scale,
   Shirt,
+  TrendingDown,
+  TrendingUp,
   Trophy,
   Truck,
   UserCog,
@@ -39,6 +43,8 @@ export interface NavItem {
   exact?: boolean;
   /** Permission the user needs to see the item; absent = visible to everybody in the area. */
   permission?: string;
+  /** Permission needed to open the page, when it is weaker than the one that shows the menu item (readers can open it by address). */
+  access?: string;
 }
 
 /** A topic of the administration menu: an accordion that holds several items. */
@@ -54,7 +60,7 @@ export type NavEntry = NavItem | NavGroup;
 /** The two areas of the app: the administration and the personal area of athletes and guardians. */
 export interface ShellNavigation {
   entries: readonly NavEntry[];
-  /** Items pinned to the bottom bar on small screens (the menu button takes the last cell). */
+  /** Items pinned to the bottom bar on small screens (the menu button takes the last cell; notifications and profile are in the top bar). */
   bottomBar: readonly NavItem[];
   /** Where the logo leads. */
   homeHref: string;
@@ -75,7 +81,7 @@ export const ADMIN_ENTRIES: readonly NavEntry[] = [
     icon: Users,
     items: [
       { id: "tesserati", label: "Tesserati", href: "/tesserati", icon: Users, permission: "members:read" },
-      { id: "squadre", label: "Squadre", href: "/squadre", icon: UsersRound, permission: "teams:write" },
+      { id: "squadre", label: "Squadre", href: "/squadre", icon: UsersRound, permission: "teams:write", access: "teams:read" },
       { id: "staff", label: "Staff", href: "/altro/staff", icon: UserCog, permission: "staff:read" },
       { id: "inviti", label: "Accessi e inviti", href: "/inviti", icon: UserPlus, permission: "invitations:write" },
     ],
@@ -101,10 +107,22 @@ export const ADMIN_ENTRIES: readonly NavEntry[] = [
     items: [
       { id: "quote", label: "Pagamenti", href: "/quote", icon: Wallet, permission: "payments:read" },
       { id: "scadenze", label: "Scadenze e documenti", href: "/scadenze", icon: CalendarClock, permission: "documents:read" },
-      { id: "bilancio", label: "Bilancio", href: "/altro/bilancio", icon: Banknote, permission: "ledger:read" },
       { id: "sponsor", label: "Sponsor", href: "/altro/sponsor", icon: Handshake, permission: "sponsors:read" },
+      { id: "convenzioni", label: "Convenzioni", href: "/convenzioni", icon: BadgePercent, exact: true, permission: "promotions:read" },
+      { id: "societa", label: "La società", href: "/societa", icon: Building2, permission: "society:readLegal" },
     ],
   },
+  {
+    id: "movimenti",
+    label: "Movimenti",
+    icon: ArrowLeftRight,
+    items: [
+      { id: "entrate", label: "Entrate", href: "/altro/entrate", icon: TrendingUp, permission: "ledger:read" },
+      { id: "uscite", label: "Uscite", href: "/altro/uscite", icon: TrendingDown, permission: "ledger:read" },
+    ],
+  },
+  // The balance reads the movements: it is a section of its own, not one of the two
+  { id: "bilancio", label: "Bilancio", href: "/altro/bilancio", icon: Scale, permission: "ledger:read" },
   {
     id: "logistica",
     label: "Logistica",
@@ -122,6 +140,7 @@ export const ADMIN_ENTRIES: readonly NavEntry[] = [
     items: [
       { id: "notifiche", label: "Notifiche", href: "/notifiche", icon: Bell, permission: "notifications:readOwn" },
       { id: "bacheca", label: "Bacheca", href: "/altro/bacheca", icon: Megaphone, permission: "announcements:read" },
+      { id: "mie-convenzioni", label: "Le mie convenzioni", href: "/convenzioni/mie", icon: BadgePercent, permission: "promotions:readOwn" },
       { id: "automazioni", label: "Automazioni", href: "/automazioni", icon: Zap, permission: "automations:read" },
     ],
   },
@@ -142,15 +161,16 @@ export const PERSONAL_HOME_HREF = "/area-personale";
 /** Sections of the personal area, in sidebar order. */
 export const PERSONAL_NAV_ITEMS: readonly NavItem[] = [
   { id: "casa", label: "Home", href: PERSONAL_HOME_HREF, icon: House, exact: true },
+  { id: "calendario", label: "Calendario", href: `${PERSONAL_HOME_HREF}/calendario`, icon: CalendarDays },
   { id: "documenti", label: "Documenti", href: `${PERSONAL_HOME_HREF}/documenti`, icon: FileText },
   { id: "pagamenti", label: "Pagamenti", href: `${PERSONAL_HOME_HREF}/pagamenti`, icon: Wallet },
-  { id: "calendario", label: "Calendario", href: `${PERSONAL_HOME_HREF}/calendario`, icon: CalendarDays },
   { id: "classifica", label: "Classifica", href: `${PERSONAL_HOME_HREF}/classifica`, icon: Trophy },
+  { id: "convenzioni", label: "Convenzioni", href: `${PERSONAL_HOME_HREF}/convenzioni`, icon: BadgePercent },
   { id: "notifiche", label: "Notifiche", href: `${PERSONAL_HOME_HREF}/notifiche`, icon: Bell },
   { id: "profilo", label: "Profilo", href: `${PERSONAL_HOME_HREF}/profilo`, icon: UserRound },
 ];
 
-const PERSONAL_BOTTOM_BAR_IDS: readonly string[] = ["casa", "documenti", "calendario", "notifiche"];
+const PERSONAL_BOTTOM_BAR_IDS: readonly string[] = ["casa", "calendario", "documenti", "pagamenti"];
 
 export const PERSONAL_NAVIGATION: ShellNavigation = {
   entries: PERSONAL_NAV_ITEMS,
@@ -161,6 +181,17 @@ export const PERSONAL_NAVIGATION: ShellNavigation = {
 export function isActivePath(pathname: string, href: string, exact = href === "/"): boolean {
   if (exact) return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * Permission a path of the administration requires: the one of the most specific menu item the path belongs to
+ * (any path below an item's href counts, e.g. /tesserati/abc). Paths outside the menu need none.
+ */
+export function requiredPermission(pathname: string): string | undefined {
+  const item = ADMIN_ITEMS.filter((candidate) => candidate.href !== "/" && isActivePath(pathname, candidate.href, false)).reduce<
+    NavItem | undefined
+  >((best, candidate) => (best === undefined || candidate.href.length > best.href.length ? candidate : best), undefined);
+  return item?.access ?? item?.permission;
 }
 
 function canSee(item: NavItem, permissions: readonly string[]): boolean {

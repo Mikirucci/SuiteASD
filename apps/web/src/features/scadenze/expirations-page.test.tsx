@@ -102,21 +102,18 @@ describe("ExpirationsPage for staff: the document types", () => {
     const { container } = renderScreen(<ExpirationsPage />);
 
     const report = await screen.findByRole("region", { name: "Rendiconto dei documenti" });
-    expect(within(report).getByText("In regola").parentElement?.parentElement).toHaveTextContent("12 documenti");
-    expect(within(report).getByText("In scadenza").parentElement?.parentElement).toHaveTextContent("3 documenti");
-    expect(within(report).getByText("Scaduti").parentElement?.parentElement).toHaveTextContent("1 documento");
-    expect(within(report).getByText("Mancanti").parentElement?.parentElement).toHaveTextContent("2 documenti");
+    expect(within(report).getByText("In regola").parentElement).toHaveTextContent("12 documenti");
+    expect(within(report).getByText("In scadenza").parentElement).toHaveTextContent("3 documenti");
+    expect(within(report).getByText("Scaduti").parentElement).toHaveTextContent("1 documento");
+    expect(within(report).getByText("Mancanti").parentElement).toHaveTextContent("2 documenti");
 
     const cards = within(await screen.findByRole("list", { name: "Documenti" })).getAllByRole("listitem");
     expect(cards).toHaveLength(2);
     const [certificate, form] = cards as [HTMLElement, HTMLElement];
     expect(within(certificate).getByRole("link", { name: "Certificato medico" })).toHaveAttribute("href", "/scadenze/type-MEDICAL_CERTIFICATE");
-    expect(certificate).toHaveTextContent("Con scadenza · Richiesto a tutti · valido 365 giorni");
-    expect(within(certificate).getByText("persone in regola").previousElementSibling).toHaveTextContent("12");
-    expect(within(certificate).getByText("persone con il documento in scadenza").previousElementSibling).toHaveTextContent("3");
-    // expired and missing share the red preview
-    expect(within(certificate).getByText("persone con il documento scaduto o mancante").previousElementSibling).toHaveTextContent("3");
-    expect(within(form).getByText("persone in regola").previousElementSibling).toHaveTextContent("0");
+    expect(certificate).toHaveTextContent("Richiesto a tutti, con scadenza, valido 365 giorni");
+    for (const count of ["12 in regola", "3 in scadenza"]) expect(within(certificate).getByText(count)).toBeInTheDocument();
+    expect(form).not.toHaveTextContent("in regola");
     await expectNoA11yViolations(container);
   });
 
@@ -130,31 +127,35 @@ describe("ExpirationsPage for staff: the document types", () => {
     expect(screen.queryByRole("list", { name: "Scadenze di ottobre 2026" })).not.toBeInTheDocument();
   });
 
-  it("keeps the timeline with the nearest expiry selected, and shows the card of the avatar you pick", async () => {
+  it("has no chart of the upcoming expiries: only the totals and the cards", async () => {
+    const api = standardApi();
+    renderScreen(<ExpirationsPage />);
+    await screen.findByRole("list", { name: "Documenti" });
+    expect(screen.queryByRole("heading", { name: "Prossime scadenze" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Scadenze dei documenti nei prossimi mesi" })).not.toBeInTheDocument();
+    expect(api.calls.some((call) => call.path === "/documents/expirations")).toBe(false);
+  });
+
+  it("writes each total as a number with its unit beside it, and nothing underneath", async () => {
     standardApi();
     renderScreen(<ExpirationsPage />);
-    const timeline = await screen.findByRole("list", { name: "Scadenze dei documenti nei prossimi mesi" });
-    expect(within(timeline).getAllByRole("listitem")).toHaveLength(2);
-    expect(screen.getByText(/Giulia Rossi · Certificato medico/).parentElement).toHaveTextContent("— Scade tra 5 giorni");
-
-    await userEvent.click(screen.getByRole("button", { name: /Sara Conti, scade il 27 novembre 2026/ }));
-    expect(screen.getByText(/Sara Conti · Certificato medico/).parentElement).toHaveTextContent("— Scade tra 15 giorni");
-    expect(screen.getByText("Automatico")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Apri la scheda" })).toHaveAttribute("href", "/tesserati/m-sara");
-    expect(screen.getByRole("link", { name: "Automazioni" })).toHaveAttribute("href", "/automazioni");
+    const report = await screen.findByRole("region", { name: "Rendiconto dei documenti" });
+    // Colour only where somebody has to act: what is in order stays in the colour of the text
+    const tones = { "In regola": "text-fg", "In scadenza": "text-warning", Scaduti: "text-danger", Mancanti: "text-danger" } as const;
+    for (const [label, tone] of Object.entries(tones)) {
+      const tile = within(report).getByText(label).parentElement;
+      const figure = tile?.lastElementChild;
+      expect(figure, label).toHaveClass(tone);
+      // the unit lives inside the same coloured line: no subtitle element follows it
+      expect(figure?.querySelector("span"), label).toHaveTextContent(/^documen(to|ti)$/);
+      expect(tile?.children, label).toHaveLength(2);
+    }
   });
 
   it("explains that an expired certificate makes the athlete not callable", async () => {
     standardApi();
     renderScreen(<ExpirationsPage />);
     expect(await screen.findByText("Certificato scaduto, atleta non convocabile")).toBeInTheDocument();
-  });
-
-  it("shows the cards even when nothing is about to expire", async () => {
-    standardApi({ ...EXPIRATIONS, months: [{ month: "2026-10", items: [] }], overdue: [] });
-    renderScreen(<ExpirationsPage />);
-    expect(await screen.findByRole("list", { name: "Documenti" })).toBeInTheDocument();
-    expect(screen.queryByRole("list", { name: "Scadenze dei documenti nei prossimi mesi" })).not.toBeInTheDocument();
   });
 
   it("keeps the cards when only the previews cannot be loaded", async () => {
@@ -166,24 +167,6 @@ describe("ExpirationsPage for staff: the document types", () => {
     renderScreen(<ExpirationsPage />);
     expect(await screen.findByRole("link", { name: "Certificato medico" })).toBeInTheDocument();
     expect(await screen.findByText("Anteprima non disponibile")).toBeInTheDocument();
-  });
-
-  it("keeps the cards and offers a retry when only the timeline cannot be loaded", async () => {
-    let attempts = 0;
-    mockApi({
-      "GET /documents/expirations": () => {
-        attempts += 1;
-        return attempts === 1 ? problem(500, "internal_error") : { body: EXPIRATIONS };
-      },
-      "GET /document-types": () => page([CERTIFICATE_TYPE]),
-      "GET /document-types/report": () => ({ body: REPORT }),
-    });
-    renderScreen(<ExpirationsPage />);
-    expect(await screen.findByRole("link", { name: "Certificato medico" })).toBeInTheDocument();
-    const alert = await screen.findByRole("alert");
-    expect(within(alert).getByText("Scadenze non disponibili")).toBeInTheDocument();
-    await userEvent.click(within(alert).getByRole("button", { name: "Riprova" }));
-    expect(await screen.findByRole("list", { name: "Scadenze dei documenti nei prossimi mesi" })).toBeInTheDocument();
   });
 
   it("shows an error with a retry button when the document types cannot be loaded", async () => {

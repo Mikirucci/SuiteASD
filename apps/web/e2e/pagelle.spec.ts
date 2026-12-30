@@ -77,7 +77,7 @@ test.describe("pagelle", () => {
   test("the coach rates a player and publishes the report cards", async ({ page }) => {
     const { api } = await openAs(page, "/pagelle", { permissions: COACH });
 
-    await expect(page.getByRole("heading", { level: 1, name: /Ogni partita, ogni giocatrice/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Pagelle" })).toBeVisible();
     await page.getByRole("link", { name: /Aquile Volley 3-1 Delfini Volley/ }).click();
 
     await expect(page).toHaveURL(/\/pagelle\/partita\/m1$/);

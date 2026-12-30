@@ -48,10 +48,8 @@ export function TorneiPage() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        label="Tornei"
-        title="Ogni girone ha la sua classifica."
-        highlight="la sua classifica."
-        description="Gironi, partite e risultati del torneo: le classifiche si ricalcolano a ogni risultato inserito."
+        title="Tornei"
+        description="Gironi, partite e classifiche dei tornei."
       />
 
       {loadError ? (
@@ -89,7 +87,7 @@ export function TorneiPage() {
                 </TabsTrigger>
               ) : null}
             </TabsList>
-            <TabsContent value="classifiche" forceMount>
+            <TabsContent value="classifiche" forceMount hidden={tab !== "classifiche"}>
               {competition && groups.data && groups.data.length > 0 ? (
                 <div className="flex flex-col gap-8">
                   {groups.data.map((pool) => (

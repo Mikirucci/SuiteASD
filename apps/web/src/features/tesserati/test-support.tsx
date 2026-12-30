@@ -80,8 +80,9 @@ export const ATHLETE_PERMISSIONS = ["members:readOwn", "documents:readOwn", "tea
 
 export function meWith(permissions: string[]): MeResponse {
   return {
-    user: { id: "u1", email: "presidente@aquilevolley.it", firstName: "Michele", lastName: "Rucci", phone: null },
+    user: { id: "u1", email: "presidente@aquilevolley.it", firstName: "Michele", lastName: "Rucci", emailVerified: true, phone: null, twoFactorEnabled: false, twoFactorRequired: false, twoFactorGraceEndsAt: null },
     society: { id: "s1", name: "Aquile Volley", slug: "aquile-volley" },
+    signedUpAs: null,
     roles: ["ADMIN"],
     permissions,
     societies: [],
@@ -148,8 +149,8 @@ export function member(
   };
 }
 
-export const TEAM_U16 = { id: "t16", name: "U16", category: "U16", position: null, jerseyNumber: null };
-export const TEAM_SERIE_D = { id: "td", name: "Serie D", category: "Serie D", position: "Libero", jerseyNumber: 7 };
+export const TEAM_U16 = { id: "t16", name: "U16", category: "U16" };
+export const TEAM_SERIE_D = { id: "td", name: "Serie D", category: "Serie D" };
 
 export const SARA_CONTI = member({
   id: "m-sara",
@@ -213,6 +214,7 @@ export const CERTIFICATE_TYPE: DocumentType = {
   requiresExpiry: true,
   isRequired: true,
   validityDays: 365,
+  keepsFiles: true,
   createdAt: "2026-09-01T08:00:00.000Z",
   updatedAt: "2026-09-01T08:00:00.000Z",
 };
@@ -235,6 +237,7 @@ export function documentOf(overrides: Partial<MemberDocument> = {}): MemberDocum
       key: "MEDICAL_CERTIFICATE",
       name: "Certificato medico",
       requiresExpiry: true,
+      keepsFiles: true,
     },
     title: null,
     issuedAt: "2025-11-27",

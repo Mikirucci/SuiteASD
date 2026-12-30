@@ -1,69 +1,180 @@
 "use client";
 
+import { ArrowRight, FileText } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
-import { Select } from "@/components/ui";
-import { useApiQuery } from "@/lib/api";
-import { ResourceView } from "./crud/resource-view";
-import { LedgerSummary } from "./ledger-summary";
+import { Button, ButtonLink, Card, ErrorState, ProgressBar, Skeleton, StatGroup, StatGroupSkeleton, StatTile } from "@/components/ui";
+import { describeError, useApiQuery } from "@/lib/api";
+import { formatEuro, pluralize } from "@/lib/format";
 import { PageShell } from "./page-shell";
-import { ReportPanel } from "./report-panel";
-import { ledgerConfig } from "./resources/ledger";
-import type { LedgerReport } from "./types";
+import { PeriodBar } from "./period-bar";
+import { rangeQuery, type DayRange } from "./period";
+import { ReportDialog } from "./report-dialog";
+import { TrendChart } from "./trend-chart";
+import type { LedgerKind, LedgerSummary, LedgerTrend } from "./types";
+import { periodHref, usePeriod } from "./use-period";
 
-const YEARS_SHOWN = 5;
+/** The categories of one kind that are shown before "the others": enough to see where the money goes. */
+const CATEGORIES_SHOWN = 6;
 
-/** Bilancio: totals of the chosen year, then the entries of that year with the create/edit/delete flow. */
+const COLUMN = {
+  INCOME: { title: "Da dove arrivano i soldi", path: "/altro/entrate", open: "Apri le entrate", tone: "success" },
+  EXPENSE: { title: "Dove vanno i soldi", path: "/altro/uscite", open: "Apri le uscite", tone: "brand" },
+} as const;
+
+function OverviewSkeleton() {
+  return (
+    <div className="flex flex-col gap-6">
+      <StatGroupSkeleton label="Caricamento del bilancio" />
+      <Skeleton className="h-72 rounded-lg" />
+      <div className="grid gap-6 lg:grid-cols-2">
+        {[0, 1].map((index) => (
+          <Skeleton key={index} className="h-56 rounded-lg" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface BreakdownProps {
+  kind: LedgerKind;
+  summary: LedgerSummary;
+  range: DayRange;
+}
+
+/** Where the money of one kind comes from or goes to: the biggest categories as bars, each one a way into its page. */
+function Breakdown({ kind, summary, range }: BreakdownProps) {
+  const column = COLUMN[kind];
+  const shown = summary.categories.slice(0, CATEGORIES_SHOWN);
+  const others = summary.categories.length - shown.length;
+  const headingId = `breakdown-${kind.toLowerCase()}`;
+  return (
+    <Card as="section" aria-labelledby={headingId} className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id={headingId} className="text-lg font-semibold tracking-title text-fg">
+          {column.title}
+        </h2>
+        <ButtonLink href={periodHref(column.path, range)} variant="ghost" size="sm">
+          {column.open}
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </ButtonLink>
+      </div>
+      {shown.length === 0 ? (
+        <p className="text-sm text-fg-muted">Nessun movimento in questo periodo.</p>
+      ) : (
+        <ul aria-label={column.title} className="flex flex-col gap-4">
+          {shown.map((group) => (
+            <li key={group.category} className="flex flex-col gap-2">
+              <div className="flex items-baseline justify-between gap-3">
+                <Link
+                  href={periodHref(`${column.path}/${encodeURIComponent(group.category)}`, range)}
+                  className="min-w-0 break-words text-sm font-medium text-fg underline-offset-2 hover:underline"
+                >
+                  {group.category}
+                </Link>
+                <span className="shrink-0 text-sm font-semibold tabular-nums text-fg">
+                  {kind === "INCOME" ? "+" : "−"} {formatEuro(group.totalCents)}
+                </span>
+              </div>
+              <ProgressBar
+                label={`${column.title}: ${group.category}`}
+                value={group.totalCents}
+                max={summary.totalCents}
+                tone={column.tone}
+                valueText={`${Math.round((group.totalCents / summary.totalCents) * 100)}% del totale`}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+      {others > 0 ? (
+        <p className="text-sm text-fg-muted">
+          Più {pluralize(others, "altra categoria", "altre categorie")}: le trovi tutte con &laquo;{column.open}&raquo;.
+        </p>
+      ) : null}
+    </Card>
+  );
+}
+
+/**
+ * Bilancio: what is happening to the money of the club in the period. The totals first, then how incomes and expenses
+ * follow one another, then where the money comes from and where it goes: every category leads to its movements, and
+ * those lead to the section that produced them. It reads Entrate and Uscite; it has nothing of its own to write.
+ */
 export function BilancioPage() {
-  const currentYear = new Date().getFullYear();
-  const [year, setYear] = useState(currentYear);
-  const [category, setCategory] = useState("");
+  const period = usePeriod();
+  const [reportOpen, setReportOpen] = useState(false);
 
-  const report = useApiQuery<LedgerReport>(["ledger", "report", year], "/ledger/report", { query: { year } });
-  const categories = [...new Set((report.data?.categories ?? []).map((row) => row.category))].sort((a, b) => a.localeCompare(b, "it"));
-
-  const yearOptions = Array.from({ length: YEARS_SHOWN }, (_, index) => {
-    const value = String(currentYear - index);
-    return { value, label: value };
-  });
+  const range = rangeQuery(period.range);
+  const incomeFilters = { kind: "INCOME", ...range };
+  const expenseFilters = { kind: "EXPENSE", ...range };
+  const trend = useApiQuery<LedgerTrend>(["ledger", "trend", range], "/ledger/trend", { query: range });
+  const income = useApiQuery<LedgerSummary>(["ledger", "summary", incomeFilters], "/ledger/summary", { query: incomeFilters });
+  const expenses = useApiQuery<LedgerSummary>(["ledger", "summary", expenseFilters], "/ledger/summary", { query: expenseFilters });
+  const error = trend.error ?? income.error ?? expenses.error;
+  const loading = trend.isLoading || income.isLoading || expenses.isLoading;
+  const ready = trend.data && income.data && expenses.data ? { trend: trend.data, income: income.data, expenses: expenses.data } : null;
 
   return (
     <PageShell
-      label="Bilancio"
-      title="Entrate e uscite, chiare."
-      highlight="chiare."
-      description="Registra i movimenti della società e guarda i totali dell'anno, divisi per categoria."
+      title="Bilancio"
+      description="Quanto è entrato, quanto è uscito e cosa resta."
+      actions={
+        <Button variant="secondary" leftIcon={<FileText />} onClick={() => setReportOpen(true)}>
+          Report per il commercialista
+        </Button>
+      }
     >
       <div className="flex flex-col gap-6">
-        <Select
-          label="Anno"
-          className="max-w-40"
-          options={yearOptions}
-          value={String(year)}
-          onChange={(event) => {
-            setYear(Number(event.target.value));
-            setCategory("");
-          }}
-        />
-        <LedgerSummary year={year} report={report.data} isLoading={report.isLoading} error={report.error} onRetry={() => void report.refetch()} />
-        <ReportPanel year={year} />
-        <ResourceView
-          config={ledgerConfig}
-          extraQuery={{ from: `${year}-01-01`, to: `${year}-12-31`, category: category || undefined }}
-          extraFiltersActive={category !== ""}
-          onResetExtraFilters={() => setCategory("")}
-          toolbarExtra={
-            categories.length > 0 ? (
-              <Select
-                label="Categoria"
-                className="max-w-xs"
-                options={[{ value: "", label: "Tutte le categorie" }, ...categories.map((name) => ({ value: name, label: name }))]}
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
+        <PeriodBar period={period} />
+
+        {loading ? <OverviewSkeleton /> : null}
+        {error ? (
+          <ErrorState
+            title="Bilancio non disponibile"
+            message={describeError(error)}
+            onRetry={() => {
+              void trend.refetch();
+              void income.refetch();
+              void expenses.refetch();
+            }}
+          />
+        ) : null}
+        {ready ? (
+          <>
+            <StatGroup label="Riepilogo del periodo">
+              <StatTile label="Entrate" value={formatEuro(ready.trend.totals.incomeCents)} note={pluralize(ready.income.count, "entrata", "entrate")} />
+              <StatTile label="Uscite" value={formatEuro(ready.trend.totals.expenseCents)} note={pluralize(ready.expenses.count, "spesa", "spese")} />
+              <StatTile
+                label="Saldo"
+                tone={ready.trend.totals.balanceCents < 0 ? "danger" : "default"}
+                value={`${ready.trend.totals.balanceCents < 0 ? "− " : ""}${formatEuro(Math.abs(ready.trend.totals.balanceCents))}`}
+                note={ready.trend.totals.balanceCents < 0 ? "Hai speso più di quanto è entrato" : "Entrate meno uscite"}
               />
-            ) : undefined
-          }
-        />
+              <StatTile
+                label="Da altre sezioni"
+                value={formatEuro(ready.income.linkedCents + ready.expenses.linkedCents)}
+                note="nate da quote, sponsor e costi delle altre sezioni"
+              />
+            </StatGroup>
+
+            <section aria-labelledby="trend-heading" className="flex flex-col gap-4">
+              <h2 id="trend-heading" className="text-lg font-semibold tracking-title text-fg">
+                Andamento
+              </h2>
+              <Card>
+                <TrendChart trend={ready.trend} />
+              </Card>
+            </section>
+
+            <div className="grid items-start gap-6 lg:grid-cols-2">
+              <Breakdown kind="INCOME" summary={ready.income} range={period.range} />
+              <Breakdown kind="EXPENSE" summary={ready.expenses} range={period.range} />
+            </div>
+          </>
+        ) : null}
       </div>
+      <ReportDialog range={period.range} open={reportOpen} onOpenChange={setReportOpen} />
     </PageShell>
   );
 }

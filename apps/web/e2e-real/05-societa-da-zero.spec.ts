@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DEMO_PASSWORD } from "./support/session";
+import { markEmailVerified } from "./support/verify-email";
 
 // The hand-made people test, replayed on the real stack: a brand new society built from the interface only (no demo seed).
 // The tests run in order and share what the previous ones produced (the two links), like the people did.
@@ -22,6 +23,7 @@ const rita: Person = { firstName: "Rita", lastName: "Bianchi", email: `rita.${st
 const davide: Person = { firstName: "Davide", lastName: "Neri", email: `davide.${stamp}@example.it` };
 const elena: Person = { firstName: "Elena", lastName: "Verdi", email: `elena.${stamp}@example.it` };
 const SARA = { firstName: "Sara", lastName: "Verdi", fullName: "Sara Verdi", birthDate: "2014-05-20" };
+const LUCA = { firstName: "Luca", lastName: "Verdi", fullName: "Luca Verdi", birthDate: "2016-02-29" };
 
 const links = { invitation: "", enrolment: "" };
 
@@ -57,14 +59,19 @@ function pathOf(text: string | null, pattern: RegExp): string {
 test.describe("società nuova, dalla registrazione alle convocazioni, sul backend reale", () => {
   test("Rita registra la società e trova la home con il percorso Per iniziare e il menu a gruppi", async ({ page }) => {
     await page.goto("/registrazione");
-    await page.getByLabel("Nome della società").fill(SOCIETY);
-    await page.getByRole("button", { name: "Continua" }).click();
-
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
     await page.getByRole("textbox", { name: "Nome", exact: true }).fill(rita.firstName);
     await page.getByRole("textbox", { name: "Cognome", exact: true }).fill(rita.lastName);
-    await page.getByLabel("Email").fill(rita.email);
+    await page.getByRole("textbox", { name: "Email" }).fill(rita.email);
     await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
     await page.getByLabel("Ripeti la password").fill(DEMO_PASSWORD);
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+    await page.getByLabel("Nome della società").fill(SOCIETY);
+    await page.getByLabel("Sport").selectOption("VOLLEY");
+    await page.getByLabel("Tipo di società").selectOption("ASD");
+    await page.getByLabel("Quanti atleti").selectOption("UP_TO_50");
+    await page.getByRole("checkbox", { name: /Dichiaro di avere i poteri/ }).check();
+    await page.getByRole("checkbox", { name: /clausole indicate al punto 13/ }).check();
     await page.getByRole("button", { name: "Crea la società" }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: /Ciao Rita/ })).toBeVisible();
@@ -73,6 +80,9 @@ test.describe("società nuova, dalla registrazione alle convocazioni, sul backen
     for (const group of ["Persone", "Attività sportiva", "Amministrazione", "Logistica", "Comunicazione"]) {
       await expect(menu.getByRole("button", { name: new RegExp(`^${group}`) })).toBeVisible();
     }
+    // A new administrator is asked to confirm the email before inviting: the banner says so
+    await expect(page.getByRole("region", { name: "Verifica la tua email" })).toBeVisible();
+    markEmailVerified(rita.email);
   });
 
   test("Rita crea la squadra Rosa Under 16 dal percorso e la ritrova in elenco", async ({ page }) => {
@@ -143,6 +153,7 @@ test.describe("società nuova, dalla registrazione alle convocazioni, sul backen
     await page.getByRole("textbox", { name: "Nome", exact: true }).fill(davide.firstName);
     await page.getByRole("textbox", { name: "Cognome", exact: true }).fill(davide.lastName);
     await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Entra nella società" }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: /Ciao Davide/ })).toBeVisible();
@@ -167,6 +178,15 @@ test.describe("società nuova, dalla registrazione alle convocazioni, sul backen
     await expect(card).toHaveCount(1);
     await expect(card).toContainText("Allenatore");
     await expect(card).toContainText(davide.email);
+
+    // A coach sees the players of the teams on their card only: without this step Davide would see nobody
+    await card.getByRole("button", { name: /^Altre azioni/ }).click();
+    await page.getByRole("menuitem", { name: /^Squadre seguite/ }).click();
+    const followed = page.getByRole("dialog", { name: "Squadre seguite" });
+    await followed.getByRole("checkbox", { name: TEAM }).check();
+    await followed.getByRole("button", { name: "Salva le squadre" }).click();
+    await expect(page.getByText("Squadre aggiornate", { exact: true })).toBeVisible();
+    await expect(card).toContainText(TEAM);
   });
 
   test("Elena iscrive Sara dal link e arriva alla sua area personale", async ({ page }) => {
@@ -188,6 +208,8 @@ test.describe("società nuova, dalla registrazione alle convocazioni, sul backen
     await page.getByRole("textbox", { name: "Nome dell'atleta", exact: true }).fill(SARA.firstName);
     await page.getByRole("textbox", { name: "Cognome dell'atleta", exact: true }).fill(SARA.lastName);
     await page.getByLabel("Data di nascita").fill(SARA.birthDate);
+    await page.getByRole("checkbox", { name: /responsabilità genitoriale/ }).check();
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Completa l'iscrizione" }).click();
 
     await expect(page).toHaveURL(/\/area-personale$/);
@@ -226,11 +248,11 @@ test.describe("società nuova, dalla registrazione alle convocazioni, sul backen
     const menu = menuOf(page);
     await expect(menu.getByRole("link", { name: /^Notifiche\s+1\s+da leggere$/ })).toBeVisible();
 
-    const later = page.getByRole("region", { name: "Dopo questa settimana" });
-    await later.getByRole("button", { name: MATCH }).click();
+    // In the panel of the next appointment or in the list below, depending on what else is planned
+    await page.getByRole("button", { name: MATCH }).first().click();
     const answer = page.getByRole("dialog", { name: MATCH });
-    await answer.getByRole("button", { name: `Confermo la presenza di ${SARA.fullName}` }).click();
-    await expect(page.getByText("Presenza confermata", { exact: true })).toBeVisible();
+    await answer.getByRole("button", { name: `Ci sono: ${SARA.fullName}`, exact: true }).click();
+    await expect(page.getByText("Presenza confermata", { exact: true }).first()).toBeVisible();
     await page.keyboard.press("Escape");
 
     await menu.getByRole("link", { name: /^Notifiche/ }).click();
@@ -275,9 +297,105 @@ test.describe("società nuova, dalla registrazione alle convocazioni, sul backen
     await expect(page).toHaveURL(/\/notifiche$/);
     await expect(page.getByRole("list", { name: "Notifiche", exact: true })).toContainText(SARA.fullName);
 
-    await menu.getByRole("button", { name: /^Amministrazione/ }).click();
+    // the balance is a link of the menu, not inside a topic
     await menu.getByRole("link", { name: "Bilancio" }).click();
     await expect(page).toHaveURL(/\/altro\/bilancio$/);
-    await expect(page.getByRole("heading", { name: "Report per il commercialista" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Report per il commercialista" })).toBeVisible();
+  });
+
+  test("Elena aggiunge un secondo figlio: senza la dichiarazione non si va avanti", async ({ page }) => {
+    await signIn(page, elena, "/area-personale/profilo");
+    await page.getByRole("button", { name: "Aggiungi un figlio" }).click();
+    const dialog = page.getByRole("dialog", { name: "Aggiungi un figlio" });
+    await dialog.getByRole("textbox", { name: "Nome", exact: true }).fill(LUCA.firstName);
+    await dialog.getByRole("textbox", { name: "Cognome", exact: true }).fill(LUCA.lastName);
+    await dialog.getByLabel("Data di nascita").fill(LUCA.birthDate);
+    await dialog.getByRole("button", { name: "Aggiungi", exact: true }).click();
+    await expect(dialog.getByText("Per iscrivere un minore serve la tua dichiarazione")).toBeVisible();
+
+    await dialog.getByRole("checkbox", { name: new RegExp(`responsabilità genitoriale.*${LUCA.fullName}`) }).check();
+    await dialog.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
+    await dialog.getByRole("button", { name: "Aggiungi", exact: true }).click();
+    await expect(page.getByText("Figlio aggiunto")).toBeVisible();
+    await expect(dialog).toBeHidden();
+  });
+
+  test("Rita trova nel registro una dichiarazione per ogni figlio e una sola presa visione", async ({ page }) => {
+    await signIn(page, rita, "/societa");
+    const ofElena = page
+      .getByRole("list", { name: "Accettazioni" })
+      .getByRole("listitem")
+      .filter({ hasText: `${elena.firstName} ${elena.lastName}` });
+    await expect(ofElena.filter({ hasText: "Dichiarazione del genitore" })).toHaveCount(2);
+    await expect(ofElena.filter({ hasText: "Presa visione" })).toHaveCount(1);
+  });
+
+  test("Marco crea il suo account, trova l'area bloccata e la sblocca con il codice della società", async ({ page }) => {
+    const code = links.enrolment.split("/").pop() ?? "";
+    await page.goto("/registrazione");
+    await page.getByText("Area atleta", { exact: true }).click();
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+    await page.getByRole("textbox", { name: "Nome", exact: true }).fill("Marco");
+    await page.getByRole("textbox", { name: "Cognome", exact: true }).fill("Riva");
+    await page.getByRole("textbox", { name: "Email" }).fill(`marco.${stamp}@example.it`);
+    await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
+    await page.getByLabel("Ripeti la password").fill(DEMO_PASSWORD);
+    await page.getByRole("checkbox", { name: "Ho almeno 18 anni." }).check();
+    await page.getByRole("checkbox", { name: /Ho letto la Privacy del Gestore/ }).check();
+    await page.getByRole("button", { name: "Crea il mio account" }).click();
+
+    await expect(page).toHaveURL(/\/area-personale$/);
+    await expect(page.getByText("Il tuo account non è ancora collegato a una società.")).toBeVisible();
+    await expect(page.getByText(SOCIETY)).toHaveCount(0);
+    // The address of a locked section brings back to the home
+    await page.goto("/area-personale/documenti");
+    await expect(page).toHaveURL(/\/area-personale$/);
+
+    await page.getByLabel("Codice o link della società").fill(code);
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 3, name: SOCIETY })).toBeVisible();
+    await page.getByLabel("Data di nascita").fill("1998-04-12");
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
+    await page.getByRole("button", { name: "Sblocca la mia area" }).click();
+
+    await expect(menuOf(page).getByRole("link", { name: "Documenti" })).toBeVisible();
+    await expect(page.getByRole("main").getByText(SOCIETY)).toBeVisible();
+    await menuOf(page).getByRole("link", { name: "Documenti" }).click();
+    await expect(page).toHaveURL(/\/area-personale\/documenti$/);
+  });
+
+  test("Paola si registra come allenatrice nell'area segreteria e si collega con il codice dell'invito", async ({ page, browser }) => {
+    const office = await browser.newPage();
+    await signIn(office, rita, "/inviti");
+    await office.getByRole("button", { name: "Invita una persona" }).click();
+    const dialog = office.getByRole("dialog", { name: "Invita una persona" });
+    await dialog.getByLabel("Ruolo").selectOption("ALLENATORE");
+    await dialog.getByRole("button", { name: "Crea il link" }).click();
+    const ready = office.getByRole("dialog", { name: "Link pronto" });
+    const code = pathOf(await ready.getByText(/\/invito\//).textContent(), /\/invito\/\S+/).replace("/invito/", "");
+    await office.close();
+
+    await page.goto("/registrazione");
+    await page.getByText("Sono un allenatore", { exact: true }).click();
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+    await page.getByRole("textbox", { name: "Nome", exact: true }).fill("Paola");
+    await page.getByRole("textbox", { name: "Cognome", exact: true }).fill("Serra");
+    await page.getByRole("textbox", { name: "Email" }).fill(`paola.${stamp}@example.it`);
+    await page.getByLabel(/^Password/).fill(DEMO_PASSWORD);
+    await page.getByLabel("Ripeti la password").fill(DEMO_PASSWORD);
+    await page.getByRole("checkbox", { name: "Ho almeno 18 anni." }).check();
+    await page.getByRole("checkbox", { name: /Ho letto la Privacy del Gestore/ }).check();
+    await page.getByRole("button", { name: "Crea il mio account" }).click();
+
+    await expect(page).toHaveURL(/\/area-personale$/);
+    await expect(page.getByRole("list", { name: "Sezioni bloccate" })).toContainText("Attività sportiva");
+    await page.getByLabel("Codice o link della società").fill(code);
+    await page.getByRole("button", { name: "Continua", exact: true }).click();
+    await expect(page.getByText("Invito come allenatore.")).toBeVisible();
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
+    await page.getByRole("button", { name: "Sblocca la mia area" }).click();
+
+    await expect(menuOf(page).getByRole("button", { name: "Attività sportiva" })).toBeVisible();
+    await expect(menuOf(page).getByRole("link", { name: "Accessi e inviti" })).toHaveCount(0);
   });
 });

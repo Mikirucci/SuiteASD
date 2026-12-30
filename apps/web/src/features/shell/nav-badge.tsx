@@ -14,7 +14,7 @@ export function NavBadge({ count, className }: { count: number; className?: stri
   return (
     <span
       className={cn(
-        "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold leading-none text-white",
+        "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold leading-none text-white",
         className,
       )}
     >

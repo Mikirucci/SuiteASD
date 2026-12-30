@@ -19,7 +19,7 @@ export function StatBars({ stats, maxima, label }: StatBarsProps) {
           {/* The progressbar below already announces the name and the value */}
           <div aria-hidden="true" className="flex items-baseline justify-between gap-2">
             <span className="text-xs text-fg-muted">{statLabel}</span>
-            <span className="text-sm font-bold tabular-nums text-fg">{stats[key]}</span>
+            <span className="text-sm font-semibold tabular-nums text-fg">{stats[key]}</span>
           </div>
           <ProgressBar
             label={statLabel}

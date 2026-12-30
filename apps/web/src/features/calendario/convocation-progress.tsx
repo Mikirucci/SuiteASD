@@ -23,7 +23,7 @@ export function ConvocationProgress({ summary, label, className }: ConvocationPr
         label={`Presenze confermate: ${label}`}
         valueText={over ? `${summary.confirmed} confermati, posti ${summary.capacity}` : `${summary.confirmed} su ${summary.capacity} confermate`}
       />
-      <span className="shrink-0 text-sm font-bold tabular-nums text-fg">{confirmedText(summary)}</span>
+      <span className="shrink-0 text-sm font-semibold tabular-nums text-fg">{confirmedText(summary)}</span>
     </div>
   );
 }

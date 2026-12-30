@@ -3,6 +3,7 @@ import { auditAccessibility } from "./support/axe";
 import { mockApi, seedStoredSession } from "./support/mock-api";
 import { demoMembers } from "./support/tesserati-fixtures";
 import { pageOf, routeApi, type ApiAnswer, type ApiHandler, type RoutedApi } from "./support/route-api";
+import { pickFromMenu } from "./support/row-menu";
 
 interface TeamFixture {
   id: string;
@@ -69,7 +70,7 @@ test.describe("squadre", () => {
   test("the admin creates the first team from the empty page", async ({ page }) => {
     const api = await open(page, ADMIN, teamsBackend([]));
 
-    await expect(page.getByRole("heading", { level: 1, name: /Le squadre della società/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Squadre" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Nessuna squadra ancora" })).toBeVisible();
     expect(await auditAccessibility(page)).toEqual([]);
 
@@ -98,7 +99,7 @@ test.describe("squadre", () => {
     await expect(list).toContainText("Femminile");
     expect(await auditAccessibility(page)).toEqual([]);
 
-    await page.getByRole("button", { name: "Elimina Under 16" }).click();
+    await pickFromMenu(page, "Under 16", "Elimina Under 16");
     const confirm = page.getByRole("dialog", { name: "Eliminare Under 16?" });
     await expect(confirm).toContainText("14 tesserati restano in società ma escono dalla squadra");
     await confirm.getByRole("button", { name: "Elimina" }).click();
@@ -112,7 +113,7 @@ test.describe("squadre", () => {
     await open(page, ["teams:read"], teamsBackend([U16]));
     await expect(page.getByRole("list", { name: "Squadre" })).toContainText("Under 16");
     await expect(page.getByRole("button", { name: "Nuova squadra" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /^Modifica/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Altre azioni/ })).toHaveCount(0);
   });
 
   test("a failed load shows an error and retrying recovers", async ({ page }) => {
@@ -134,7 +135,7 @@ test.describe("squadre", () => {
   });
 
   test("adds several athletes from the team page: search, tick, one request", async ({ page }) => {
-    const inTeam = { id: "t16", name: "Under 16", category: "U16", position: null, jerseyNumber: null };
+    const inTeam = { id: "t16", name: "Under 16", category: "U16" };
     let everyone = demoMembers().map((item) => ({ ...item, teams: item.id === "m-sara" ? [inTeam] : [] }));
     const handler: ApiHandler = ({ method, path, query, body }) => {
       switch (`${method} ${path}`) {
@@ -190,7 +191,7 @@ test.describe("squadre", () => {
 
   test("the roster shows every column in full, one line per athlete, and the cards sit above it", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    const inTeam = { id: "t16", name: "Under 16", category: "U16", position: "Palleggiatrice", jerseyNumber: 12 };
+    const inTeam = { id: "t16", name: "Under 16", category: "U16" };
     const roster = demoMembers().map((item) => ({ ...item, teams: [inTeam] }));
     await mockApi(page);
     await routeApi(

@@ -1,6 +1,5 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { cn } from "@/lib/cn";
 
@@ -12,30 +11,28 @@ export interface StepperProps {
   className?: string;
 }
 
-/** Progress of a multi-step form: "Passo 2 di 3" for everybody, a bar and the step names for the eyes. */
+/** Progress of a multi-step form: the names of all the steps, so the person sees where they are and what comes next. */
 export function Stepper({ steps, current, className }: StepperProps) {
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
-      <p className="text-xs font-bold uppercase tracking-label text-primary-fg">
+    <div className={className}>
+      <p className="sr-only">
         Passo {current + 1} di {steps.length}
       </p>
       <ol aria-label="Passi del modulo" className="grid auto-cols-fr grid-flow-col gap-2">
-        {steps.map((step, index) => {
-          const done = index < current;
-          const active = index === current;
-          return (
-            <li key={step} aria-current={active ? "step" : undefined} className="flex flex-col gap-2">
-              <span aria-hidden="true" className={cn("h-1 rounded-full", done || active ? "bg-primary" : "bg-ink-200")} />
-              <span className={cn("flex items-start gap-1 text-xs leading-4", active ? "font-bold text-fg" : "font-medium text-fg-muted")}>
-                {done ? <Check aria-hidden="true" className="mt-px size-3 shrink-0 text-success" strokeWidth={3} /> : null}
-                <span>
-                  {step}
-                  {done ? <span className="sr-only"> (completato)</span> : null}
-                </span>
-              </span>
-            </li>
-          );
-        })}
+        {steps.map((step, index) => (
+          <li
+            key={step}
+            aria-current={index === current ? "step" : undefined}
+            className={cn(
+              "border-t-4 pt-2 text-xs transition-colors duration-150 ease-soft",
+              index <= current ? "border-primary" : "border-ink-200",
+              index === current ? "font-semibold text-fg" : "text-fg-muted",
+            )}
+          >
+            {step}
+            {index < current ? <span className="sr-only"> (completato)</span> : null}
+          </li>
+        ))}
       </ol>
     </div>
   );
@@ -53,7 +50,7 @@ export interface StepHeadingProps {
 export function StepHeading({ id, title, description, headingRef }: StepHeadingProps) {
   return (
     <div className="flex flex-col gap-1">
-      <h2 id={id} ref={headingRef} tabIndex={-1} className="text-lg font-extrabold tracking-title text-fg outline-none">
+      <h2 id={id} ref={headingRef} tabIndex={-1} className="text-lg font-semibold tracking-title text-fg outline-none">
         {title}
       </h2>
       {description ? <p className="text-sm text-fg-muted">{description}</p> : null}
@@ -70,8 +67,8 @@ interface Position<TField extends string> {
  * Current step of a form, and the focus that follows its changes: on the first invalid field when there is one
  * (e.g. a server error sending the user back), otherwise on the step heading. Nothing moves on the first render.
  */
-export function useFormSteps<TField extends string>(setFocus: (name: TField) => void) {
-  const [position, setPosition] = useState<Position<TField>>({ step: 0, field: null });
+export function useFormSteps<TField extends string>(setFocus: (name: TField) => void, initialStep = 0) {
+  const [position, setPosition] = useState<Position<TField>>({ step: initialStep, field: null });
   const headingRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 

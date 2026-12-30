@@ -4,20 +4,21 @@ import { Download, Link2, MoreHorizontal, Search, SearchX, SlidersHorizontal, Up
 import { useMemo, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { DataList } from "@/components/ui/data-list";
+import { DataBoundary } from "@/components/ui/data-boundary";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
 import { PillFilter } from "@/components/ui/pill-filter";
 import { Select } from "@/components/ui/select";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { RowList } from "@/components/ui/row-list";
 import { useToast } from "@/components/ui/toast";
 import { describeError } from "@/lib/api";
 import { useExportMembers, useMembersList, useTeams } from "./api";
 import { teamLabel } from "./document-format";
 import { JoinLinksDialog } from "@/features/iscrizioni/join-links-dialog";
 import { ImportDialog } from "./import-dialog";
-import { MemberCard } from "./member-card";
+import { MemberRow } from "./member-row";
 import { MemberFormDialog } from "./member-form-dialog";
 import { MembersSummary } from "./members-summary";
 import { EMPTY_MEMBERS_FILTERS, type MemberGender, type MembersFilters, type OverallDocumentStatus } from "./types";
@@ -42,13 +43,15 @@ const GENDER_OPTIONS = [
 const BIRTH_YEAR = /^\d{4}$/;
 
 /**
- * Module 01. From top to bottom: the title, the figures of the roster, the people with the one action that matters
- * (new member) and the rest in a menu, then search and filters, then the members as cards ordered by name.
+ * Module 01. From top to bottom: the title with the one action that matters (new member) and the rest in a menu, the
+ * figures of the roster, then search and filters, then the members as rows ordered by name.
  */
 export function MembersPage() {
   const { toast } = useToast();
   const canWrite = usePermission("members:write");
   const canReadAll = usePermission("members:read");
+  // A coach or a member of the staff reads the players of the teams they follow, not the whole society
+  const seesAllTeams = usePermission("teams:all");
   const [search, setSearch] = useState("");
   const [teamChoice, setTeamChoice] = useState(ALL_TEAMS);
   const [documentStatus, setDocumentStatus] = useState<OverallDocumentStatus | "">("");
@@ -136,6 +139,12 @@ export function MembersPage() {
         </div>
       }
     />
+  ) : canReadAll && !seesAllTeams ? (
+    <EmptyState
+      icon={Users}
+      title="Nessun giocatore nelle tue squadre"
+      description="Vedi solo i giocatori delle squadre che segui. Chiedi all'amministratore della società di assegnartele."
+    />
   ) : (
     <EmptyState
       icon={Users}
@@ -146,53 +155,47 @@ export function MembersPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <SectionHeading
-        as="h1"
-        index={1}
-        label="Tesserati"
-        title="Tutti i tesserati, in ordine."
-        highlight="in ordine."
+      <PageHeader
+        title="Tesserati"
         description={
-          canReadAll
-            ? "Anagrafiche, documenti e squadre in un'unica scheda."
+          canReadAll && !seesAllTeams
+            ? "I giocatori delle squadre che segui, con lo stato dei documenti."
+            : canReadAll
+            ? "Le persone della società, con squadre e documenti."
             : "Qui trovi i tuoi dati e quelli dei tuoi figli, con lo stato dei documenti."
+        }
+        actions={
+          canWrite && canReadAll ? (
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="secondary" leftIcon={<MoreHorizontal />}>
+                    Altre azioni
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem icon={<Link2 />} onSelect={() => setLinksOpen(true)}>
+                    Link di iscrizione
+                  </DropdownMenuItem>
+                  <DropdownMenuItem icon={<Upload />} onSelect={() => setImportOpen(true)}>
+                    Importa CSV
+                  </DropdownMenuItem>
+                  <DropdownMenuItem icon={<Download />} disabled={exporter.isPending} onSelect={exportCsv}>
+                    Esporta CSV
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button leftIcon={<UserPlus />} onClick={() => setFormOpen(true)}>
+                Nuovo tesserato
+              </Button>
+            </>
+          ) : undefined
         }
       />
 
       {canReadAll ? <MembersSummary /> : null}
 
       <div className="flex flex-col gap-4">
-        {canReadAll ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-bold tracking-title text-fg">Persone</h2>
-            {canWrite ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="secondary" leftIcon={<MoreHorizontal />}>
-                      Altre azioni
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent>
-                    <DropdownMenuItem icon={<Link2 />} onSelect={() => setLinksOpen(true)}>
-                      Link di iscrizione
-                    </DropdownMenuItem>
-                    <DropdownMenuItem icon={<Upload />} onSelect={() => setImportOpen(true)}>
-                      Importa CSV
-                    </DropdownMenuItem>
-                    <DropdownMenuItem icon={<Download />} disabled={exporter.isPending} onSelect={exportCsv}>
-                      Esporta CSV
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-                <Button leftIcon={<UserPlus />} onClick={() => setFormOpen(true)}>
-                  Nuovo tesserato
-                </Button>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-
         {canReadAll ? (
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -255,19 +258,21 @@ export function MembersPage() {
           </div>
         ) : null}
 
-        <DataList
-          label="Tesserati"
-          items={members}
-          getKey={(member) => member.id}
-          renderItem={(member) => <MemberCard member={member} />}
+        <DataBoundary
           isLoading={list.isPending}
           error={members ? null : list.error}
           onRetry={() => void list.refetch()}
+          isEmpty={!members || members.length === 0}
           loadingLabel="Caricamento dei tesserati"
           skeletonRows={6}
           empty={empty}
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
-        />
+        >
+          <RowList label="Tesserati">
+            {members?.map((member) => (
+              <MemberRow key={member.id} member={member} />
+            ))}
+          </RowList>
+        </DataBoundary>
 
         {list.isFetchNextPageError ? (
           <Alert tone="danger">Non siamo riusciti a caricare altri tesserati. {describeError(list.error)}</Alert>

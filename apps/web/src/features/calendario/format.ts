@@ -45,6 +45,13 @@ export function formatWeekdayTime(iso: string): string {
   return `${capitalize(weekdayDateFormat.format(new Date(iso)))} · ${formatTime(iso)}`;
 }
 
+const weekdayFormat = new Intl.DateTimeFormat("it-IT", { weekday: "long" });
+
+/** "Giovedì, 19:00": beside a date block, which already says day and month. */
+export function formatWeekdayHour(iso: string): string {
+  return `${capitalize(weekdayFormat.format(new Date(iso)))}, ${formatTime(iso)}`;
+}
+
 /** "9 nov, 10:00". */
 export function formatShortDateTime(iso: string): string {
   return shortDateTimeFormat.format(new Date(iso));

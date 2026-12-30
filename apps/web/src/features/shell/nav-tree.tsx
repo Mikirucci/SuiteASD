@@ -10,7 +10,7 @@ import { findActiveItem, isNavGroup, type NavEntry, type NavGroup, type NavItem 
 /** Counters shown on navigation items, by item id. */
 export type NavCounts = Readonly<Record<string, number>>;
 
-const ROW = "flex min-h-11 items-center rounded-md px-3 text-sm font-semibold transition-colors duration-150 ease-soft";
+const ROW = "flex min-h-11 items-center rounded-md px-3 text-sm font-medium transition-colors duration-150 ease-soft";
 
 function TopLink({ item, active, count, onNavigate }: { item: NavItem; active: boolean; count: number; onNavigate?: () => void }) {
   return (
@@ -18,9 +18,9 @@ function TopLink({ item, active, count, onNavigate }: { item: NavItem; active: b
       href={item.href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={cn(ROW, "gap-3", active ? "bg-primary-soft text-brand-700" : "text-fg-muted hover:bg-ink-100 hover:text-fg")}
+      className={cn(ROW, "gap-3", active ? "bg-ink-100 font-semibold text-fg" : "text-fg-muted hover:bg-ink-100 hover:text-fg")}
     >
-      <item.icon aria-hidden="true" className="size-5 shrink-0" />
+      <item.icon aria-hidden="true" className={cn("size-5 shrink-0", active && "text-primary-fg")} />
       {item.label}{" "}
       <NavBadge count={count} className="ml-auto" />
     </Link>
@@ -33,7 +33,7 @@ function SubLink({ item, active, count, onNavigate }: { item: NavItem; active: b
       href={item.href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={cn(ROW, "gap-2", active ? "bg-primary-soft text-brand-700" : "text-fg-muted hover:bg-ink-100 hover:text-fg")}
+      className={cn(ROW, "gap-2", active ? "bg-ink-100 font-semibold text-fg" : "text-fg-muted hover:bg-ink-100 hover:text-fg")}
     >
       {item.label}{" "}
       <NavBadge count={count} className="ml-auto" />
@@ -70,7 +70,7 @@ function GroupSection({
         className={cn(
           ROW,
           "w-full gap-3 text-left",
-          containsActive ? "text-brand-700" : "text-fg",
+          containsActive ? "text-fg" : "text-fg-muted hover:text-fg",
           "hover:bg-ink-100",
         )}
       >
@@ -82,7 +82,7 @@ function GroupSection({
           className={cn("size-4 shrink-0 text-fg-muted transition-transform duration-150 ease-soft", open && "rotate-180")}
         />
       </button>
-      <ul id={panelId} hidden={!open} className="ml-6 mt-1 flex flex-col gap-1 border-l border-line pl-3">
+      <ul id={panelId} hidden={!open} className="ml-6 my-1 flex flex-col gap-0.5 border-l border-line pl-3">
         {group.items.map((item) => (
           <li key={item.id}>
             <SubLink item={item} active={item.id === activeId} count={counts[item.id] ?? 0} onNavigate={onNavigate} />
@@ -114,9 +114,10 @@ export function NavTree({
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(activeGroupId ? [activeGroupId] : []));
   const [seenPath, setSeenPath] = useState(pathname);
   if (seenPath !== pathname) {
-    // A new page: show where it lives and fold the rest
+    // A new page: show where it lives, and leave the other groups as the person had them, so the menu does not
+    // rearrange itself at every click
     setSeenPath(pathname);
-    setOpen(new Set(activeGroupId ? [activeGroupId] : []));
+    if (activeGroupId) setOpen((current) => new Set([...current, activeGroupId]));
   }
 
   function toggle(id: string) {
@@ -128,7 +129,7 @@ export function NavTree({
   }
 
   return (
-    <ul className="flex flex-col gap-1">
+    <ul className="flex flex-col gap-0.5">
       {entries.map((entry) =>
         isNavGroup(entry) ? (
           <GroupSection

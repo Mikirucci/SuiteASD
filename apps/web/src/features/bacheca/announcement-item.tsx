@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Clock, FileText, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
-import { Badge, Button, Chip, IconButton, useToast } from "@/components/ui";
+import { Button, Chip, DropdownMenuItem, RowMenu, useToast } from "@/components/ui";
 import { formatMatchDate } from "@/features/classifiche/format";
 import { describeError, useApiMutation } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -44,32 +44,48 @@ export function AnnouncementItem({ announcement, canWrite, onEdit, onDelete }: A
     },
   );
 
-  return (
-    <article aria-labelledby={titleId} className="flex flex-col gap-3 p-4 sm:p-6">
-      <div className="flex flex-wrap items-center gap-2">
-        {announcement.isPinned ? (
-          <Chip tone="brand" icon={<Pin />}>
-            In evidenza
-          </Chip>
-        ) : null}
-        {announcement.status === "DRAFT" ? (
-          <Chip tone="neutral" icon={<FileText />}>
-            Bozza
-          </Chip>
-        ) : null}
-        {announcement.status === "SCHEDULED" && announcement.publishedAt ? (
-          <Chip tone="warning" icon={<Clock />}>
-            Programmata per {formatMatchDate(announcement.publishedAt)}
-          </Chip>
-        ) : null}
-        <Badge>{announcement.teamName ?? "Tutta la società"}</Badge>
-      </div>
+  const hasChips = announcement.isPinned || announcement.status !== "PUBLISHED";
+  const statusChips = hasChips ? (
+    <>
+      {announcement.isPinned ? (
+        <Chip tone="brand" icon={<Pin />}>
+          In evidenza
+        </Chip>
+      ) : null}
+      {announcement.status === "DRAFT" ? <Chip icon={<FileText />}>Bozza</Chip> : null}
+      {announcement.status === "SCHEDULED" && announcement.publishedAt ? (
+        <Chip tone="warning" icon={<Clock />}>
+          Programmata per {formatMatchDate(announcement.publishedAt)}
+        </Chip>
+      ) : null}
+    </>
+  ) : null;
 
-      <div className="flex flex-col gap-1">
-        <h3 id={titleId} className="text-lg font-bold tracking-title text-fg">
-          {announcement.title}
-        </h3>
-        <p className="text-xs text-fg-muted">{whenLine(announcement)}</p>
+  return (
+    <article aria-labelledby={titleId} className="flex flex-col gap-3 px-4 py-4 sm:px-5 sm:py-5">
+      <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          {statusChips ? <div className="mb-1 flex flex-wrap items-center gap-2">{statusChips}</div> : null}
+          <h3 id={titleId} className="break-words text-base font-semibold tracking-title text-fg">
+            {announcement.title}
+          </h3>
+          <p className="break-words text-sm text-fg-muted">
+            {announcement.teamName ?? "Tutta la società"} · {whenLine(announcement)}
+          </p>
+        </div>
+        {canWrite ? (
+          <RowMenu name={announcement.title} loading={togglePin.isPending}>
+            <DropdownMenuItem icon={<Pencil />} aria-label={`Modifica ${announcement.title}`} onSelect={() => onEdit(announcement)}>
+              Modifica
+            </DropdownMenuItem>
+            <DropdownMenuItem icon={announcement.isPinned ? <PinOff /> : <Pin />} onSelect={() => togglePin.mutate(!announcement.isPinned)}>
+              {announcement.isPinned ? "Togli dall'alto" : "Fissa in alto"}
+            </DropdownMenuItem>
+            <DropdownMenuItem icon={<Trash2 />} tone="danger" aria-label={`Elimina ${announcement.title}`} onSelect={() => onDelete(announcement)}>
+              Elimina
+            </DropdownMenuItem>
+          </RowMenu>
+        ) : null}
       </div>
 
       <p id={bodyId} className={cn("whitespace-pre-line break-words text-sm text-fg", isLong && !expanded && "line-clamp-3")}>
@@ -78,28 +94,14 @@ export function AnnouncementItem({ announcement, canWrite, onEdit, onDelete }: A
       {isLong ? (
         <Button
           variant="ghost"
-          className="self-start"
+          size="sm"
+          className="-ml-3 self-start"
           aria-expanded={expanded}
           aria-controls={bodyId}
           onClick={() => setExpanded((current) => !current)}
         >
           {expanded ? "Mostra meno" : "Leggi tutto"}
         </Button>
-      ) : null}
-
-      {canWrite ? (
-        <div className="flex flex-wrap items-center gap-1 border-t border-line pt-3">
-          <Button
-            variant="ghost"
-            leftIcon={announcement.isPinned ? <PinOff /> : <Pin />}
-            loading={togglePin.isPending}
-            onClick={() => togglePin.mutate(!announcement.isPinned)}
-          >
-            {announcement.isPinned ? "Togli dall'alto" : "Fissa in alto"}
-          </Button>
-          <IconButton aria-label={`Modifica ${announcement.title}`} icon={<Pencil />} onClick={() => onEdit(announcement)} />
-          <IconButton aria-label={`Elimina ${announcement.title}`} icon={<Trash2 />} onClick={() => onDelete(announcement)} />
-        </div>
       ) : null}
     </article>
   );

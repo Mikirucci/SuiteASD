@@ -53,8 +53,8 @@ export function FeesSection({ fees, className }: { fees: StatisticsOverview["fee
             {parts.map(({ label, cents, swatch }) => (
               <li key={label} className="flex items-center gap-3 text-sm">
                 <span aria-hidden="true" className={cn("size-3 shrink-0 rounded-sm", swatch)} />
-                <span className="min-w-0 flex-1 font-semibold text-fg">{label}</span>
-                <span className="font-bold tabular-nums text-fg">{formatEuro(cents)}</span>
+                <span className="min-w-0 flex-1 font-medium text-fg">{label}</span>
+                <span className="font-semibold tabular-nums text-fg">{formatEuro(cents)}</span>
               </li>
             ))}
           </ul>
@@ -63,7 +63,7 @@ export function FeesSection({ fees, className }: { fees: StatisticsOverview["fee
               <span>Promemoria inviati</span>
               <AutoChip />
             </dt>
-            <dd className="font-bold tabular-nums text-fg">{fees.remindersSent}</dd>
+            <dd className="font-semibold tabular-nums text-fg">{fees.remindersSent}</dd>
           </dl>
         </Card>
       )}

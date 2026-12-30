@@ -1,14 +1,14 @@
 "use client";
 
 import type { UseQueryResult } from "@tanstack/react-query";
-import { CalendarClock, CalendarDays, Users, Wallet, type LucideIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
-import { Card } from "@/components/ui";
 import { useAuth } from "@/features/auth/auth-provider";
 import { formatDayTitle, formatTime } from "@/features/calendario/format";
 import { useExpirations } from "@/features/scadenze/api";
 import type { ApiError } from "@/lib/api";
+import { cn } from "@/lib/cn";
 import { formatEuro, pluralize } from "@/lib/format";
 import { BlockError, LinesSkeleton } from "./block-states";
 import { UPCOMING_DAYS, useFeesSummary, useMembersSummary, useUpcomingEvents } from "./home-queries";
@@ -16,25 +16,18 @@ import { resolveServices, type ResolvedService, type ServiceId } from "./service
 
 const EXPIRING_WINDOW_DAYS = 30;
 
-const SERVICE_ICONS: Record<ServiceId, LucideIcon> = {
-  persone: Users,
-  calendario: CalendarDays,
-  quote: Wallet,
-  documenti: CalendarClock,
-};
-
-/** The key number of a service, the one thing the row is read for, with a line of context under it. */
+/** The key number of a service, the one thing the tile is read for, with a line of context under it. */
 function Figure({ value, caption, note }: { value: string; caption: string; note?: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-2xl font-extrabold tracking-title tabular-nums text-fg">{value}</p>
-      <p className="text-sm font-semibold text-fg">{caption}</p>
+      <p className="text-2xl font-semibold tracking-title tabular-nums text-fg">{value}</p>
+      <p className="text-sm font-medium text-fg">{caption}</p>
       {note ? <p className="break-words text-sm text-fg-muted">{note}</p> : null}
     </div>
   );
 }
 
-/** Loading and error of one figure: the title and the quick links of the row stay usable either way. */
+/** Loading and error of one figure: the link of the tile stays usable either way. */
 function FigureBoundary<T>({
   query,
   what,
@@ -45,7 +38,14 @@ function FigureBoundary<T>({
   children: (data: T) => ReactNode;
 }) {
   if (query.isLoading) return <LinesSkeleton label={`Caricamento di ${what}`} />;
-  if (query.error) return <BlockError what={what} onRetry={() => void query.refetch()} />;
+  if (query.error) {
+    // Above the link that covers the tile, so that "Riprova" can be pressed
+    return (
+      <div className="relative">
+        <BlockError what={what} onRetry={() => void query.refetch()} />
+      </div>
+    );
+  }
   return query.data === undefined ? null : <>{children(query.data)}</>;
 }
 
@@ -129,59 +129,43 @@ const FIGURES: Record<ServiceId, () => ReactNode> = {
   documenti: () => <DocumentsFigure />,
 };
 
-function ServiceRow({ service }: { service: ResolvedService }) {
-  const { definition, main, links } = service;
-  const Icon = SERVICE_ICONS[definition.id];
+function ServiceTile({ service }: { service: ResolvedService }) {
   return (
-    <li className="grid gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-8">
-      <div className="flex items-start gap-4">
-        <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-fg">
-          <Icon className="size-6" />
-        </span>
-        <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="text-lg font-extrabold tracking-title text-fg">
-            <Link href={main.href} className="rounded-xs hover:text-primary-fg">
-              {definition.title}
-            </Link>
-          </h3>
-          <p className="text-sm text-fg-muted">{definition.purpose}</p>
-        </div>
-      </div>
-      <div className="min-w-0">{FIGURES[definition.id]()}</div>
-      <ul aria-label={`Collegamenti rapidi: ${definition.title}`} className="flex flex-wrap gap-x-1 gap-y-1 lg:flex-col lg:items-start">
-        {links.map((link) => (
-          <li key={link.id}>
-            <Link
-              href={link.href}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-primary-fg transition-colors duration-150 hover:bg-primary-soft"
-            >
-              <link.icon aria-hidden="true" className="size-4 shrink-0" />
-              {link.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <li className="group relative flex min-w-0 flex-col gap-3 bg-surface p-5 transition-colors duration-150 focus-within:ring-2 focus-within:ring-inset focus-within:ring-primary hover:bg-surface-muted">
+      <h3 className="flex items-center justify-between gap-2 text-sm font-medium text-fg-muted">
+        <Link href={service.href} className="after:absolute after:inset-0 focus-visible:outline-none">
+          {service.title}
+        </Link>
+        <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-fg-subtle transition-transform duration-150 group-hover:translate-x-0.5" />
+      </h3>
+      {FIGURES[service.id]()}
     </li>
   );
 }
 
-/** Level 2 of the home: the main services of the club, each with its key number and the way into its pages. */
+// gap-px over the line colour draws the dividers
+const COLUMNS: Readonly<Record<number, string>> = {
+  1: "",
+  2: "sm:grid-cols-2",
+  3: "lg:grid-cols-3",
+  4: "sm:grid-cols-2 xl:grid-cols-4",
+};
+
+/** Level 2 of the home: the services of every day, each with its key number and the way into its page. */
 export function ServicesSection() {
   const { me } = useAuth();
   const services = resolveServices(me?.permissions ?? []);
   if (services.length === 0) return null;
   return (
     <section aria-labelledby="home-services" className="flex flex-col gap-4">
-      <h2 id="home-services" className="text-lg font-extrabold tracking-title text-fg">
+      <h2 id="home-services" className="text-lg font-semibold tracking-title text-fg">
         I tuoi servizi
       </h2>
-      <Card padding="none">
-        <ul className="divide-y divide-line">
-          {services.map((service) => (
-            <ServiceRow key={service.definition.id} service={service} />
-          ))}
-        </ul>
-      </Card>
+      <ul className={cn("grid gap-px overflow-hidden rounded-lg bg-line shadow-soft", COLUMNS[services.length])}>
+        {services.map((service) => (
+          <ServiceTile key={service.id} service={service} />
+        ))}
+      </ul>
     </section>
   );
 }

@@ -36,12 +36,29 @@ describe("ClassifichePage", () => {
     const api = installFakeApi(ROUTES);
     const { container } = renderWithQuery(<ClassifichePage />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Classifiche che si aggiornano da sole." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Classifiche" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Classifica Girone B" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Stagione")).toHaveValue("s1");
-    expect(screen.getByLabelText("Girone")).toHaveValue("g1");
+    // With one season, one championship and one group there is nothing to choose: they are written
+    expect(screen.getByText(`${COMPETITION.name} · ${GROUP.name} · ${SEASON.name}`)).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(api.calls.find((call) => call.path === "/competitions")?.query.get("seasonId")).toBe("s1");
     await expectNoA11yViolations(container);
+  });
+
+  it("offers a reader only the levels with more than one option", async () => {
+    installFakeApi({ ...ROUTES, "GET /competitions/c1/groups": pageOf([GROUP, { ...GROUP, id: "g2", name: "Girone C" }]) });
+    renderWithQuery(<ClassifichePage />);
+    expect(await screen.findByLabelText("Girone")).toHaveValue("g1");
+    expect(screen.queryByLabelText("Stagione")).not.toBeInTheDocument();
+  });
+
+  it("gives a writer every level, to manage them", async () => {
+    auth.permissions = ["competitions:read", "competitions:write"];
+    installFakeApi(ROUTES);
+    renderWithQuery(<ClassifichePage />);
+    await screen.findByRole("heading", { name: "Classifica Girone B" });
+    expect(screen.getByLabelText("Stagione")).toHaveValue("s1");
+    expect(screen.getByLabelText("Girone")).toHaveValue("g1");
   });
 
   it("gives a reader no Gestione tab and no write actions", async () => {
@@ -51,6 +68,8 @@ describe("ClassifichePage", () => {
     expect(screen.queryByRole("tab", { name: "Gestione" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Partite" }));
     expect(await screen.findByRole("list", { name: "Giornata 1" })).toBeInTheDocument();
+    // The standings stay mounted to follow the positions, but only the open tab is on the page
+    expect(screen.queryByRole("heading", { name: "Classifica Girone B" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Aggiungi partita" })).not.toBeInTheDocument();
   });
 

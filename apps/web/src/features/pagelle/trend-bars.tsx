@@ -35,7 +35,7 @@ export function TrendBars({ points }: { points: readonly TrendPoint[] }) {
               href={`/pagelle/partita/${point.matchId}`}
               className="group flex min-h-11 w-full flex-col items-center gap-1 rounded-sm"
             >
-              <span className="text-sm font-bold tabular-nums text-fg">{formatGrade(point.rating)}</span>{" "}
+              <span className="text-sm font-semibold tabular-nums text-fg">{formatGrade(point.rating)}</span>{" "}
               <span className="flex h-24 w-full items-end justify-center">
                 <motion.span
                   className={cn(

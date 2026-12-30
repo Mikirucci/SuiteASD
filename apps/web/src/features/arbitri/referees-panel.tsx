@@ -6,13 +6,14 @@ import { useState } from "react";
 import {
   Avatar,
   Button,
-  Chip,
   ConfirmDialog,
   DataList,
+  DropdownMenuItem,
   EmptyState,
-  IconButton,
   Input,
   LoadMore,
+  RowLayout,
+  RowMenu,
   useToast,
 } from "@/components/ui";
 import { AttachmentsDialog, type AttachmentsTarget } from "@/features/attachments/attachments-dialog";
@@ -36,38 +37,43 @@ function RefereeRow({ referee, canWrite, onEdit, onDelete, onAttachments }: {
 }) {
   const name = refereeName(referee);
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-3 sm:px-4">
-      <Avatar name={name} decorative />
-      <div className="min-w-0 flex-1 basis-40">
-        <p className="break-words text-sm font-bold text-fg">{name}</p>
-        <p className="break-words text-xs text-fg-muted">{referee.qualification ?? "Qualifica non indicata"}</p>
-        {referee.email || referee.phone ? (
-          <p className="break-words text-xs text-fg-muted">
-            {referee.email ? (
-              <a href={`mailto:${referee.email}`} className="underline underline-offset-2 hover:text-fg">
-                {referee.email}
-              </a>
-            ) : null}
-            {referee.email && referee.phone ? " · " : null}
-            {referee.phone ? (
-              <a href={`tel:${referee.phone}`} className="underline underline-offset-2 hover:text-fg">
-                {referee.phone}
-              </a>
-            ) : null}
-          </p>
-        ) : null}
-      </div>
-      <div className="flex items-center gap-1">
-        <Chip>{pluralize(referee.assignmentsCount, "designazione", "designazioni")}</Chip>
-        {canWrite ? (
-          <>
-            <IconButton aria-label={`Allegati di ${name}`} icon={<Paperclip />} onClick={() => onAttachments(referee)} />
-            <IconButton aria-label={`Modifica ${name}`} icon={<Pencil />} onClick={() => onEdit(referee)} />
-            <IconButton aria-label={`Elimina ${name}`} icon={<Trash2 />} onClick={() => onDelete(referee)} />
-          </>
-        ) : null}
-      </div>
-    </div>
+    <RowLayout
+      leading={<Avatar name={name} decorative />}
+      trailing={<span className="text-sm text-fg-muted">{pluralize(referee.assignmentsCount, "designazione", "designazioni")}</span>}
+      end={
+        canWrite ? (
+          <RowMenu name={name}>
+            <DropdownMenuItem icon={<Paperclip />} aria-label={`Allegati di ${name}`} onSelect={() => onAttachments(referee)}>
+              Allegati
+            </DropdownMenuItem>
+            <DropdownMenuItem icon={<Pencil />} aria-label={`Modifica ${name}`} onSelect={() => onEdit(referee)}>
+              Modifica
+            </DropdownMenuItem>
+            <DropdownMenuItem icon={<Trash2 />} tone="danger" aria-label={`Elimina ${name}`} onSelect={() => onDelete(referee)}>
+              Elimina
+            </DropdownMenuItem>
+          </RowMenu>
+        ) : null
+      }
+    >
+      <p className="break-words text-sm font-semibold text-fg">{name}</p>
+      <p className="break-words text-sm text-fg-muted">{referee.qualification ?? "Qualifica non indicata"}</p>
+      {referee.email || referee.phone ? (
+        <p className="break-words text-sm text-fg-muted">
+          {referee.email ? (
+            <a href={`mailto:${referee.email}`} className="underline-offset-2 hover:text-fg hover:underline">
+              {referee.email}
+            </a>
+          ) : null}
+          {referee.email && referee.phone ? " · " : null}
+          {referee.phone ? (
+            <a href={`tel:${referee.phone}`} className="underline-offset-2 hover:text-fg hover:underline">
+              {referee.phone}
+            </a>
+          ) : null}
+        </p>
+      ) : null}
+    </RowLayout>
   );
 }
 
@@ -120,13 +126,14 @@ export function RefereesPanel({ canWrite }: { canWrite: boolean }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Input
           className="w-full sm:w-80"
           label="Cerca un arbitro"
+          hideLabel
           type="search"
           leadingIcon={<Search />}
-          placeholder="Nome o cognome"
+          placeholder="Cerca per nome o cognome"
           autoComplete="off"
           value={search}
           onChange={(event) => setSearch(event.target.value)}

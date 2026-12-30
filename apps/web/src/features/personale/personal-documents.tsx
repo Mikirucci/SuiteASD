@@ -1,8 +1,9 @@
 "use client";
 
-import { FileText, FileUp, Upload } from "lucide-react";
+import { FileText, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button, Card, DataBoundary, EmptyState, SectionHeading } from "@/components/ui";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { documentHeading } from "@/features/tesserati/document-format";
 import { DocumentItem } from "@/features/tesserati/document-item";
 import { DocumentSummary } from "@/features/tesserati/document-summary";
@@ -15,10 +16,12 @@ import { UploadDocumentDialog } from "./upload-document-dialog";
 interface RowProps {
   indicator: DocumentIndicator;
   document: MemberDocument | undefined;
+  /** False when the society keeps no copy of this type: it is handed in person and the office records the dates. */
+  canUpload: boolean;
   onUpload: (typeId: string) => void;
 }
 
-function DocumentRow({ indicator, document, onUpload }: RowProps) {
+function DocumentRow({ indicator, document, canUpload, onUpload }: RowProps) {
   const isMissing = indicator.status === "MISSING";
   const needsAction = indicator.status !== "OK";
   const name = indicator.name;
@@ -29,18 +32,27 @@ function DocumentRow({ indicator, document, onUpload }: RowProps) {
       status={indicator.status}
       expiresAt={indicator.expiresAt}
       daysRemaining={indicator.daysRemaining}
-      note={isMissing ? "Non ancora caricato" : "In regola"}
+      note={isMissing ? (canUpload ? "Non ancora caricato" : "Consegnalo alla società: la segreteria registra le date") : "Senza scadenza"}
       document={document}
       actions={
-        <Button
-          variant={needsAction ? "primary" : "ghost"}
-          size="sm"
-          leftIcon={<FileUp />}
-          aria-label={`${isMissing ? "Carica" : "Carica la nuova versione di"} ${name}`}
-          onClick={() => onUpload(indicator.documentTypeId)}
-        >
-          {isMissing ? "Carica" : "Carica la nuova versione"}
-        </Button>
+        canUpload && needsAction ? (
+          <Button
+            size="sm"
+            leftIcon={<Upload />}
+            aria-label={`${isMissing ? "Carica" : "Carica la nuova versione di"} ${name}`}
+            onClick={() => onUpload(indicator.documentTypeId)}
+          >
+            Carica
+          </Button>
+        ) : null
+      }
+      // Nothing to do on a document in order: a newer copy is still possible, from the menu
+      menuItems={
+        canUpload && !needsAction ? (
+          <DropdownMenuItem icon={<Upload />} aria-label={`Carica la nuova versione di ${name}`} onSelect={() => onUpload(indicator.documentTypeId)}>
+            Carica la nuova versione
+          </DropdownMenuItem>
+        ) : null
       }
     />
   );
@@ -54,11 +66,13 @@ function SubjectDocuments({ subject }: { subject: Subject }) {
 
   const documentById = useMemo(() => new Map((documents.data?.data ?? []).map((document) => [document.id, document])), [documents.data]);
   const indicators = member.data?.documents ?? [];
+  const uploadable = useMemo(() => (types.data?.data ?? []).filter((type) => type.keepsFiles), [types.data]);
+  const uploadableIds = useMemo(() => new Set(uploadable.map((type) => type.id)), [uploadable]);
 
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-bold tracking-title text-fg">{subject.isSelf ? "I tuoi documenti" : `Documenti di ${subject.name}`}</h2>
+        <h2 className={subject.isSelf ? "sr-only" : "text-lg font-semibold tracking-title text-fg"}>{subject.isSelf ? "I tuoi documenti" : `Documenti di ${subject.name}`}</h2>
         {member.data ? <DocumentSummary indicators={member.data.documents} /> : null}
       </div>
 
@@ -92,6 +106,7 @@ function SubjectDocuments({ subject }: { subject: Subject }) {
               key={indicator.documentTypeId}
               indicator={indicator}
               document={indicator.documentId ? documentById.get(indicator.documentId) : undefined}
+              canUpload={uploadableIds.has(indicator.documentTypeId)}
               onUpload={(typeId) => setUpload({ typeId })}
             />
           ))}
@@ -103,7 +118,7 @@ function SubjectDocuments({ subject }: { subject: Subject }) {
         onOpenChange={(open) => !open && setUpload(null)}
         memberId={subject.memberId}
         memberName={subject.name}
-        types={types.data?.data ?? []}
+        types={uploadable}
         presetTypeId={upload?.typeId}
       />
     </Card>
@@ -118,10 +133,8 @@ export function PersonalDocuments() {
     <div className="flex flex-col gap-6">
       <SectionHeading
         as="h1"
-        label="Documenti"
-        title="Carica una volta, la società vede subito."
-        highlight="la società vede subito."
-        description="Certificato medico, modulo di iscrizione e privacy: quando carichi un documento, scadenze e promemoria si aggiornano da soli."
+        title="Documenti"
+        description="Quando ne carichi uno, scadenze e promemoria si aggiornano da soli."
       />
       {picker}
       {subject ? (

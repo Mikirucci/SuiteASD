@@ -13,15 +13,15 @@ export function SummaryCard({ summary }: { summary: AutomationDashboard["summary
     <Card as="section" aria-labelledby="automations-summary-title" className="flex items-center gap-4 sm:gap-6">
       {/* The text beside the ring says the same in words, so the ring is decorative for screen readers */}
       <div aria-hidden="true" className="shrink-0">
-        <ProgressRing value={summary.percentage} max={100} tone="brand" size={96} label="Attività gestite dall'app">
+        <ProgressRing value={summary.percentage} max={100} tone="brand" size={72} label="Attività gestite dall'app">
           {`${summary.percentage}%`}
         </ProgressRing>
       </div>
       <div className="min-w-0">
-        <h2 id="automations-summary-title" className="text-lg font-bold tracking-title text-fg">
+        <h2 id="automations-summary-title" className="text-base font-semibold tracking-title text-fg">
           Attività gestite dall&apos;app
         </h2>
-        <p className="mt-1 text-sm font-semibold text-fg">
+        <p className="mt-1 text-sm font-medium text-fg">
           {summary.active} su {summary.total} attive · {summary.percentage}%
         </p>
         <p className="mt-1 text-sm text-fg-muted">{describeProgress(summary)}</p>

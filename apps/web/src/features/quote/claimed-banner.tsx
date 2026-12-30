@@ -28,7 +28,7 @@ export function ClaimedBanner({ onShow }: ClaimedBannerProps) {
     <Alert tone="info">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="min-w-0">
-          <span className="font-bold">{total} dal pagante.</span> Controlla il conto e registra i pagamenti.
+          <span className="font-semibold">{total} dal pagante.</span> Controlla il conto e registra i pagamenti.
         </p>
         <Button variant="secondary" onClick={onShow}>
           Mostra le segnalate

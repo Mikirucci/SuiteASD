@@ -28,7 +28,7 @@ function RunItem({ run }: { run: AutomationRun }) {
         </Chip>
         <Badge>{isManualRun(run) ? "Manuale" : "Automatica"}</Badge>
       </div>
-      <p className="text-sm font-semibold text-fg">
+      <p className="text-sm font-medium text-fg">
         <time dateTime={run.startedAt}>{formatDateTime(run.startedAt)}</time>
         {duration ? <span className="font-normal text-fg-muted"> · {duration}</span> : null}
       </p>

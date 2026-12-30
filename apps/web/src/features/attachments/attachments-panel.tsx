@@ -131,7 +131,7 @@ export function AttachmentsPanel({ entityType, entityId, recordName }: Attachmen
               <li key={attachment.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                 <FileText aria-hidden="true" className="size-5 shrink-0 text-fg-muted" />
                 <div className="min-w-0 flex-1">
-                  <p className="break-words text-sm font-bold text-fg">{label}</p>
+                  <p className="break-words text-sm font-semibold text-fg">{label}</p>
                   <p className="break-words text-xs text-fg-muted">
                     {attachment.title ? `${attachment.fileName} · ` : ""}
                     {formatFileSize(attachment.sizeBytes)} · {formatDateTime(attachment.createdAt)}

@@ -6,7 +6,6 @@ import { useState, type ReactNode } from "react";
 import { Button, ConfirmDialog, DataList, EmptyState, Input, LoadMore, Select, useToast } from "@/components/ui";
 import { AttachmentsDialog, type AttachmentsTarget } from "@/features/attachments/attachments-dialog";
 import { usePermission } from "@/hooks/use-permission";
-import { cn } from "@/lib/cn";
 import { useCursorQuery } from "@/lib/use-cursor-query";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { describeError, useApiMutation, type QueryParams } from "@/lib/api";
@@ -26,10 +25,6 @@ export interface ResourceViewProps<T extends { id: string }> {
   /** True when `toolbarExtra` narrows the list: the empty state then offers to clear the filters. */
   extraFiltersActive?: boolean;
   onResetExtraFilters?: () => void;
-  /** `grid` lays the records out as cards side by side instead of a stack of rows. */
-  layout?: "list" | "grid";
-  /** Cards per row from the `xl` breakpoint up, for a grid whose cards carry long lines (emails). */
-  columns?: 2 | 3;
   /** Fields of a new record filled in advance. */
   createPresets?: FormValues;
 }
@@ -44,8 +39,6 @@ export function ResourceView<T extends { id: string }>({
   toolbarExtra,
   extraFiltersActive = false,
   onResetExtraFilters,
-  layout = "list",
-  columns = 3,
   createPresets,
 }: ResourceViewProps<T>) {
   const { copy, filter } = config;
@@ -57,6 +50,7 @@ export function ResourceView<T extends { id: string }>({
   const [form, setForm] = useState<ResourceDialogState<T> | null>(null);
   const [deleting, setDeleting] = useState<T | null>(null);
   const [attachments, setAttachments] = useState<AttachmentsTarget | null>(null);
+  const [extraFor, setExtraFor] = useState<T | null>(null);
   const q = useDebouncedValue(search.trim());
 
   const query: QueryParams = { ...extraQuery, q: q || undefined, ...(filter && filterValue ? { [filter.param]: filterValue } : {}), limit: PAGE_SIZE };
@@ -71,6 +65,11 @@ export function ResourceView<T extends { id: string }>({
     setSearch("");
     setFilterValue("");
     onResetExtraFilters?.();
+  };
+
+  const askToDelete = (item: T) => {
+    remove.reset();
+    setDeleting(item);
   };
 
   const confirmDelete = () => {
@@ -128,7 +127,6 @@ export function ResourceView<T extends { id: string }>({
 
       <DataList
         label={copy.plural}
-        className={layout === "grid" ? cn("grid auto-rows-fr gap-4 sm:grid-cols-2", columns === 3 && "xl:grid-cols-3") : undefined}
         items={list.items}
         getKey={(item) => item.id}
         renderItem={(item) => {
@@ -137,11 +135,16 @@ export function ResourceView<T extends { id: string }>({
             <ResourceRow
               content={config.row(item)}
               name={config.nameOf(item)}
-              stacked={layout === "grid"}
-              onEdit={editable ? () => setForm({ mode: "edit", item }) : undefined}
-              onDelete={editable ? () => { remove.reset(); setDeleting(item); } : undefined}
+              onOpen={config.openOnClick ? () => setForm({ mode: "edit", item, readOnly: !editable }) : undefined}
+              onEdit={editable && !config.openOnClick ? () => setForm({ mode: "edit", item }) : undefined}
+              onDelete={editable && !config.openOnClick ? () => askToDelete(item) : undefined}
+              extra={
+                canWrite && config.extraAction && !config.openOnClick
+                  ? { label: config.extraAction.label, icon: <config.extraAction.icon />, onSelect: () => setExtraFor(item) }
+                  : undefined
+              }
               onAttachments={
-                canWrite && config.attachmentType
+                canWrite && config.attachmentType && !config.openOnClick
                   ? () => setAttachments({ entityType: config.attachmentType as AttachmentEntityType, entityId: item.id, recordName: config.nameOf(item) })
                   : undefined
               }
@@ -171,8 +174,17 @@ export function ResourceView<T extends { id: string }>({
       />
       <LoadMore list={list} noun={copy.countNoun} moreLabel={copy.moreLabel} />
 
-      <ResourceFormDialog config={config} state={form} onClose={() => setForm(null)} />
+      <ResourceFormDialog
+        config={config}
+        state={form}
+        onClose={() => setForm(null)}
+        onDelete={(item) => {
+          setForm(null);
+          askToDelete(item);
+        }}
+      />
       <AttachmentsDialog target={attachments} onClose={() => setAttachments(null)} />
+      {extraFor && config.extraAction ? config.extraAction.dialog(extraFor, () => setExtraFor(null)) : null}
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}

@@ -60,7 +60,7 @@ describe("PersonalDocuments", () => {
   it("lists the required documents with their state, expiry and file", async () => {
     athleteApi();
     const { container } = renderScreen(<PersonalDocuments />);
-    expect(screen.getByRole("heading", { level: 1, name: /Carica una volta, la società vede subito/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Documenti" })).toBeInTheDocument();
 
     const list = await screen.findByRole("list", { name: "Documenti richiesti" });
     const [certificate, form, privacy] = within(list).getAllByRole("listitem");

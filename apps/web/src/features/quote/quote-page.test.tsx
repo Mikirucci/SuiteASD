@@ -45,32 +45,29 @@ afterEach(() => {
 });
 
 describe("QuotePage for the secretariat: the plans overview", () => {
-  it("shows the report on top and one card per plan with the three previews", async () => {
+  it("shows the report on top and one card per plan with the state of its people", async () => {
     stubApi(staffRoutes());
     const { container } = renderWithProviders(<QuotePage />);
 
-    expect(await screen.findByRole("heading", { level: 1, name: /Incassi chiari, piano per piano\./ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Pagamenti" })).toBeInTheDocument();
     const report = await screen.findByRole("region", { name: "Rendiconto" });
-    expect(within(report).getByText("Incassato").parentElement?.parentElement).toHaveTextContent(/€\s240/);
-    expect(within(report).getByText("Da incassare").parentElement?.parentElement).toHaveTextContent(/€\s120.*€\s60 scaduti/);
-    expect(within(report).getByText("Per piano")).toBeInTheDocument();
-    expect(within(report).getByText("Quota novembre")).toBeInTheDocument();
-    expect(report).toHaveTextContent(/Incassato\s€\s60 · Da incassare\s€\s120/);
-    expect(within(report).queryByText("Iscrizione 2026")).not.toBeInTheDocument();
-
+    expect(within(report).getByText("Incassato").parentElement).toHaveTextContent(/€\s240/);
+    expect(within(report).getByText("Da incassare").parentElement).toHaveTextContent(/€\s120/);
+    // the figures say what they are: no counts of fees, no overdue note under them
+    expect(report).not.toHaveTextContent(/quot[ae] pagat|di cui|scaduti|in attesa, nessuna/);
     const cards = within(await screen.findByRole("list", { name: "Piani" })).getAllByRole("listitem");
     expect(cards).toHaveLength(2);
     const [monthly, enrollment] = cards as [HTMLElement, HTMLElement];
     expect(within(monthly).getByRole("link", { name: "Quota novembre" })).toHaveAttribute("href", "/quote/p-nov");
-    expect(within(monthly).getByText("Attivo")).toBeInTheDocument();
-    expect(monthly).toHaveTextContent(/€\s60 · Mensile · Tutte le squadre · scade il 10 del mese/);
-    expect(within(monthly).getByText("persone in regola").previousElementSibling).toHaveTextContent("1");
-    expect(within(monthly).getByText("persone in attesa").previousElementSibling).toHaveTextContent("1");
-    expect(within(monthly).getByText("persone con quote scadute").previousElementSibling).toHaveTextContent("1");
+    expect(within(monthly).queryByText("Non attivo")).not.toBeInTheDocument();
+    expect(monthly).toHaveTextContent(/Pagamento unico di €\s60 · Tutte le squadre/);
+    expect(monthly).toHaveTextContent(/€\s60 incassati su €\s180/);
+    for (const count of ["1 in regola", "1 in attesa", "1 scaduta"]) expect(within(monthly).getByText(count)).toBeInTheDocument();
 
     expect(within(enrollment).getByRole("link", { name: "Iscrizione 2026" })).toHaveAttribute("href", "/quote/p-iscr");
     expect(within(enrollment).getByText("Non attivo")).toBeInTheDocument();
-    expect(within(enrollment).getByText("Nessuna quota generata")).toBeInTheDocument();
+    expect(enrollment).toHaveTextContent(/3 pagamenti da €\s150 · U16/);
+    expect(within(enrollment).getByText("Nessuna quota in questo piano")).toBeInTheDocument();
     await expectNoA11yViolations(container);
   });
 
@@ -88,7 +85,7 @@ describe("QuotePage for the secretariat: the plans overview", () => {
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 
-  it("explains what a plan is when there are none, and creates the first one converting euros to cents", async () => {
+  it("explains what a plan is when there are none, and creates the first one with its fees", async () => {
     const api = stubApi(
       staffRoutes({
         "GET /fee-plans": () => json(200, page([])),
@@ -106,9 +103,9 @@ describe("QuotePage for the secretariat: the plans overview", () => {
     expect(api.count("POST /fee-plans")).toBe(0);
 
     await userEvent.type(within(dialog).getByLabelText(/Nome del piano/), "Quota dicembre");
-    await userEvent.type(within(dialog).getByLabelText(/Importo in euro/), "60,50");
-    await userEvent.selectOptions(within(dialog).getByLabelText("Squadra"), "t-u18");
-    await userEvent.type(within(dialog).getByLabelText("Giorno di scadenza"), "10");
+    await userEvent.type(within(dialog).getByLabelText(/Importo di ogni pagamento/), "60,50");
+    await userEvent.clear(within(dialog).getByLabelText(/Data di scadenza/));
+    await userEvent.type(within(dialog).getByLabelText(/Data di scadenza/), "2026-12-10");
     await userEvent.click(within(dialog).getByRole("button", { name: "Crea il piano" }));
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -116,12 +113,13 @@ describe("QuotePage for the secretariat: the plans overview", () => {
       name: "Quota dicembre",
       kind: "MONTHLY",
       amountCents: 6050,
-      teamId: "t-u18",
-      dueDay: 10,
-      isActive: true,
+      teamIds: [],
+      dueDates: ["2026-12-10"],
     });
     expect(await screen.findByText("Piano creato")).toBeInTheDocument();
+    // the new plan comes with its fees: plans, fees and the totals are read again
     await waitFor(() => expect(api.count("GET /fee-plans")).toBe(2));
+    await waitFor(() => expect(api.count("GET /fees/summary")).toBeGreaterThan(1));
   });
 
   it("shows an error with a retry button, then the plans", async () => {
@@ -197,16 +195,19 @@ describe("QuotePage for an athlete or a guardian", () => {
     const { container } = renderWithProviders(<QuotePage />);
 
     expect(await screen.findByText("Anna Ferri")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: /Incassi chiari/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Pagamenti" })).toBeInTheDocument();
     expect(screen.getByText(/Le quote dei tuoi figli/)).toBeInTheDocument();
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Squadra")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Cerca un tesserato")).not.toBeInTheDocument();
     expect(screen.queryByText("Incassato")).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Piani" })).not.toBeInTheDocument();
-    expect(api.calls.map((call) => call.path)).toEqual(["/fees"]);
+    expect(new Set(api.calls.map((call) => call.path))).toEqual(new Set(["/fees"]));
+    const due = await screen.findByRole("region", { name: "Da pagare" });
+    expect(due).toHaveTextContent(/€\s60/);
+    expect(due).toHaveTextContent("1 quota");
 
-    await userEvent.click(screen.getByRole("button", { name: /^Chiara Neri/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Chiara Neri.*€\s60/ }));
     const dialog = await screen.findByRole("dialog", { name: "Chiara Neri" });
     expect(within(dialog).queryByRole("button", { name: "Registra pagamento" })).not.toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
@@ -242,11 +243,20 @@ describe("QuotePage for an athlete or a guardian", () => {
   });
 
   it("shows an error with a retry button, then the list", async () => {
-    let attempts = 0;
-    stubApi({ "GET /fees": () => (++attempts === 1 ? problem(500, "internal") : json(200, page([PAID_FEE]))) });
+    // The list and the total ask separately: the list is the one with the page size of the screen
+    let listAttempts = 0;
+    stubApi({
+      "GET /fees": (call) => (call.query.get("limit") === "25" && ++listAttempts === 1 ? problem(500, "internal") : json(200, page([PAID_FEE]))),
+    });
     renderWithProviders(<QuotePage />);
     await userEvent.click(await screen.findByRole("button", { name: "Riprova" }));
     expect(await screen.findByText("Anna Ferri")).toBeInTheDocument();
+  });
+
+  it("says that nothing is left to pay when every fee is settled", async () => {
+    stubApi({ "GET /fees": () => json(200, page([PAID_FEE])) });
+    renderWithProviders(<QuotePage />);
+    expect(await screen.findByRole("region", { name: "Da pagare" })).toHaveTextContent("Sei in pari: nessuna quota in sospeso.");
   });
 
   it("says what to expect when there are no fees", async () => {

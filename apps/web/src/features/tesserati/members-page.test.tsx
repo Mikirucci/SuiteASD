@@ -97,9 +97,9 @@ describe("MembersPage", () => {
     standardApi();
     renderScreen(<MembersPage />);
     const summary = await screen.findByLabelText("Riepilogo");
-    expect(within(summary).getByText("Tesserati").parentElement?.parentElement).toHaveTextContent("118");
-    expect(within(summary).getByText("Squadre").parentElement?.parentElement).toHaveTextContent("6");
-    expect(within(summary).getByText("Documenti").parentElement?.parentElement).toHaveTextContent("0Nessun documento mancante");
+    expect(within(summary).getByText("Tesserati").parentElement).toHaveTextContent("118");
+    expect(within(summary).getByText("Squadre").parentElement).toHaveTextContent("6");
+    expect(within(summary).getByText("Documenti").parentElement).toHaveTextContent("0Nessun documento mancante");
     const list = await screen.findByRole("list", { name: "Tesserati" });
     expect(summary.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -311,6 +311,15 @@ describe("MembersPage", () => {
     expect(screen.queryByLabelText("Riepilogo")).not.toBeInTheDocument();
     expect(calls.some((call) => call.path === "/members/summary")).toBe(false);
     expect(screen.getByText(/i tuoi dati e quelli dei tuoi figli/)).toBeInTheDocument();
+  });
+
+  it("tells a coach without players that they see only the teams they follow", async () => {
+    mocks.permissions = ["members:read", "teams:read", "documents:read"];
+    mockApi({ "GET /members": () => page([]), "GET /members/summary": () => ({ body: SUMMARY }), "GET /teams": () => page(TEAMS) });
+    renderScreen(<MembersPage />);
+    expect(await screen.findByText("Nessun giocatore nelle tue squadre")).toBeInTheDocument();
+    expect(screen.getByText(/Chiedi all'amministratore della società di assegnartele/)).toBeInTheDocument();
+    expect(screen.getByText(/I giocatori delle squadre che segui/)).toBeInTheDocument();
   });
 
   it("has no detectable accessibility violations", async () => {

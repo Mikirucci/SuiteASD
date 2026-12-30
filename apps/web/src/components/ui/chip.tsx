@@ -15,17 +15,14 @@ const toneClasses: Record<ChipTone, string> = {
 export interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: ChipTone;
   icon?: ReactNode;
-  /** Uppercase, wide tracking: used for automation tags. */
-  uppercase?: boolean;
 }
 
 /** Status chip with an optional icon: state is never conveyed by colour alone. */
-export function Chip({ tone = "neutral", icon, uppercase, className, children, ...props }: ChipProps) {
+export function Chip({ tone = "neutral", icon, className, children, ...props }: ChipProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold [&_svg]:size-3.5 [&_svg]:shrink-0",
-        uppercase && "uppercase tracking-label",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-sm px-2 py-0.5 text-xs font-medium [&_svg]:size-3.5 [&_svg]:shrink-0",
         toneClasses[tone],
         className,
       )}
@@ -54,10 +51,10 @@ export function PaymentChip({ status, className }: { status: PaymentStatus; clas
   );
 }
 
-/** The recurring "automatic" tag: a Zap icon with an uppercase label. */
+/** The recurring "automatic" tag: a Zap icon with a short label. */
 export function AutoChip({ children = "Automatico", className }: { children?: ReactNode; className?: string }) {
   return (
-    <Chip tone="success" uppercase icon={<Zap fill="currentColor" />} className={className}>
+    <Chip tone="success" icon={<Zap fill="currentColor" />} className={className}>
       {children}
     </Chip>
   );

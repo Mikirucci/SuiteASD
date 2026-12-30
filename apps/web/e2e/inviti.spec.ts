@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { auditAccessibility } from "./support/axe";
-import { mockApi, seedStoredSession } from "./support/mock-api";
+import { LEGAL_VERSIONS, mockApi, seedStoredSession } from "./support/mock-api";
 import { pageOf, routeApi, type ApiHandler, type RoutedApi } from "./support/route-api";
+import { pickFromMenu } from "./support/row-menu";
 
 // Calendar days, not 24-hour blocks: across a daylight-saving change the latter lands on the wrong day.
 const inDays = (days: number): string => {
@@ -70,7 +71,7 @@ test.describe("inviti", () => {
   test("the admin invites a collaborator, copies the link and later revokes an open invitation", async ({ page }) => {
     const api = await open(page, "/inviti", MANAGER, invitationsBackend([COACH]));
 
-    await expect(page.getByRole("heading", { level: 1, name: /Chi può entrare nella società/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Accessi e inviti" })).toBeVisible();
     const list = page.getByRole("list", { name: "Inviti in attesa" });
     await expect(list).toContainText("marco.allenatore@example.test");
     await expect(list).toContainText("Allenatore · Scade tra 5 giorni");
@@ -88,13 +89,13 @@ test.describe("inviti", () => {
 
     const result = page.getByRole("dialog", { name: "Link pronto" });
     await expect(result).toContainText("/invito/tok_E2E-token");
-    await expect(result).toContainText("Per ora l'app non invia email");
+    await expect(result).toContainText("Copia il link e mandalo tu");
     expect(api.bodies.get("POST /invitations")).toEqual({ role: "STAFF", label: "Luca, nuovo magazziniere" });
     expect(await auditAccessibility(page)).toEqual([]);
     await result.getByRole("button", { name: "Fatto" }).click();
     await expect(list).toContainText("Luca, nuovo magazziniere");
 
-    await page.getByRole("button", { name: "Revoca l'invito: marco.allenatore@example.test" }).click();
+    await pickFromMenu(page, "marco.allenatore@example.test", "Revoca l'invito: marco.allenatore@example.test");
     await page.getByRole("dialog", { name: "Revocare l'invito?" }).getByRole("button", { name: "Revoca" }).click();
     await expect(page.getByText("Invito revocato")).toBeVisible();
     await expect(list).not.toContainText("marco.allenatore@example.test");
@@ -150,15 +151,17 @@ test.describe("invito (pagina pubblica)", () => {
     await page.getByRole("button", { name: "Entra nella società" }).click();
     await expect(page.getByText("La password deve avere almeno 8 caratteri")).toBeVisible();
 
-    await page.getByLabel("Nome", { exact: true }).fill("Marco");
-    await page.getByLabel("Cognome", { exact: true }).fill("Bianchi");
+    await page.getByRole("textbox", { name: "Nome", exact: true }).fill("Marco");
+    await page.getByRole("textbox", { name: "Cognome", exact: true }).fill("Bianchi");
     await page.getByLabel(/^Password/).fill("una-password-valida");
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Entra nella società" }).click();
 
     await expect(page).toHaveURL("/");
     expect(api.bodies.get("POST /invitations/accept")).toEqual({
       token: "tok_E2E-token",
       password: "una-password-valida",
+      privacyVersion: LEGAL_VERSIONS.privacy,
       firstName: "Marco",
       lastName: "Bianchi",
     });
@@ -176,7 +179,7 @@ test.describe("invito (pagina pubblica)", () => {
       false,
     );
 
-    await expect(page.getByText(/Scrivi la tua email e scegli una password/)).toBeVisible();
+    await expect(page.getByText("Crea il tuo account, o accedi se ne hai già uno.")).toBeVisible();
     await expect(page.getByText(/L'invito è per/)).toHaveCount(0);
     expect(await auditAccessibility(page)).toEqual([]);
 
@@ -184,15 +187,17 @@ test.describe("invito (pagina pubblica)", () => {
     await expect(page.getByText("Inserisci un'email valida")).toBeVisible();
 
     await page.getByLabel(/^Email/).fill("marco@example.test");
-    await page.getByLabel("Nome", { exact: true }).fill("Marco");
-    await page.getByLabel("Cognome", { exact: true }).fill("Bianchi");
+    await page.getByRole("textbox", { name: "Nome", exact: true }).fill("Marco");
+    await page.getByRole("textbox", { name: "Cognome", exact: true }).fill("Bianchi");
     await page.getByLabel(/^Password/).fill("una-password-valida");
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Entra nella società" }).click();
 
     await expect(page).toHaveURL("/");
     expect(api.bodies.get("POST /invitations/accept")).toEqual({
       token: "tok_senza-email",
       password: "una-password-valida",
+      privacyVersion: LEGAL_VERSIONS.privacy,
       email: "marco@example.test",
       firstName: "Marco",
       lastName: "Bianchi",
@@ -226,7 +231,9 @@ test.describe("invito (pagina pubblica)", () => {
       },
       false,
     );
+    await page.getByText("Ho già un account").click();
     await page.getByLabel(/^Password/).fill("una-password-valida");
+    await page.getByRole("checkbox", { name: /Ho letto l'informativa privacy/ }).check();
     await page.getByRole("button", { name: "Entra nella società" }).click();
     await expect(page.getByRole("heading", { name: "Invito non utilizzabile" })).toBeVisible();
     expect(await auditAccessibility(page)).toEqual([]);

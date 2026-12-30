@@ -160,13 +160,13 @@ export function CompetitionDialog({ open, onOpenChange, seasonId, competition, f
           <Input label="Nome" required error={errors.name?.message} {...register("name")} />
           {fixedKind ? null : <Select label="Tipo" options={KIND_OPTIONS} {...register("kind")} />}
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-1 text-sm font-bold text-fg">Punti in classifica</legend>
+            <legend className="mb-1 text-sm font-semibold text-fg">Punti in classifica</legend>
             {scoreRow("3-0", "win30", "lose30")}
             {scoreRow("3-1", "win31", "lose31")}
             {scoreRow("3-2", "win32", "lose32")}
           </fieldset>
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-1 text-sm font-bold text-fg">Spareggi a pari punti</legend>
+            <legend className="mb-1 text-sm font-semibold text-fg">Spareggi a pari punti</legend>
             <Select label="Primo criterio" placeholder="Nessuno" options={TIEBREAKER_OPTIONS} error={errors.tiebreaker1?.message} {...register("tiebreaker1")} />
             <Select label="Secondo criterio" placeholder="Nessuno" options={TIEBREAKER_OPTIONS} {...register("tiebreaker2")} />
             <Select label="Terzo criterio" placeholder="Nessuno" options={TIEBREAKER_OPTIONS} {...register("tiebreaker3")} />

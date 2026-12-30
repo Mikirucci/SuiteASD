@@ -40,7 +40,7 @@ export function WeekStrip({ weekOf, selected, onSelect, eventDays = [], classNam
       ref={groupRef}
       role="group"
       aria-label="Giorni della settimana"
-      className={cn("relative -m-1 flex gap-1.5 overflow-x-auto p-1 sm:gap-2", className)}
+      className={cn("relative -m-1 flex gap-0.5 overflow-x-auto p-1 sm:gap-2", className)}
     >
       {days.map((day) => {
         const isSelected = isSameDay(day, selected);
@@ -54,14 +54,14 @@ export function WeekStrip({ weekOf, selected, onSelect, eventDays = [], classNam
             className={cn(
               "flex min-h-16 min-w-11 flex-1 basis-0 flex-col items-center justify-center gap-0.5 rounded-md py-2 transition-colors duration-150 ease-soft",
               isSelected
-                ? "bg-primary text-white shadow-brand"
-                : "bg-surface text-fg shadow-soft hover:bg-ink-50",
+                ? "bg-primary text-white"
+                : "text-fg hover:bg-surface-muted",
             )}
           >
-            <span className={cn("text-xs font-semibold uppercase tracking-label", isSelected ? "text-white" : "text-fg-muted")}>
+            <span className={cn("text-xs font-medium", isSelected ? "text-white" : "text-fg-muted")}>
               {weekdayFormat.format(day).replace(".", "")}
             </span>{" "}
-            <span className="text-lg font-bold tracking-title">{day.getDate()}</span>{" "}
+            <span className="text-lg font-semibold tracking-title">{day.getDate()}</span>{" "}
             {/* Visible text stays part of the accessible name (WCAG 2.5.3); the rest is added for screen readers */}
             <span className="sr-only">
               {monthFormat.format(day)}, {hasEvent ? "con eventi" : "nessun evento"}

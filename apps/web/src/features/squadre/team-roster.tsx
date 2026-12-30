@@ -25,12 +25,6 @@ function Missing({ label }: { label: string }) {
   );
 }
 
-/** Role and jersey of a member in this team; the role on the court of the member fills in when the team has none. */
-function placementIn(member: MemberListItem, teamId: string) {
-  const ref = member.teams.find((team) => team.id === teamId);
-  return { role: ref?.position ?? member.fieldRole, jersey: ref?.jerseyNumber ?? null };
-}
-
 function QuotaCell({ memberId, fees }: { memberId: string; fees: TeamUnpaidFees }) {
   if (fees.isLoading) return <Skeleton className="h-6 w-20 rounded-full" />;
   if (fees.failed) return <span className={MUTED}>Non disponibile</span>;
@@ -64,7 +58,7 @@ function columnsFor(teamId: string, fees: TeamUnpaidFees | null): DataTableColum
         <span className="flex flex-wrap items-center gap-2 md:flex-nowrap">
           <Link
             href={`/tesserati/${member.id}`}
-            className="inline-flex items-center gap-3 rounded-sm font-bold text-fg underline-offset-4 hover:underline"
+            className="inline-flex items-center gap-3 rounded-sm font-semibold text-fg underline-offset-4 hover:underline"
           >
             <Avatar name={fullNameOf(member)} size="sm" decorative />
             {fullNameOf(member)}
@@ -77,16 +71,7 @@ function columnsFor(teamId: string, fees: TeamUnpaidFees | null): DataTableColum
       key: "role",
       header: "Ruolo",
       nowrap: true,
-      cell: (member) => placementIn(member, teamId).role ?? <Missing label="Non indicato" />,
-    },
-    {
-      key: "jersey",
-      header: "Maglia",
-      nowrap: true,
-      cell: (member) => {
-        const { jersey } = placementIn(member, teamId);
-        return jersey === null ? <Missing label="Non assegnata" /> : `n. ${jersey}`;
-      },
+      cell: (member) => member.fieldRole ?? <Missing label="Non indicato" />,
     },
     {
       key: "documents",
@@ -118,7 +103,7 @@ export interface TeamRosterProps {
   canAddMembers: boolean;
 }
 
-/** The roster of a team: members with role, jersey, documents and fees, searchable by name. */
+/** The roster of a team: members with role, documents and fees, searchable by name. */
 export function TeamRoster({ team, showFees, canAddMembers }: TeamRosterProps) {
   const headingId = useId();
   const [search, setSearch] = useState("");
@@ -164,7 +149,7 @@ export function TeamRoster({ team, showFees, canAddMembers }: TeamRosterProps) {
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <h2 id={headingId} className="text-lg font-bold tracking-title text-fg">
+        <h2 id={headingId} className="text-lg font-semibold tracking-title text-fg">
           Rosa
         </h2>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

@@ -10,6 +10,7 @@ import type { Automation, JsonObject } from "../src/features/automazioni/types";
 import { auditAccessibility } from "./support/axe";
 import { mockApi, seedStoredSession } from "./support/mock-api";
 import { pageOf, routeApi, type ApiHandler } from "./support/route-api";
+import { pickFromMenu } from "./support/row-menu";
 
 /** Lets enter animations (cascade, dialog, drawer) finish so the colour contrast check reads the final colours. */
 async function settle(page: Page): Promise<void> {
@@ -74,7 +75,7 @@ test.describe("gestione delegata, amministratore", () => {
   test("shows the share of delegated activities and the checklist, without accessibility violations", async ({ page }) => {
     await openAs(page, WRITE_PERMISSIONS);
 
-    await expect(page.getByRole("heading", { level: 1, name: /Tu pensi alla squadra/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Automazioni" })).toBeVisible();
     await expect(page.getByText("9 su 10 attive · 90%")).toBeVisible();
     const checklist = page.getByRole("list", { name: "Checklist delle attività" });
     await expect(checklist.getByRole("heading", { level: 3 })).toHaveCount(10);
@@ -109,7 +110,7 @@ test.describe("gestione delegata, amministratore", () => {
 
   test("edits the thresholds of an automation", async ({ page }) => {
     const { api } = await openAs(page, WRITE_PERMISSIONS);
-    await rowOf(page, "Ricordare le quote").getByRole("button", { name: /Impostazioni/ }).click();
+    await pickFromMenu(page, "Ricordare le quote", "Impostazioni");
 
     const dialog = page.getByRole("dialog", { name: "Impostazioni: Ricordare le quote" });
     await expect(dialog.getByLabel("Promemoria prima della scadenza")).toHaveValue("1, 7");
@@ -132,12 +133,12 @@ test.describe("gestione delegata, amministratore", () => {
 
   test("runs an automation now and reads the execution log", async ({ page }) => {
     const { api } = await openAs(page, WRITE_PERMISSIONS);
-    await rowOf(page, "Ricordare le quote").getByRole("button", { name: /Esegui ora/ }).click();
+    await pickFromMenu(page, "Ricordare le quote", "Esegui ora");
     await expect(page.getByText("Esecuzione completata")).toBeVisible();
     await expect(page.getByText("Quote controllate: 12 · Promemoria inviati: 3")).toBeVisible();
     expect(api.calls).toContain("POST /automations/fee-reminders/run");
 
-    await rowOf(page, "Ricordare le quote").getByRole("button", { name: /Registro/ }).click();
+    await pickFromMenu(page, "Ricordare le quote", "Registro");
     const drawer = page.getByRole("dialog", { name: "Registro delle esecuzioni" });
     const runs = drawer.getByRole("list", { name: "Esecuzioni di Ricordare le quote" });
     await expect(runs.getByRole("listitem").filter({ hasText: "Manuale" })).toHaveCount(1);
@@ -146,7 +147,7 @@ test.describe("gestione delegata, amministratore", () => {
     expect(await auditAccessibility(page)).toEqual([]);
 
     await page.keyboard.press("Escape");
-    await rowOf(page, "Aggiornare le classifiche").getByRole("button", { name: /Registro/ }).click();
+    await pickFromMenu(page, "Aggiornare le classifiche", "Registro");
     await expect(page.getByRole("heading", { name: "Nessuna esecuzione registrata" })).toBeVisible();
   });
 });
@@ -156,8 +157,10 @@ test.describe("gestione delegata, segreteria", () => {
     await openAs(page, READ_PERMISSIONS);
     await expect(page.getByText("9 su 10 attive · 90%")).toBeVisible();
     await expect(page.getByRole("switch")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /Impostazioni|Esegui ora/ })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /Registro/ })).toHaveCount(10);
+    await expect(page.getByRole("button", { name: /^Altre azioni di/ })).toHaveCount(10);
+    await page.getByRole("button", { name: "Altre azioni di Ricordare le quote" }).click();
+    await expect(page.getByRole("menuitem")).toHaveText(["Registro"]);
+    await page.keyboard.press("Escape");
     await settle(page);
     expect(await auditAccessibility(page)).toEqual([]);
   });
@@ -190,13 +193,15 @@ test.describe("gestione delegata su telefono", () => {
     expect(overflow).toBeLessThanOrEqual(0);
     expect(await auditAccessibility(page)).toEqual([]);
 
-    const row = rowOf(page, "Ricordare le quote");
-    for (const name of [/Impostazioni/, /Esegui ora/, /Registro/]) {
-      const box = await row.getByRole("button", { name }).boundingBox();
-      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
-    }
+    const trigger = page.getByRole("button", { name: "Altre azioni di Ricordare le quote" });
+    expect((await trigger.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+    await trigger.click();
+    const items = page.getByRole("menuitem");
+    await expect(items).toHaveText(["Esegui ora", "Impostazioni", "Registro"]);
+    for (const item of await items.all()) expect((await item.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+    await page.keyboard.press("Escape");
 
-    await row.getByRole("button", { name: /Registro/ }).click();
+    await pickFromMenu(page, "Ricordare le quote", "Registro");
     await expect(page.getByRole("dialog", { name: "Registro delle esecuzioni" })).toBeVisible();
     await settle(page);
     const drawerOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

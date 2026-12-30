@@ -15,8 +15,8 @@ export function LoadMore({ list, noun, moreLabel }: LoadMoreProps) {
   const count = list.items?.length ?? 0;
   if (count === 0) return null;
   return (
-    <div className="flex flex-col items-center gap-3 pt-1">
-      {list.nextPageError ? <Alert tone="danger">{describeError(list.nextPageError)}</Alert> : null}
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      {list.nextPageError ? <Alert tone="danger" className="basis-full">{describeError(list.nextPageError)}</Alert> : null}
       <p className="text-sm text-fg-muted">
         {list.hasNextPage ? `${noun} mostrate: ${count}, ce ne sono altre` : `${noun} in tutto: ${count}`}
       </p>

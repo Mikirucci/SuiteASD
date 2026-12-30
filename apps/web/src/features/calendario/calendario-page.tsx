@@ -1,14 +1,17 @@
 "use client";
 
-import { CalendarDays, ClipboardCheck, Download, FileUp, Plus } from "lucide-react";
+import { CalendarDays, ClipboardCheck, Download, FileUp, MoreHorizontal, Plus } from "lucide-react";
 import { useState } from "react";
 import {
   Alert,
   Button,
-  ButtonLink,
   DataBoundary,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   EmptyState,
-  SectionHeading,
+  PageHeader,
   Select,
   WeekStrip,
   useToast,
@@ -35,12 +38,17 @@ type Panel =
   | { name: "form"; form: EventFormState }
   | null;
 
+export interface CalendarioPageProps {
+  /** The team the week opens on (from the team page); empty for every team. */
+  initialTeamId?: string;
+}
+
 /** Module 04: week strip with the events of the day, event management and the squad of every match. */
-export function CalendarioPage() {
+export function CalendarioPage({ initialTeamId = "" }: CalendarioPageProps) {
   const access = useCalendarAccess();
   const { toast } = useToast();
   const [day, setDay] = useState(() => startOfDay(new Date()));
-  const [teamId, setTeamId] = useState("");
+  const [teamId, setTeamId] = useState(initialTeamId);
   const [panel, setPanel] = useState<Panel>(null);
   const [importing, setImporting] = useState(false);
 
@@ -93,67 +101,80 @@ export function CalendarioPage() {
   };
 
   const teamOptions = [{ value: "", label: "Tutte le squadre" }, ...(teams.data ?? []).map((team) => ({ value: team.id, label: team.name }))];
+  // With one team at most there is nothing to choose: the calendar already shows only that one
+  const showTeams = !access.canRespond || access.canWriteEvents || (teams.data?.length ?? 0) > 1;
   const openForm = () => setPanel({ name: "form", form: { mode: "create", day: toDateInput(day) } });
+
+  const staffActions = (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary" leftIcon={<MoreHorizontal />} loading={exportCalendar.isPending}>
+            Altre azioni
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          {access.canSeeAttendance ? (
+            <DropdownMenuItem icon={<ClipboardCheck />} href="/calendario/presenze">
+              Presenze allenamenti
+            </DropdownMenuItem>
+          ) : null}
+          {access.canWriteEvents ? (
+            <DropdownMenuItem icon={<FileUp />} onSelect={() => setImporting(true)}>
+              Importa da file
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem icon={<Download />} onSelect={() => exportCalendar.mutate()}>
+            Esporta in iCal
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {access.canWriteEvents ? (
+        <Button leftIcon={<Plus />} onClick={openForm}>
+          Nuovo evento
+        </Button>
+      ) : null}
+    </>
+  );
 
   return (
     <div className="flex flex-col gap-8">
-      <SectionHeading
-        as="h1"
-        index={4}
-        label="Calendario e convocazioni"
-        title="Partite e convocazioni, già organizzate."
-        highlight="già organizzate."
+      <PageHeader
+        title="Calendario"
         description={
           access.canRespond
-            ? "Conferma la presenza alle partite: ti basta un tocco, anche per i tuoi figli."
-            : "Partite, allenamenti, tornei e riunioni. Le convocazioni partono da sole prima della gara."
+            ? "Allenamenti e partite della squadra, giorno per giorno."
+            : "Partite, allenamenti, tornei e riunioni."
         }
+        actions={access.canRespond ? undefined : staffActions}
       />
 
       {access.canRespond ? <PendingConvocations /> : null}
 
       <section aria-label="Calendario della settimana" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-end gap-3">
+        {showTeams ? (
           <Select
-            className="min-w-0 flex-1 sm:max-w-xs"
+            className="sm:w-64"
             label="Squadra"
+            hideLabel
             options={teamOptions}
             value={teamId}
             onChange={(change) => setTeamId(change.target.value)}
             hint={teams.error ? "Le squadre non sono disponibili al momento." : undefined}
           />
-          <div className="flex flex-wrap gap-2">
-            {access.canSeeAttendance ? (
-              <ButtonLink href="/calendario/presenze" variant="secondary">
-                <ClipboardCheck aria-hidden="true" />
-                Presenze allenamenti
-              </ButtonLink>
-            ) : null}
-            <Button variant="secondary" leftIcon={<Download />} loading={exportCalendar.isPending} onClick={() => exportCalendar.mutate()}>
-              Esporta in iCal
-            </Button>
-            {access.canWriteEvents ? (
-              <Button variant="secondary" leftIcon={<FileUp />} onClick={() => setImporting(true)}>
-                Importa da file
-              </Button>
-            ) : null}
-            {access.canWriteEvents ? (
-              <Button leftIcon={<Plus />} onClick={openForm}>
-                Nuovo evento
-              </Button>
-            ) : null}
-          </div>
-        </div>
+        ) : null}
         {exportCalendar.error ? <Alert tone="danger">{describeCalendarError(exportCalendar.error)}</Alert> : null}
 
-        <WeekNavigator day={day} onChange={setDay} />
-        <WeekStrip weekOf={day} selected={day} onSelect={setDay} eventDays={eventDays} />
+        <div className="flex flex-col gap-3 rounded-lg bg-surface p-3 shadow-soft sm:p-4">
+          <WeekNavigator day={day} onChange={setDay} />
+          <WeekStrip weekOf={day} selected={day} onSelect={setDay} eventDays={eventDays} />
+        </div>
 
         <div className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold tracking-title text-fg">
+          <h2 className="text-lg font-semibold tracking-title text-fg">
             {formatDayTitle(day)}
             {dayEvents.length > 0 ? (
-              <span className="ml-2 text-sm font-semibold text-fg-muted">{pluralize(dayEvents.length, "evento", "eventi")}</span>
+              <span className="ml-2 text-sm font-medium text-fg-muted">{pluralize(dayEvents.length, "evento", "eventi")}</span>
             ) : null}
           </h2>
           <DataBoundary
@@ -197,6 +218,18 @@ export function CalendarioPage() {
             </ul>
           </DataBoundary>
         </div>
+        {/* Athletes and guardians need it once: out of the way, under the calendar */}
+        {access.canRespond ? (
+          <Button
+            variant="ghost"
+            className="-ml-4 self-start"
+            leftIcon={<Download />}
+            loading={exportCalendar.isPending}
+            onClick={() => exportCalendar.mutate()}
+          >
+            Esporta in iCal
+          </Button>
+        ) : null}
       </section>
 
       <EventDetailDialog

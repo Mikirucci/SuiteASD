@@ -32,10 +32,7 @@ export function FeedbackSection() {
   return (
     <ShowcaseSection
       id="feedback"
-      index={6}
-      label="Feedback"
-      title="Sempre chiaro cosa sta succedendo."
-      highlight="cosa sta succedendo."
+      title="Feedback"
       description="Messaggi in linea, notifiche temporanee, finestre e pannelli che gestiscono il focus da tastiera."
     >
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">

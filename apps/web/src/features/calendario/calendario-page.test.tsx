@@ -6,6 +6,7 @@ import { expectNoA11yViolations } from "@/test/a11y";
 import { CalendarioPage } from "./calendario-page";
 import { ATHLETE_PERMISSIONS, COACH_PERMISSIONS, NOW, TRAINING_EVENT, at } from "./test-fixtures";
 import { json, page, problem, renderWithProviders, stubApi } from "@/test/stub-api";
+import { pickFromMenu } from "@/test/row-menu";
 import { calendarRoutes } from "./test-support";
 
 const auth = vi.hoisted(() => ({ permissions: [] as string[] }));
@@ -30,7 +31,7 @@ describe("CalendarioPage week view", () => {
     const { container } = renderWithProviders(<CalendarioPage />);
 
     expect(screen.getByRole("status", { name: "Caricamento degli eventi" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: /Partite e convocazioni, già organizzate\./ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Calendario" })).toBeInTheDocument();
     expect(screen.getByText("9 – 15 novembre 2026")).toBeInTheDocument();
 
     const list = await screen.findByRole("list", { name: "Eventi del giorno" });
@@ -122,6 +123,15 @@ describe("CalendarioPage week view", () => {
     await userEvent.selectOptions(screen.getByLabelText("Squadra"), "t-u16");
     await waitFor(() => expect(api.calls.some((call) => call.path === "/events" && call.query.get("teamId") === "t-u16")).toBe(true));
   });
+
+  it("opens on the team it is given, as the team page links to it", async () => {
+    const api = stubApi(calendarRoutes());
+    renderWithProviders(<CalendarioPage initialTeamId="t-u16" />);
+    await waitFor(() => expect(screen.getByLabelText("Squadra")).toHaveValue("t-u16"));
+    const weekRequests = api.calls.filter((call) => call.path === "/events");
+    expect(weekRequests.length).toBeGreaterThan(0);
+    expect(weekRequests.every((call) => call.query.get("teamId") === "t-u16")).toBe(true);
+  });
 });
 
 describe("CalendarioPage iCal export", () => {
@@ -144,7 +154,7 @@ describe("CalendarioPage iCal export", () => {
     });
 
     renderWithProviders(<CalendarioPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Esporta in iCal" }));
+    await pickFromMenu("Altre azioni", "Esporta in iCal");
     await waitFor(() => expect(saved).toEqual(["calendario.ics"]));
     expect(api.calls.find((call) => call.path === "/events/export.ics")?.headers.Authorization).toBe("Bearer access-1");
     expect(await screen.findByText("Calendario esportato")).toBeInTheDocument();
@@ -154,7 +164,7 @@ describe("CalendarioPage iCal export", () => {
   it("says when the export failed", async () => {
     stubApi(calendarRoutes({ "GET /events/export.ics": () => problem(500, "internal") }));
     renderWithProviders(<CalendarioPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Esporta in iCal" }));
+    await pickFromMenu("Altre azioni", "Esporta in iCal");
     expect(await screen.findByText("Il servizio non è disponibile al momento. Riprova tra poco.")).toBeInTheDocument();
   });
 });

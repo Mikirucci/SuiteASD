@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { api, useApiMutation, useApiQuery, type Role, type SessionResponse } from "@/lib/api";
+import { api, useApiMutation, useApiQuery, type Role, type GoogleCredential, type SessionResponse, type SignInResult } from "@/lib/api";
 import { useCursorQuery } from "@/lib/use-cursor-query";
 import type { CreateInvitationBody, CreatedInvitation, Invitation } from "./invitation-format";
 
@@ -20,6 +20,14 @@ export function useCreateInvitation() {
   });
 }
 
+/** A new link for the same invitation (same role, seven new days): the old link stops working at once. */
+export function useResendInvitation() {
+  const queryClient = useQueryClient();
+  return useApiMutation((id: string, client) => client.post<CreatedInvitation>(`/invitations/${id}/resend`), {
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: INVITATIONS_KEY }),
+  });
+}
+
 export function useRevokeInvitation() {
   const queryClient = useQueryClient();
   return useApiMutation((id: string, client) => client.delete<void>(`/invitations/${id}`), {
@@ -29,7 +37,7 @@ export function useRevokeInvitation() {
 
 // ---- Public: the person who opens the link ------------------------------------------------------------------------
 
-/** What the link is for. Source of truth: apps/api/src/modules/auth/schema.ts (`invitationInfoSchema`). */
+/** What the link is for. Source of truth: the backend (`invitationInfoSchema`). */
 export interface InvitationInfo {
   society: { name: string };
   role: Role;
@@ -43,7 +51,11 @@ export function useInvitationInfo(token: string) {
 
 export interface AcceptInvitationBody {
   token: string;
-  password: string;
+  /** Not sent with `google`. */
+  password?: string;
+  google?: GoogleCredential;
+  /** Version of the privacy notice of the society the person saw. */
+  privacyVersion: string;
   /** Needed only when the invited email has no account yet. */
   firstName?: string;
   lastName?: string;
@@ -51,6 +63,12 @@ export interface AcceptInvitationBody {
   email?: string;
 }
 
-export function acceptInvitation(body: AcceptInvitationBody): Promise<SessionResponse> {
-  return api.post<SessionResponse>("/invitations/accept", body, { auth: false });
+/** An existing account with the verification in two steps on gets the challenge instead of the session. */
+export function acceptInvitation(body: AcceptInvitationBody): Promise<SignInResult> {
+  return api.post<SignInResult>("/invitations/accept", body, { auth: false });
+}
+
+/** Brings the signed-in personal account into the society of the invitation: the answer is a new session inside it. */
+export function linkWithInvitation(body: { token: string; privacyVersion: string }): Promise<SessionResponse> {
+  return api.post<SessionResponse>("/me/society-link/invitation", body);
 }

@@ -1,0 +1,23 @@
+# Serves the static export. HTTPS and the domain belong to the proxy in front of this container.
+{
+	auto_https off
+	admin off
+}
+
+:8080 {
+	root * /srv
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+	header /opengraph-image Content-Type image/png
+	encode zstd gzip
+	try_files {path} {path}.html
+	file_server
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+}
